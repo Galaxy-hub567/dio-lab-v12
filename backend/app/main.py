@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from fastapi import Body, Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, delete, func, select
@@ -23,6 +23,12 @@ from sqlmodel import Session, delete, func, select
 from . import database as db
 from .database import get_db_dialect_name, get_session, init_db, measure_db_latency_ms
 from .docs_ui import render_branded_swagger_html, render_scalar_reference_html
+from .middleware_security import (
+    ROBOTS_TXT_CONTENT,
+    DioSecurityMiddleware,
+    extract_client_ip,
+    security_tracker,
+)
 from .models import (
     AdminBatchDeleteRequest,
     AdminDeleteRecordRequest,
@@ -42,10 +48,13 @@ from .models import (
     utc_now,
 )
 from .security import (
+    dummy_verify_password,
     generate_admin_token,
     hash_anonymous_id,
     hash_password,
     hash_token,
+    sanitize_text_input,
+    validate_password_strength,
     verify_password,
 )
 from .services import (
@@ -188,6 +197,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# 注册全站纵深安全防护中间件（最外层拦截扫描器、恶意爬虫、超限流量与超大载荷，并下发 OWASP 安全头）
+app.add_middleware(DioSecurityMiddleware)
 
 
 @app.exception_handler(DioApiError)
@@ -204,10 +215,7 @@ async def _handle_validation_error(_req: Request, exc: RequestValidationError):
 
 
 def _client_ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for", "")
-    if fwd:
-        return fwd.split(",")[0].strip()[:64]
-    return (request.client.host if request.client else "unknown")[:64]
+    return extract_client_ip(request)
 
 
 def require_admin_context(
@@ -239,16 +247,25 @@ def require_admin_user(ctx: tuple[AdminUser, AdminSession] = Depends(require_adm
 
 
 # =====================================================================
-# 定制化 API 文档入口（/docs 与 /reference）
+# 反爬虫策略 robots.txt 与定制化 API 文档入口（/docs 与 /reference）
 # =====================================================================
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt():
+    return PlainTextResponse(content=ROBOTS_TXT_CONTENT, media_type="text/plain; charset=utf-8")
+
 
 @app.get("/docs", include_in_schema=False)
 def custom_swagger_docs():
+    if os.getenv("DIO_ENABLE_DOCS", "true").lower() not in ("1", "true", "yes"):
+        raise DioApiError(404, "文档入口已在生产环境关闭")
     return render_branded_swagger_html()
 
 
 @app.get("/reference", include_in_schema=False)
 def custom_scalar_reference():
+    if os.getenv("DIO_ENABLE_DOCS", "true").lower() not in ("1", "true", "yes"):
+        raise DioApiError(404, "文档入口已在生产环境关闭")
     return render_scalar_reference_html()
 
 
@@ -405,7 +422,7 @@ def submit_record(
         return {"ok": True, "id": game_row.id}
 
     if payload.type == RecordType.feedback:
-        clean_msg = (payload.message or "").strip()
+        clean_msg = sanitize_text_input(payload.message or "")
         if not clean_msg:
             raise DioApiError(400, "反馈内容不能为空")
         valid_topics = {"resource", "correction", "privacy", "other"}
@@ -491,18 +508,52 @@ def delete_own_records(payload: OwnDataRequest, session: Session = Depends(get_s
 @app.post(
     "/api/dio-data/admin/login",
     tags=["3. 管理员认证与安全会话"],
-    summary="管理员登录并签发 12 小时 Bearer 会话令牌",
+    summary="管理员登录并签发 12 小时 Bearer 会话令牌（含防爆破锁定）",
 )
 def admin_login(payload: AdminLoginRequest, request: Request, session: Session = Depends(get_session)):
-    admin = session.exec(select(AdminUser).where(AdminUser.username == payload.username.strip())).first()
-    if not admin or not verify_password(payload.password, admin.password_salt, admin.password_hash):
+    ip = _client_ip(request)
+    uname = sanitize_text_input(payload.username)
+
+    lock_wait = security_tracker.check_login_lockout(ip, uname)
+    if lock_wait > 0:
+        mins = max(1, (lock_wait + 59) // 60)
+        return JSONResponse(
+            status_code=429,
+            content={"error": f"连续登录失败次数过多，已触发防爆破保护，请约 {mins} 分钟后再试。"},
+            headers={"Retry-After": str(lock_wait)},
+        )
+
+    admin = session.exec(select(AdminUser).where(AdminUser.username == uname)).first()
+    if not admin:
+        # 常量时间空跑 PBKDF2，防止通过响应时间枚举管理员账号名
+        dummy_verify_password(payload.password)
+        valid = False
+    else:
+        valid = verify_password(payload.password, admin.password_salt, admin.password_hash)
+
+    if not valid:
+        fail_count, locked = security_tracker.record_login_failure(ip, uname)
+        record_audit_log(
+            session,
+            uname or "unknown",
+            "login_locked" if locked else "login_failed",
+            f"登录密码校验失败（连续第 {fail_count} 次" + ("，已触发 15 分钟锁定）" if locked else "）"),
+            ip,
+        )
+        if locked:
+            return JSONResponse(
+                status_code=429,
+                content={"error": "连续登录失败达到 5 次，账号与来源 IP 已自动锁定 15 分钟。"},
+                headers={"Retry-After": "900"},
+            )
         raise DioApiError(401, "管理员账号或密码错误")
 
+    security_tracker.clear_login_failures(ip, uname)
     raw_token, token_hash = generate_admin_token()
     expires = utc_now() + timedelta(hours=12)
     session.add(AdminSession(token_hash=token_hash, admin_id=admin.id, expires_at=expires))
     session.commit()
-    record_audit_log(session, admin.username, "login", "管理员登录匿名数据管理台", _client_ip(request))
+    record_audit_log(session, admin.username, "login", "管理员登录匿名数据管理台", ip)
     return {"token": raw_token, "username": admin.username, "expiresAt": expires.isoformat()}
 
 
@@ -537,6 +588,9 @@ def admin_change_password(
     admin, current_sess = ctx
     if not verify_password(payload.currentPassword, admin.password_salt, admin.password_hash):
         raise DioApiError(400, "当前密码不正确，无法修改密码")
+    strength_err = validate_password_strength(payload.newPassword)
+    if strength_err:
+        raise DioApiError(400, strength_err)
     new_salt, new_hash = hash_password(payload.newPassword)
     admin.password_salt = new_salt
     admin.password_hash = new_hash
@@ -625,7 +679,7 @@ def admin_update_feedback(
     old_status = row.status
     row.status = payload.status.value
     if payload.adminNote is not None:
-        row.admin_note = payload.adminNote.strip()
+        row.admin_note = sanitize_text_input(payload.adminNote)
     session.add(row)
     session.commit()
     session.refresh(row)
@@ -773,6 +827,15 @@ def admin_retention_cleanup(
             _client_ip(request),
         )
     return {"ok": True, "dryRun": dry_run, **summary}
+
+
+@app.get(
+    "/api/dio-data/admin/security-status",
+    tags=["4. 数据分析、导出与治理后台"],
+    summary="查看应用层 WAF、反爬虫、滑动限流与爆破锁定实时安全态势",
+)
+def admin_security_status(_admin: AdminUser = Depends(require_admin_user)):
+    return security_tracker.snapshot()
 
 
 @app.get(

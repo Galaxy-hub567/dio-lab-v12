@@ -39,6 +39,8 @@
   };
   const AUDIT_ACTION_LABELS = {
     login: { label: '管理员登录', pill: 'pill-mint' },
+    login_failed: { label: '登录密码错误', pill: 'pill-coral' },
+    login_locked: { label: '防爆破触发锁定', pill: 'pill-coral' },
     logout: { label: '退出注销', pill: 'pill-stone' },
     export_csv: { label: '导出 CSV', pill: 'pill-sky' },
     export_json: { label: '导出 JSON', pill: 'pill-sky' },
@@ -996,12 +998,55 @@
     }
   }
 
-  /* ---------------- 视图 6：数据库 Schema 探针、导出与安全治理 ---------------- */
+  /* ---------------- 视图 6：数据库 Schema 探针、安全态势、导出与治理 ---------------- */
   function renderSystemView() {
     const root = $('view-system');
     root.replaceChildren();
     const db = state.analytics?.databaseInspector;
+    const shield = state.analytics?.securityShield;
     if (!db) return;
+
+    // 0. 实时主动安全防护态势（WAF · 反爬虫 · 滑动限流 · 登录防爆破）
+    if (shield) {
+      const secPanel = el('section', 'panel');
+      secPanel.style.marginBottom = '18px';
+      const sech = el('div', 'panel-head');
+      const sechL = el('div');
+      sechL.append(
+        el('h2', '', '实时主动安全防护态势（Application WAF & 反爬虫）'),
+        el('p', '', `载荷上限 ${Math.round((shield.maxBodyBytes || 65536) / 1024)} KB · 当前临时封禁 IP ${shield.activeBannedIps} 个 · 爆破锁定 ${shield.activeLoginLocks} 个`),
+      );
+      sech.append(sechL, el('span', 'pill pill-mint', '7 层防护全开'));
+      secPanel.append(sech);
+
+      const c = shield.counters || {};
+      const statGrid = el('dl', 'metrics-grid');
+      statGrid.style.marginBottom = '14px';
+      [
+        ['漏洞扫描拦截', `${c.blockedScanners || 0} 次`],
+        ['恶意爬虫拦截', `${c.blockedBots || 0} 次`],
+        ['限流防刷触发', `${c.rateLimited || 0} 次`],
+        ['爆破锁定触发', `${c.loginLockouts || 0} 次`],
+        ['超大载荷拦截', `${c.oversizedPayloads || 0} 次`],
+        ['非法跨站拦截', `${c.csrfOriginBlocked || 0} 次`],
+      ].forEach(([k, v]) => {
+        const box = el('div', 'metric-box');
+        box.append(el('dt', '', k), el('dd', '', v));
+        statGrid.append(box);
+      });
+      secPanel.append(statGrid);
+
+      const layerGrid = el('div', 'shield-layers');
+      (shield.layers || []).forEach((ly) => {
+        const item = el('div', 'shield-layer-item');
+        const top = el('div', 'shield-layer-top');
+        top.append(el('strong', '', ly.name), el('span', 'pill pill-mint', '已启用'));
+        item.append(top, el('small', '', ly.detail));
+        layerGrid.append(item);
+      });
+      secPanel.append(layerGrid);
+      root.append(secPanel);
+    }
 
     // 1. 7 张关系型数据表实时 Schema 探针
     const schemaPanel = el('section', 'panel');

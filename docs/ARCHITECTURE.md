@@ -49,7 +49,10 @@ flowchart TB
 | **会话令牌被窃取** | 登录生成的 32 字节随机令牌在 `admin_sessions` 表中仅存 `SHA-256` 哈希，默认 12 小时失效，支持随时主动 `logout` 吊销。 | [`models.py`](../backend/app/models.py) |
 | **断网重试产生重复脏数据** | `test_submissions` 与 `game_records` 均对 `submission_id` 建立唯一约束（`UNIQUE`），重试请求严格幂等。 | [`main.py`](../backend/app/main.py) |
 | **数据长期滞留违背隐私承诺** | 内置 `purge_expired_records()` 180 天物理清理引擎（支持 `dry_run=True` 预演），并提供用户自助 `DELETE /api/dio-data/own` 彻底擦除权。 | [`services.py`](../backend/app/services.py) |
-| **管理后台误操作无法追溯** | 新增不可变 `audit_logs` 审计表，自动记录登录、导出、工单修改、单条/批量删除、清理与改密的操作人、摘要、IP 线索与 UTC 时间。 | [`models.py`](../backend/app/models.py) |
+| **管理后台误操作无法追溯** | 新增不可变 `audit_logs` 审计表，自动记录登录、失败爆破、导出、工单修改、单条/批量删除、清理与改密的操作人、摘要、IP 线索与 UTC 时间。 | [`models.py`](../backend/app/models.py) |
+| **漏洞扫描器与恶意爬虫抓站** | 外层 WAF 中间件拦截 `/.env`、`/.git`、`/wp-login.php`、`../` 目录穿越（触发 10 分钟 IP 临时封禁）及 `sqlmap`/`nikto`/`Scrapy`/`GPTBot`/`CCBot`/裸脚本 UA，并配置 `robots.txt` 与敏感路径 `X-Robots-Tag: noindex`。 | [`middleware_security.py`](../backend/app/middleware_security.py) |
+| **接口刷库 / DDoS / 密码爆破** | 按路由分级滑动窗口限流（登录 10 次/5 分、提交 30 次/分、导出 12 次/分，LRU 桶防 OOM）；登录连续失败 5 次自动锁定 15 分钟，且用户名不存在时等时计算 PBKDF2 防止账号枚举。 | [`middleware_security.py`](../backend/app/middleware_security.py) & [`main.py`](../backend/app/main.py) |
+| **XSS / 点击劫持 / 载荷炸弹 / CSV 注入** | 全站下发 `CSP`、`HSTS`、`X-Frame-Options: SAMEORIGIN`、`nosniff`、`Permissions-Policy`；拦截 >64KB 超大请求体（413）与恶意跨站 Origin；导出 CSV 自动对 `=,+,-,@` 危险公式前缀消毒。 | [`middleware_security.py`](../backend/app/middleware_security.py) & [`security.py`](../backend/app/security.py) |
 
 ---
 

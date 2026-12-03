@@ -34,6 +34,11 @@
 ## 二、核心工程亮点
 
 - **7 张规范化关系型数据表 + 线上无损迁移**：涵盖匿名主体、分年龄答卷、五款专注小游戏、反馈工单、管理员账号、安全会话与不可变审计日志；应用启动时自动探测存量 PostgreSQL / SQLite 列结构并安全增量迁移（详见 [`docs/DATABASE_DESIGN.md`](./docs/DATABASE_DESIGN.md)）。
+- **7 层企业级主动安全与反爬虫防护（[`middleware_security.py`](./backend/app/middleware_security.py)）**：
+  - **应用层 WAF 与反爬虫**：自动拦截 `/.env`、`/.git`、`/wp-login.php`、`../` 路径穿越（触发 10 分钟 IP 封禁）与 `sqlmap`/`nikto`/`Scrapy`/`GPTBot`/`CCBot`/裸脚本抓取，配合 `/robots.txt` 与 `X-Robots-Tag: noindex`；
+  - **多级滑动窗口限流 & 防爆破锁定**：登录 5 次失败自动锁定 15 分钟并写入 `audit_logs`，常量时间校验防账号枚举，按路由分级限流防刷库与 DDoS；
+  - **OWASP 安全头与注入消毒**：全站启用 `CSP` / `HSTS` / `X-Frame-Options: SAMEORIGIN` / `nosniff` / `Permissions-Policy`、64KB 载荷炸弹拦截、跨站 `Origin` 校验与 **Excel CSV 公式注入自动转义**；
+  - **实时安全态势看板**：在 `/collect` 的「数据库与治理」页面直观展示 6 大防线状态与实时拦截计数。
 - **Privacy by Design（隐私优先安全架构）**：
   - 浏览器随机编号经 `HMAC-SHA256` 加盐单向哈希为 `subject_hash` 入库，数据库**零明文 UUID、零个人身份信息（PII）**；
   - 管理员密码采用 **PBKDF2-HMAC-SHA256（20 万轮迭代 + 随机盐）**，支持在线安全轮换密码与会话吊销；

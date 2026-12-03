@@ -13,13 +13,18 @@ os.environ["DIO_SUBJECT_PEPPER"] = "pytest-pepper-secret"
 import app.database as db_module  # noqa: E402
 from app.database import init_db, normalize_database_url  # noqa: E402
 from app.main import app, get_session  # noqa: E402
+from app.middleware_security import security_tracker  # noqa: E402
 from app.models import AnonymousSubject, TestSubmission, utc_now  # noqa: E402
 from app.services import ensure_default_admin, ensure_demo_seed_if_enabled  # noqa: E402
 import mcp_server  # noqa: E402
 
 
 @pytest.fixture()
-def client(tmp_path: Path):
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("DIO_ADMIN_USER", "admin")
+    monkeypatch.setenv("DIO_ADMIN_PASS", "test-pass-2026")
+    monkeypatch.setenv("DIO_SUBJECT_PEPPER", "pytest-pepper-secret")
+    security_tracker.reset()
     db_file = tmp_path / "dio_v12_test.db"
     test_engine = create_engine(f"sqlite:///{db_file.as_posix()}", connect_args={"check_same_thread": False})
 

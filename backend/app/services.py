@@ -18,6 +18,7 @@ from sqlalchemy import inspect as sa_inspect
 from sqlmodel import Session, delete, func, select
 
 from .database import get_db_dialect_name, measure_db_latency_ms
+from .middleware_security import security_tracker
 from .models import (
     AdminSession,
     AdminUser,
@@ -28,7 +29,7 @@ from .models import (
     TestSubmission,
     utc_now,
 )
-from .security import hash_anonymous_id, hash_password
+from .security import hash_anonymous_id, hash_password, sanitize_csv_cell
 
 GAME_AGE_CONFIG: Dict[str, Dict[str, Any]] = {
     "young": {
@@ -590,6 +591,7 @@ def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Di
             "retentionDays": retention_days,
             "tables": tables_info,
         },
+        "securityShield": security_tracker.snapshot(),
     }
 
 
@@ -670,8 +672,8 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
                     "",
                     r.topic,
                     r.status or "pending",
-                    r.message,
-                    json.dumps(ser["payload"], ensure_ascii=False),
+                    sanitize_csv_cell(r.message),
+                    sanitize_csv_cell(json.dumps(ser["payload"], ensure_ascii=False)),
                 ]
             )
 
