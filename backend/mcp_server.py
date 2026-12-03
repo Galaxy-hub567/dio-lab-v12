@@ -1,20 +1,24 @@
 """
 D.I.O Lab v1.2 数据管理 MCP Server（落地 Stanford CS146S Week 2 Agent 工程规范）
-支持团队或开发者在 AI 客户端中通过自然语言安全查看匿名统计、阅读站内反馈、预演清理超期记录。
+提供 4 个强类型、裁剪输出、自带 dry_run 安全刹车的 MCP 工具：
+1. get_collection_overview —— 多维科研统计概览
+2. list_feedback_inbox     —— 按分类/工单状态查看站内反馈
+3. list_audit_trail        —— 查看管理员高敏操作审计日志
+4. cleanup_expired_records —— 180 天留存清理（默认 dry_run=True 安全预演）
 """
 from typing import Any, Dict, Literal
 from fastmcp import FastMCP
 from sqlmodel import Session, func, select
 
 import app.database as db
-from app.models import AnonymousSubject, FeedbackMessage, GameRecord, TestSubmission
+from app.models import AnonymousSubject, AuditLog, FeedbackMessage, GameRecord, TestSubmission
 from app.services import ensure_default_admin, purge_expired_records
 
 mcp = FastMCP(
     name="DioLabV12AdminMCP",
     instructions=(
-        "用于查询和管理 D.I.O Lab v1.2 匿名研究数据库。"
-        "执行任何清理操作前，请先使用 dry_run=True 调用 cleanup_expired_records 预览受影响行数。"
+        "用于查询与治理 D.I.O Lab v1.2 匿名研究数据库。"
+        "执行任何清理操作前，必须先使用 dry_run=True 调用 cleanup_expired_records 预览受影响行数。"
     ),
 )
 
@@ -27,7 +31,7 @@ def _ready() -> None:
 
 @mcp.tool(annotations={"readOnlyHint": True})
 def get_collection_overview(app_version: str = "v1.2") -> Dict[str, Any]:
-    """查询指定版本（默认 v1.2）的匿名用户数、有效研究答卷数、未上传状态数、小游戏局数与站内反馈数。"""
+    """查询指定版本（默认 v1.2）的匿名主体数、有效研究答卷数、未上传状态数、小游戏局数及待处理反馈数。"""
     _ready()
     with Session(db.engine) as s:
         subjects = s.exec(
@@ -49,6 +53,11 @@ def get_collection_overview(app_version: str = "v1.2") -> Dict[str, Any]:
         feedbacks = s.exec(
             select(func.count()).select_from(FeedbackMessage).where(FeedbackMessage.app_version == app_version)
         ).one()
+        pending_fb = s.exec(
+            select(func.count())
+            .select_from(FeedbackMessage)
+            .where(FeedbackMessage.app_version == app_version, FeedbackMessage.status == "pending")
+        ).one()
         return {
             "app_version": app_version,
             "anonymous_subjects": subjects,
@@ -56,21 +65,25 @@ def get_collection_overview(app_version: str = "v1.2") -> Dict[str, Any]:
             "status_only_tests": status_only_tests,
             "completed_games": games,
             "feedback_messages": feedbacks,
+            "pending_feedbacks": pending_fb,
         }
 
 
 @mcp.tool(annotations={"readOnlyHint": True})
 def list_feedback_inbox(
     topic: Literal["all", "resource", "correction", "privacy", "other"] = "all",
+    status: Literal["all", "pending", "reviewed", "resolved"] = "all",
     limit: int = 20,
 ) -> Dict[str, Any]:
-    """按主题分类查询站内用户提交的匿名反馈留言（截断至前 300 字以节省上下文）。"""
+    """按主题与处理状态查询站内用户提交的匿名反馈留言（截断至前 300 字以节省上下文）。"""
     _ready()
     capped = max(1, min(limit, 50))
     with Session(db.engine) as s:
         stmt = select(FeedbackMessage)
         if topic != "all":
             stmt = stmt.where(FeedbackMessage.topic == topic)
+        if status != "all":
+            stmt = stmt.where(FeedbackMessage.status == status)
         rows = s.exec(stmt.order_by(FeedbackMessage.created_at.desc()).limit(capped)).all()
         return {
             "count": len(rows),
@@ -78,9 +91,33 @@ def list_feedback_inbox(
                 {
                     "id": r.id,
                     "topic": r.topic,
+                    "status": r.status,
+                    "admin_note": r.admin_note or "",
                     "subject_prefix": r.subject_hash[:12],
                     "created_at": r.created_at.isoformat(),
                     "message": r.message[:300],
+                }
+                for r in rows
+            ],
+        }
+
+
+@mcp.tool(annotations={"readOnlyHint": True})
+def list_audit_trail(limit: int = 20) -> Dict[str, Any]:
+    """查看最近的管理员高敏操作不可变审计日志（登录、导出、删除、工单变更与改密）。"""
+    _ready()
+    capped = max(1, min(limit, 50))
+    with Session(db.engine) as s:
+        rows = s.exec(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(capped)).all()
+        return {
+            "count": len(rows),
+            "items": [
+                {
+                    "id": r.id,
+                    "admin": r.admin_username,
+                    "action": r.action,
+                    "target": r.target_summary,
+                    "created_at": r.created_at.isoformat(),
                 }
                 for r in rows
             ],

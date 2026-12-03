@@ -1,39 +1,38 @@
 """
-D.I.O Lab v1.2 后端主入口（FastAPI）
-100% 实现 v1.2 前端（dio-collection.js / quiz.js / legal.js / privacy.html / collect.html）约定的全部接口：
-- GET    /api/dio-data/health        —— 数据库与服务健康检查
-- POST   /api/dio-data/submit        —— 统一接收匿名答卷、专注小游戏成绩与站内反馈
-- POST   /api/dio-data/own/tests     —— 查询当前浏览器的历史答卷（「我的答卷」）
-- DELETE /api/dio-data/own           —— 撤回同意并物理删除当前浏览器的全部服务器记录
-- POST   /api/dio-data/admin/login   —— collect.html 管理员登录鉴权
-- GET    /api/dio-data/admin         —— collect.html 拉取全站匿名归档记录（含 180 天自动清理）
-- DELETE /api/dio-data/admin/record  —— collect.html 管理员删除单条记录
-同时自动挂载 ../frontend 静态目录，单命令即可在本地完整联调前后端与数据库。
+D.I.O Lab v1.2 后端主入口（FastAPI · 顶级全栈与数据库治理版）
+100% 向下兼容 v1.2 全部客户端接口，并扩展科研统计分析、反馈工单流、UTF-8 BOM CSV/JSON 导出、
+批量管理、180 天治理控制台、密码轮换、会话注销、审计日志以及定制化 /docs 与 /reference 文档中心。
 """
 import json
 import os
 from contextlib import asynccontextmanager
 from datetime import timedelta
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 from uuid import uuid4
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Header, Query, Request
+from fastapi import Body, Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, delete, func, select
 
 from . import database as db
-from .database import get_session, init_db
+from .database import get_db_dialect_name, get_session, init_db, measure_db_latency_ms
+from .docs_ui import render_branded_swagger_html, render_scalar_reference_html
 from .models import (
+    AdminBatchDeleteRequest,
     AdminDeleteRecordRequest,
+    AdminFeedbackUpdateRequest,
     AdminLoginRequest,
+    AdminPasswordChangeRequest,
     AdminSession,
     AdminUser,
     AnonymousSubject,
+    AuditLog,
     FeedbackMessage,
     GameRecord,
     OwnDataRequest,
@@ -45,14 +44,18 @@ from .models import (
 from .security import (
     generate_admin_token,
     hash_anonymous_id,
+    hash_password,
     hash_token,
     verify_password,
 )
 from .services import (
+    build_analytics_dashboard,
     build_game_difficulty_and_metrics,
     ensure_default_admin,
     ensure_demo_seed_if_enabled,
+    export_records_csv,
     purge_expired_records,
+    record_audit_log,
     serialize_feedback_record,
     serialize_game_record,
     serialize_test_record,
@@ -60,6 +63,83 @@ from .services import (
 )
 
 load_dotenv()
+
+OPENAPI_TAGS = [
+    {
+        "name": "1. 系统观测与健康检查",
+        "description": "检测服务存活状态、数据库引擎类型（PostgreSQL / SQLite WAL）、实时往返时延与核心表统计。",
+    },
+    {
+        "name": "2. 客户端匿名采集与隐私权",
+        "description": "严格兼容 D.I.O Lab v1.2 前台（`dio-collection.js` / `quiz.js` / `privacy.html`），采用 HMAC-SHA256 单向脱敏与幂等防重入库。",
+    },
+    {
+        "name": "3. 管理员认证与安全会话",
+        "description": "基于 PBKDF2-HMAC-SHA256（20 万轮加盐哈希）与 12 小时 Bearer 会话令牌，支持主动注销与在线改密。",
+    },
+    {
+        "name": "4. 数据分析、导出与治理后台",
+        "description": "支撑 `/collect` 交互式数据管理台：实时多维科研分析、筛选检索、反馈工单处理、UTF-8 BOM CSV/JSON 导出、批量删除、180 天清理与审计日志。",
+    },
+]
+
+SUBMIT_OPENAPI_EXAMPLES = {
+    "test_research": {
+        "summary": "① 自测答卷（同意匿名上传用于研究）",
+        "value": {
+            "type": "test",
+            "appVersion": "v1.2",
+            "anonymousId": "550e8400-e29b-41d4-a716-446655440000",
+            "researchConsent": True,
+            "submissionId": "demo-sub-adult-001",
+            "version": "20261129-1",
+            "age": "adult",
+            "role": "self",
+            "answers": [3, 2, 3, 2, 1, 3, 2, 2, 3, 1, 2, 2],
+        },
+    },
+    "test_status_only": {
+        "summary": "② 自测状态（用户选择不上传答案）",
+        "value": {
+            "type": "test",
+            "appVersion": "v1.2",
+            "anonymousId": "550e8400-e29b-41d4-a716-446655440000",
+            "researchConsent": False,
+            "submissionId": "demo-sub-status-002",
+        },
+    },
+    "game_gonogo": {
+        "summary": "③ 专注小游戏成绩（红绿灯反应，后端自动算正确率与均反应时）",
+        "value": {
+            "type": "game",
+            "appVersion": "v1.2",
+            "anonymousId": "550e8400-e29b-41d4-a716-446655440000",
+            "submissionId": "demo-game-gonogo-001",
+            "age": "adult",
+            "game": "gonogo",
+            "completed": True,
+            "metrics": {
+                "hits": 17,
+                "misses": 1,
+                "falseAlarms": 1,
+                "correctRejections": 5,
+                "reactionTimesMs": [368, 402, 385, 419, 390],
+            },
+        },
+    },
+    "feedback": {
+        "summary": "④ 站内匿名反馈（零 PII）",
+        "value": {
+            "type": "feedback",
+            "appVersion": "v1.2",
+            "anonymousId": "550e8400-e29b-41d4-a716-446655440000",
+            "topic": "resource",
+            "message": "建议补充更多面向高校大学生的专注时间管理案例。",
+        },
+    },
+}
+
+bearer_scheme = HTTPBearer(auto_error=False, description="管理员登录后获得的 Bearer Token（格式：直接填 token 值即可）")
 
 
 class DioApiError(Exception):
@@ -80,9 +160,17 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="D.I.O Lab v1.2 Backend & Anonymous Research Data API",
-    version="1.2.0",
-    description="适配 D.I.O 网页 v1.2 与 collect.html 匿名数据管理后台的 FastAPI + SQLModel 关系型数据库服务。",
+    title="D.I.O Lab v1.2 Backend & Research Data Platform API",
+    version="1.2.1",
+    description=(
+        "D.I.O Lab（Development, Improvement, Optimize）中文 ADHD 自我筛查与专注训练平台后端接口服务。\n\n"
+        "- **隐私优先架构**：所有匿名主体经 `HMAC-SHA256` 单向加盐脱敏，不收集手机号、邮箱或任何 PII。\n"
+        "- **数据生命周期治理**：支持用户自助一键擦除与服务端 180 天超期记录自动清理。\n"
+        "- **管理台与导出**：内置 SQL 聚合分析、反馈工单流、Excel UTF-8 BOM CSV/JSON 导出与审计日志。"
+    ),
+    openapi_tags=OPENAPI_TAGS,
+    docs_url=None,
+    redoc_url=None,
     lifespan=lifespan,
 )
 
@@ -115,17 +203,20 @@ async def _handle_validation_error(_req: Request, exc: RequestValidationError):
     )
 
 
-def require_admin_user(
-    authorization: Optional[str] = Header(default=None),
-    session: Session = Depends(get_session),
-) -> AdminUser:
-    """校验 Authorization: Bearer <token> 管理员会话"""
-    if not authorization or not authorization.lower().startswith("bearer "):
-        raise DioApiError(401, "需要管理员登录")
-    raw_token = authorization.split(" ", 1)[1].strip()
-    if not raw_token:
-        raise DioApiError(401, "需要管理员登录")
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "")
+    if fwd:
+        return fwd.split(",")[0].strip()[:64]
+    return (request.client.host if request.client else "unknown")[:64]
 
+
+def require_admin_context(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
+    session: Session = Depends(get_session),
+) -> tuple[AdminUser, AdminSession]:
+    if not credentials or not credentials.credentials.strip():
+        raise DioApiError(401, "需要管理员登录")
+    raw_token = credentials.credentials.strip()
     t_hash = hash_token(raw_token)
     adm_sess = session.get(AdminSession, t_hash)
     if not adm_sess:
@@ -140,42 +231,84 @@ def require_admin_user(
     admin = session.get(AdminUser, adm_sess.admin_id)
     if not admin:
         raise DioApiError(401, "管理员账号不存在")
-    return admin
+    return admin, adm_sess
+
+
+def require_admin_user(ctx: tuple[AdminUser, AdminSession] = Depends(require_admin_context)) -> AdminUser:
+    return ctx[0]
 
 
 # =====================================================================
-# 1. 健康检查接口
+# 定制化 API 文档入口（/docs 与 /reference）
 # =====================================================================
 
-@app.get("/api/dio-data/health")
+@app.get("/docs", include_in_schema=False)
+def custom_swagger_docs():
+    return render_branded_swagger_html()
+
+
+@app.get("/reference", include_in_schema=False)
+def custom_scalar_reference():
+    return render_scalar_reference_html()
+
+
+# =====================================================================
+# 1. 系统观测与健康检查
+# =====================================================================
+
+@app.get(
+    "/api/dio-data/health",
+    tags=["1. 系统观测与健康检查"],
+    summary="服务健康状态与数据库实时探针",
+    description="返回后端版本、当前数据库方言（PostgreSQL / SQLite WAL）、实时往返时延（ms）及各核心业务表行数，供云平台健康探针与管理后台状态灯使用。",
+)
 def health_check(session: Session = Depends(get_session)):
+    latency_ms = measure_db_latency_ms(session)
     subjects = session.exec(select(func.count()).select_from(AnonymousSubject)).one()
     tests = session.exec(select(func.count()).select_from(TestSubmission)).one()
     games = session.exec(select(func.count()).select_from(GameRecord)).one()
     feedbacks = session.exec(select(func.count()).select_from(FeedbackMessage)).one()
+    audit_count = session.exec(select(func.count()).select_from(AuditLog)).one()
     return {
         "ok": True,
         "service": "dio-v1.2-backend",
+        "version": "1.2.1",
         "appVersion": "v1.2",
+        "database": {
+            "dialect": get_db_dialect_name(session.get_bind()),
+            "latencyMs": latency_ms,
+            "retentionDays": int(os.getenv("DIO_RETENTION_DAYS", "180")),
+            "tableCount": 7,
+        },
         "counts": {
             "subjects": subjects,
             "tests": tests,
             "games": games,
             "feedbacks": feedbacks,
+            "auditLogs": audit_count,
         },
+        "serverTimeUtc": utc_now().isoformat().replace("+00:00", "Z"),
     }
 
 
 # =====================================================================
-# 2. 客户端匿名数据采集与个人数据管理接口（dio-collection.js / quiz.js / privacy.html）
+# 2. 客户端匿名采集与隐私权（100% 兼容 dio-collection.js / quiz.js / privacy.html）
 # =====================================================================
 
-@app.post("/api/dio-data/submit", status_code=201)
-def submit_record(payload: SubmitRecordRequest, session: Session = Depends(get_session)):
+@app.post(
+    "/api/dio-data/submit",
+    status_code=201,
+    tags=["2. 客户端匿名采集与隐私权"],
+    summary="提交匿名答卷、专注小游戏成绩或站内反馈",
+    description="前台统一采集入口：自动将 `anonymousId` 经 HMAC-SHA256 脱敏入库；答卷与游戏支持 `submissionId` 幂等防重；小游戏自动在服务端计算正确率、平均反应时与总练习秒数。",
+)
+def submit_record(
+    payload: SubmitRecordRequest = Body(..., openapi_examples=SUBMIT_OPENAPI_EXAMPLES),
+    session: Session = Depends(get_session),
+):
     subject_hash = hash_anonymous_id(payload.anonymousId)
     upsert_subject(session, subject_hash, payload.appVersion)
 
-    # 分支 A：分年龄自测答卷（含同意上传研究答卷 & 不上传仅保存完成状态）
     if payload.type == RecordType.test:
         sub_id = (payload.submissionId or str(uuid4())).strip()
         existing = session.exec(select(TestSubmission).where(TestSubmission.submission_id == sub_id)).first()
@@ -196,7 +329,6 @@ def submit_record(payload: SubmitRecordRequest, session: Session = Depends(get_s
             session.refresh(row)
             return {"ok": True, "id": row.id, "uploadStatus": "not_uploaded"}
 
-        # researchConsent == True：校验答卷内容并落库
         if not payload.age or not payload.answers:
             raise DioApiError(400, "缺少答卷年龄段或选项数据")
         if any((not isinstance(a, int) or a < 0 or a > 5) for a in payload.answers):
@@ -240,7 +372,6 @@ def submit_record(payload: SubmitRecordRequest, session: Session = Depends(get_s
         session.refresh(row)
         return {"ok": True, "id": row.id, "uploadStatus": "uploaded"}
 
-    # 分支 B：五款专注小游戏成绩记录
     if payload.type == RecordType.game:
         if not payload.age or not payload.game or payload.metrics is None:
             raise DioApiError(400, "缺少小游戏名称、年龄段或成绩指标")
@@ -273,7 +404,6 @@ def submit_record(payload: SubmitRecordRequest, session: Session = Depends(get_s
         session.refresh(game_row)
         return {"ok": True, "id": game_row.id}
 
-    # 分支 C：站内联系与反馈留言
     if payload.type == RecordType.feedback:
         clean_msg = (payload.message or "").strip()
         if not clean_msg:
@@ -286,6 +416,7 @@ def submit_record(payload: SubmitRecordRequest, session: Session = Depends(get_s
             app_version=payload.appVersion,
             topic=topic,
             message=clean_msg,
+            status="pending",
         )
         session.add(fb_row)
         session.commit()
@@ -295,9 +426,12 @@ def submit_record(payload: SubmitRecordRequest, session: Session = Depends(get_s
     raise DioApiError(400, "未知的提交类型")
 
 
-@app.post("/api/dio-data/own/tests")
+@app.post(
+    "/api/dio-data/own/tests",
+    tags=["2. 客户端匿名采集与隐私权"],
+    summary="查询当前浏览器的历史测试答卷（「我的答卷」）",
+)
 def get_own_tests(payload: OwnDataRequest, session: Session = Depends(get_session)):
-    """供 quiz.html「我的答卷」按匿名浏览器 ID 回看自己的历史测试记录"""
     subject_hash = hash_anonymous_id(payload.anonymousId)
     rows = session.exec(
         select(TestSubmission)
@@ -310,9 +444,13 @@ def get_own_tests(payload: OwnDataRequest, session: Session = Depends(get_sessio
     return {"items": [serialize_test_record(r) for r in rows]}
 
 
-@app.delete("/api/dio-data/own")
+@app.delete(
+    "/api/dio-data/own",
+    tags=["2. 客户端匿名采集与隐私权"],
+    summary="撤回同意并物理擦除当前浏览器的全部云端记录",
+    description="兑现隐私策略中的「被遗忘权」：按哈希后的匿名编号彻底物理删除该用户在答卷、游戏、反馈及主体表中的全部行。",
+)
 def delete_own_records(payload: OwnDataRequest, session: Session = Depends(get_session)):
-    """供 privacy.html「撤回同意并删除本版本记录」一键物理删除该浏览器的全部云端记录"""
     subject_hash = hash_anonymous_id(payload.anonymousId)
 
     session.exec(
@@ -334,7 +472,6 @@ def delete_own_records(payload: OwnDataRequest, session: Session = Depends(get_s
         )
     )
 
-    # 若该匿名主体名下已没有任何记录，一并清理主体行
     rem_t = session.exec(select(func.count()).select_from(TestSubmission).where(TestSubmission.subject_hash == subject_hash)).one()
     rem_g = session.exec(select(func.count()).select_from(GameRecord).where(GameRecord.subject_hash == subject_hash)).one()
     rem_f = session.exec(select(func.count()).select_from(FeedbackMessage).where(FeedbackMessage.subject_hash == subject_hash)).one()
@@ -348,11 +485,15 @@ def delete_own_records(payload: OwnDataRequest, session: Session = Depends(get_s
 
 
 # =====================================================================
-# 3. collect.html 管理员认证与数据归档管理接口
+# 3. 管理员认证与安全会话
 # =====================================================================
 
-@app.post("/api/dio-data/admin/login")
-def admin_login(payload: AdminLoginRequest, session: Session = Depends(get_session)):
+@app.post(
+    "/api/dio-data/admin/login",
+    tags=["3. 管理员认证与安全会话"],
+    summary="管理员登录并签发 12 小时 Bearer 会话令牌",
+)
+def admin_login(payload: AdminLoginRequest, request: Request, session: Session = Depends(get_session)):
     admin = session.exec(select(AdminUser).where(AdminUser.username == payload.username.strip())).first()
     if not admin or not verify_password(payload.password, admin.password_salt, admin.password_hash):
         raise DioApiError(401, "管理员账号或密码错误")
@@ -361,17 +502,73 @@ def admin_login(payload: AdminLoginRequest, session: Session = Depends(get_sessi
     expires = utc_now() + timedelta(hours=12)
     session.add(AdminSession(token_hash=token_hash, admin_id=admin.id, expires_at=expires))
     session.commit()
-    return {"token": raw_token, "expiresAt": expires.isoformat()}
+    record_audit_log(session, admin.username, "login", "管理员登录匿名数据管理台", _client_ip(request))
+    return {"token": raw_token, "username": admin.username, "expiresAt": expires.isoformat()}
 
 
-@app.get("/api/dio-data/admin")
+@app.post(
+    "/api/dio-data/admin/logout",
+    tags=["3. 管理员认证与安全会话"],
+    summary="退出登录并立即吊销当前 Bearer 令牌",
+)
+def admin_logout(
+    request: Request,
+    ctx: tuple[AdminUser, AdminSession] = Depends(require_admin_context),
+    session: Session = Depends(get_session),
+):
+    admin, adm_sess = ctx
+    session.delete(adm_sess)
+    session.commit()
+    record_audit_log(session, admin.username, "logout", "管理员主动退出并吊销会话令牌", _client_ip(request))
+    return {"ok": True}
+
+
+@app.post(
+    "/api/dio-data/admin/change-password",
+    tags=["3. 管理员认证与安全会话"],
+    summary="校验旧密码并安全轮换管理员密码（自动吊销其他设备会话）",
+)
+def admin_change_password(
+    payload: AdminPasswordChangeRequest,
+    request: Request,
+    ctx: tuple[AdminUser, AdminSession] = Depends(require_admin_context),
+    session: Session = Depends(get_session),
+):
+    admin, current_sess = ctx
+    if not verify_password(payload.currentPassword, admin.password_salt, admin.password_hash):
+        raise DioApiError(400, "当前密码不正确，无法修改密码")
+    new_salt, new_hash = hash_password(payload.newPassword)
+    admin.password_salt = new_salt
+    admin.password_hash = new_hash
+    session.add(admin)
+    # 吊销该管理员的其他旧会话，仅保留当前会话
+    session.exec(
+        delete(AdminSession).where(
+            AdminSession.admin_id == admin.id,
+            AdminSession.token_hash != current_sess.token_hash,
+        )
+    )
+    session.commit()
+    record_audit_log(session, admin.username, "change_password", "轮换管理员密码并吊销其他登录会话", _client_ip(request))
+    return {"ok": True, "message": "管理员密码已更新"}
+
+
+# =====================================================================
+# 4. 数据分析、导出与治理后台（支撑 /collect 全功能工作台）
+# =====================================================================
+
+@app.get(
+    "/api/dio-data/admin",
+    tags=["4. 数据分析、导出与治理后台"],
+    summary="拉取全站匿名归档记录（支持关键词检索与自动 180 天清理）",
+)
 def admin_list_records(
     appVersion: str = Query(default="v1.2", max_length=16),
     limit: int = Query(default=500, ge=1, le=2000),
+    search: Optional[str] = Query(default=None, max_length=100, description="按匿名主体前缀、反馈内容或游戏名模糊检索"),
     _admin: AdminUser = Depends(require_admin_user),
     session: Session = Depends(get_session),
 ):
-    """验证管理员身份后，先执行 180 天超期清理，再汇总测试答卷、小游戏与反馈记录"""
     purge_expired_records(session)
 
     tests = session.exec(select(TestSubmission).where(TestSubmission.app_version == appVersion)).all()
@@ -383,18 +580,76 @@ def admin_list_records(
         + [serialize_game_record(r) for r in games]
         + [serialize_feedback_record(r) for r in feedbacks]
     )
+    if search and search.strip():
+        kw = search.strip().lower()
+        merged = [
+            item
+            for item in merged
+            if kw in item["subject"].lower()
+            or kw in str(item.get("age") or "").lower()
+            or kw in json.dumps(item["payload"], ensure_ascii=False).lower()
+        ]
     merged.sort(key=lambda item: (item["createdAt"], item["id"]), reverse=True)
     total = len(merged)
     return {"items": merged[:limit], "total": total}
 
 
-@app.delete("/api/dio-data/admin/record")
-def admin_delete_single_record(
-    payload: AdminDeleteRecordRequest,
+@app.get(
+    "/api/dio-data/admin/analytics",
+    tags=["4. 数据分析、导出与治理后台"],
+    summary="获取多维科研分析指标、14 天趋势、五款游戏表现与 7 表数据库探针",
+)
+def admin_analytics(
+    appVersion: str = Query(default="v1.2", max_length=16),
     _admin: AdminUser = Depends(require_admin_user),
     session: Session = Depends(get_session),
 ):
-    """按记录类型、主键 ID 与匿名用户哈希精确删除单条记录"""
+    return build_analytics_dashboard(session, app_version=appVersion)
+
+
+@app.patch(
+    "/api/dio-data/admin/feedback/{feedback_id}",
+    tags=["4. 数据分析、导出与治理后台"],
+    summary="更新站内反馈工单状态（待处理 / 已阅 / 已解决）与内部备注",
+)
+def admin_update_feedback(
+    feedback_id: int,
+    payload: AdminFeedbackUpdateRequest,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    row = session.get(FeedbackMessage, feedback_id)
+    if not row:
+        raise DioApiError(404, f"未找到反馈记录 ID={feedback_id}")
+    old_status = row.status
+    row.status = payload.status.value
+    if payload.adminNote is not None:
+        row.admin_note = payload.adminNote.strip()
+    session.add(row)
+    session.commit()
+    session.refresh(row)
+    record_audit_log(
+        session,
+        admin.username,
+        "update_feedback",
+        f"更新反馈 #{row.id} 状态：{old_status} → {row.status}",
+        _client_ip(request),
+    )
+    return {"ok": True, "item": serialize_feedback_record(row)}
+
+
+@app.delete(
+    "/api/dio-data/admin/record",
+    tags=["4. 数据分析、导出与治理后台"],
+    summary="精确删除单条指定记录（写入审计日志）",
+)
+def admin_delete_single_record(
+    payload: AdminDeleteRecordRequest,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
     model_cls = {
         RecordType.test: TestSubmission,
         RecordType.game: GameRecord,
@@ -407,11 +662,151 @@ def admin_delete_single_record(
 
     session.delete(row)
     session.commit()
+    record_audit_log(
+        session,
+        admin.username,
+        "delete_record",
+        f"删除 {payload.type.value} 记录 #{payload.id}（主体 {payload.subject[:12]}）",
+        _client_ip(request),
+    )
     return {"ok": True}
 
 
+@app.post(
+    "/api/dio-data/admin/records/batch-delete",
+    tags=["4. 数据分析、导出与治理后台"],
+    summary="事务级批量删除多条选中记录",
+)
+def admin_batch_delete_records(
+    payload: AdminBatchDeleteRequest,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    model_map = {
+        RecordType.test: TestSubmission,
+        RecordType.game: GameRecord,
+        RecordType.feedback: FeedbackMessage,
+    }
+    deleted_count = 0
+    for item in payload.records:
+        row = session.get(model_map[item.type], item.id)
+        if row and row.subject_hash == item.subject and row.app_version == item.appVersion:
+            session.delete(row)
+            deleted_count += 1
+    session.commit()
+    record_audit_log(
+        session,
+        admin.username,
+        "batch_delete",
+        f"批量删除 {deleted_count} 条匿名记录",
+        _client_ip(request),
+    )
+    return {"ok": True, "deletedCount": deleted_count}
+
+
+@app.get(
+    "/api/dio-data/admin/export",
+    tags=["4. 数据分析、导出与治理后台"],
+    summary="一键导出匿名科研数据集（UTF-8 BOM CSV 或结构化 JSON）",
+    description="CSV 自动写入 UTF-8 BOM 头，保证 Windows Excel 双击打开中文零乱码；每次导出均写入管理员审计日志。",
+)
+def admin_export_dataset(
+    request: Request,
+    appVersion: str = Query(default="v1.2", max_length=16),
+    format: Literal["csv", "json"] = Query(default="csv"),
+    scope: Literal["all", "test", "game", "feedback"] = Query(default="all"),
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    stamp = utc_now().strftime("%Y%m%d_%H%M")
+    if format == "csv":
+        csv_text = export_records_csv(session, app_version=appVersion, scope=scope)
+        record_audit_log(session, admin.username, "export_csv", f"导出 CSV 数据集（version={appVersion}, scope={scope}）", _client_ip(request))
+        return Response(
+            content=csv_text.encode("utf-8"),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="dio_{appVersion}_{scope}_{stamp}.csv"'},
+        )
+
+    tests = session.exec(select(TestSubmission).where(TestSubmission.app_version == appVersion)).all() if scope in ("all", "test") else []
+    games = session.exec(select(GameRecord).where(GameRecord.app_version == appVersion)).all() if scope in ("all", "game") else []
+    feedbacks = session.exec(select(FeedbackMessage).where(FeedbackMessage.app_version == appVersion)).all() if scope in ("all", "feedback") else []
+    bundle = {
+        "exportedAt": utc_now().isoformat().replace("+00:00", "Z"),
+        "appVersion": appVersion,
+        "scope": scope,
+        "counts": {"tests": len(tests), "games": len(games), "feedbacks": len(feedbacks)},
+        "items": (
+            [serialize_test_record(r) for r in tests]
+            + [serialize_game_record(r) for r in games]
+            + [serialize_feedback_record(r) for r in feedbacks]
+        ),
+    }
+    record_audit_log(session, admin.username, "export_json", f"导出 JSON 数据集（version={appVersion}, scope={scope}）", _client_ip(request))
+    return Response(
+        content=json.dumps(bundle, ensure_ascii=False, indent=2).encode("utf-8"),
+        media_type="application/json; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="dio_{appVersion}_{scope}_{stamp}.json"'},
+    )
+
+
+@app.post(
+    "/api/dio-data/admin/retention-cleanup",
+    tags=["4. 数据分析、导出与治理后台"],
+    summary="手动触发 180 天留存策略预演扫描（dry_run=true）或物理清理",
+)
+def admin_retention_cleanup(
+    request: Request,
+    retention_days: int = Query(default=180, ge=1, le=3650),
+    dry_run: bool = Query(default=True, description="True=仅预览受影响行数不删库；False=正式物理删除"),
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    summary = purge_expired_records(session, retention_days=retention_days, dry_run=dry_run)
+    if not dry_run:
+        record_audit_log(
+            session,
+            admin.username,
+            "retention_cleanup",
+            f"执行 {retention_days} 天超期清理（答卷 {summary['expired_tests']} / 游戏 {summary['expired_games']} / 反馈 {summary['expired_feedbacks']}）",
+            _client_ip(request),
+        )
+    return {"ok": True, "dryRun": dry_run, **summary}
+
+
+@app.get(
+    "/api/dio-data/admin/audit-logs",
+    tags=["4. 数据分析、导出与治理后台"],
+    summary="查看管理员高敏操作不可变审计轨迹",
+)
+def admin_list_audit_logs(
+    limit: int = Query(default=40, ge=1, le=200),
+    _admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    rows = session.exec(select(AuditLog).order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(limit)).all()
+    return {
+        "items": [
+            {
+                "id": r.id,
+                "adminUsername": r.admin_username,
+                "action": r.action,
+                "targetSummary": r.target_summary,
+                "ipHint": r.ip_hint,
+                "createdAt": (
+                    r.created_at.replace(tzinfo=utc_now().tzinfo).isoformat().replace("+00:00", "Z")
+                    if r.created_at.tzinfo is None
+                    else r.created_at.isoformat().replace("+00:00", "Z")
+                ),
+            }
+            for r in rows
+        ]
+    }
+
+
 # =====================================================================
-# 4. 本地前端联调静态托管（访问 / 自动跳转至 v1.2 首页，访问 /collect 跳转至管理台）
+# 5. 前端静态资源托管（/ 跳转至 v1.2 首页，/collect 跳转至管理后台）
 # =====================================================================
 
 FRONTEND_ROOT = Path(__file__).resolve().parent.parent.parent / "frontend"

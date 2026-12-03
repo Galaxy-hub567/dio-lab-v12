@@ -1,393 +1,1314 @@
+/* =========================================================================
+   D.I.O Lab v1.2 — 匿名科研数据与治理工作台（全功能交互控制引擎）
+   ========================================================================= */
 (function () {
   'use strict';
-  const $ = (id) => document.getElementById(id);
+
   const SITE_VERSION = 'v1.2';
-  const types = { test: '测试答卷', game: '小游戏', feedback: '站内反馈' };
-  const ages = { young: '学龄儿童', youth: '青少年', adult: '成人', senior: '老年' };
-  const ageFolders = {
-    preschool: '学龄前 3–5 岁', school: '学龄儿童 6–12 岁',
-    youth: '青少年 13–17 岁', adult: '成人 18–59 岁', senior: '老年 60 岁及以上',
-    unknown: '年龄未注明', unshared: '未上传'
-  };
-  const topics = { resource: '推荐资源', correction: '内容纠错', privacy: '隐私问题', other: '其他' };
-  const games = {
-    schulte: '舒尔特方格', gonogo: '红绿灯反应', memory: '记忆翻牌', stroop: '颜色干扰', breath: '呼吸气泡'
-  };
-  let token = '';
-  let records = [];
-  let total = 0;
-  let loadVersion = 0;
-  const filteredTypes = new Set();
+  const SESSION_TOKEN_KEY = 'dio.admin.token.v1.2';
+  const SESSION_USER_KEY = 'dio.admin.user.v1.2';
 
-  function element(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
+  const $ = (id) => document.getElementById(id);
+
+  const AGE_LABELS = {
+    preschool: { label: '学龄前 3–5 岁', color: '#E3B341', pill: 'pill-sun' },
+    school: { label: '学龄儿童 6–12 岁', color: '#D68910', pill: 'pill-sun' },
+    youth: { label: '青少年 13–17 岁', color: '#136A5A', pill: 'pill-mint' },
+    adult: { label: '成人 18–59 岁', color: '#E07A6B', pill: 'pill-coral' },
+    senior: { label: '老年 60 岁及以上', color: '#1A5C79', pill: 'pill-sky' },
+    unshared: { label: '未上传（仅状态）', color: '#9A9087', pill: 'pill-stone' },
+    unknown: { label: '未注明年龄', color: '#9A9087', pill: 'pill-stone' },
+  };
+  const GAME_NAMES = {
+    schulte: '舒尔特方格',
+    gonogo: '红绿灯反应',
+    memory: '记忆翻牌',
+    stroop: '颜色干扰',
+    breath: '呼吸气泡',
+  };
+  const TOPIC_LABELS = {
+    resource: '推荐资源',
+    correction: '内容纠错',
+    privacy: '隐私问题',
+    other: '其他',
+  };
+  const FB_STATUS = {
+    pending: { label: '待处理', pill: 'pill-coral' },
+    reviewed: { label: '已阅跟进', pill: 'pill-sun' },
+    resolved: { label: '已解决', pill: 'pill-mint' },
+  };
+  const AUDIT_ACTION_LABELS = {
+    login: { label: '管理员登录', pill: 'pill-mint' },
+    logout: { label: '退出注销', pill: 'pill-stone' },
+    export_csv: { label: '导出 CSV', pill: 'pill-sky' },
+    export_json: { label: '导出 JSON', pill: 'pill-sky' },
+    update_feedback: { label: '反馈工单更新', pill: 'pill-sun' },
+    delete_record: { label: '删除单条记录', pill: 'pill-coral' },
+    batch_delete: { label: '批量删除记录', pill: 'pill-coral' },
+    retention_cleanup: { label: '180 天留存清理', pill: 'pill-coral' },
+    change_password: { label: '修改管理员密码', pill: 'pill-sun' },
+  };
+  const FREQ_PILLS = ['pill-stone', 'pill-sky', 'pill-mint', 'pill-sun', 'pill-coral', 'pill-stone'];
+
+  const state = {
+    token: '',
+    username: 'admin',
+    records: [],
+    total: 0,
+    analytics: null,
+    auditLogs: [],
+    search: '',
+    ageFilter: 'all',
+    gameFilter: 'all',
+    fbTopicFilter: 'all',
+    fbStatusFilter: 'all',
+    validOnly: false,
+    batchMode: false,
+    selectedKeys: new Set(),
+    cleanupPreview: null,
+  };
+
+  /* ---------------- 通用辅助函数 ---------------- */
+  function el(tag, className, text) {
+    const n = document.createElement(tag);
+    if (className) n.className = className;
+    if (text != null) n.textContent = text;
+    return n;
   }
 
-  function grouped(entries, keyFor) {
+  function toast(msg, isErr = false) {
+    const stack = $('toast-stack');
+    const item = el('div', 'toast' + (isErr ? ' is-err' : ''), msg);
+    stack.append(item);
+    setTimeout(() => item.remove(), 3400);
+  }
+
+  function fmtTime(iso) {
+    try {
+      return new Date(iso).toLocaleString('zh-CN', { hour12: false });
+    } catch {
+      return iso || '';
+    }
+  }
+
+  function fmtSec(ms) {
+    return (ms / 1000).toLocaleString('zh-CN', { maximumFractionDigits: 2 }) + ' 秒';
+  }
+
+  function recKey(r) {
+    return `${r.type}:${r.id}:${r.subject}`;
+  }
+
+  function statusOnly(r) {
+    return r.type === 'test' && r.payload?.uploadStatus === 'not_uploaded';
+  }
+
+  function getAgeKey(r) {
+    if (statusOnly(r)) return 'unshared';
+    if (r.age === 'young') {
+      if (r.type === 'game' || r.payload?.range === 'school') return 'school';
+      return r.payload?.range === 'preschool' ? 'preschool' : 'unknown';
+    }
+    return ['youth', 'adult', 'senior'].includes(r.age) ? r.age : 'unknown';
+  }
+
+  function toggleTheme() {
+    const dim = document.documentElement.classList.toggle('dim');
+    try {
+      localStorage.setItem('dio.dim', dim ? '1' : '0');
+    } catch {}
+    toast(dim ? '已切换至暗色护眼模式' : '已切换至 D.I.O 浅色模式');
+  }
+
+  async function api(path, opts = {}) {
+    const headers = Object.assign({}, opts.headers || {});
+    if (state.token) headers.Authorization = 'Bearer ' + state.token;
+    if (opts.body !== undefined && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    const res = await fetch('/api/dio-data/' + path, {
+      method: opts.method || 'GET',
+      headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store',
+    });
+    if (res.status === 401 && path !== 'admin/login') {
+      clearSession();
+      throw new Error('会话已过期，请重新登录');
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || data.detail || '操作失败，请稍后重试');
+    return data;
+  }
+
+  /* ---------------- 公开健康探针（登录页展示） ---------------- */
+  async function probeHealth() {
+    const box = $('auth-db-status');
+    try {
+      const res = await fetch('/api/dio-data/health', { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error();
+      box.replaceChildren(
+        el('span', 'probe-dot'),
+        el(
+          'span',
+          '',
+          `${data.database.dialect} · 正常在线 · ${data.database.tableCount} 张表 · 延迟 ${data.database.latencyMs} ms`,
+        ),
+      );
+    } catch {
+      box.replaceChildren(el('span', 'probe-dot err'), el('span', '', '无法连接后端 API，请检查服务状态'));
+    }
+  }
+
+  /* ---------------- 登录、会话恢复与退出 ---------------- */
+  function saveSession(token, username) {
+    state.token = token;
+    state.username = username || 'admin';
+    try {
+      sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+      sessionStorage.setItem(SESSION_USER_KEY, state.username);
+    } catch {}
+  }
+
+  function clearSession() {
+    state.token = '';
+    try {
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      sessionStorage.removeItem(SESSION_USER_KEY);
+    } catch {}
+    $('app-shell').hidden = true;
+    $('auth-screen').hidden = false;
+  }
+
+  async function enterWorkbench() {
+    $('admin-name').textContent = state.username;
+    $('admin-avatar').textContent = state.username.slice(0, 1).toUpperCase();
+    $('auth-screen').hidden = true;
+    $('app-shell').hidden = false;
+    await loadAllData();
+    renderCurrentView();
+  }
+
+  async function loadAllData() {
+    const [listRes, analyticsRes, auditRes] = await Promise.all([
+      api('admin?appVersion=' + encodeURIComponent(SITE_VERSION)),
+      api('admin/analytics?appVersion=' + encodeURIComponent(SITE_VERSION)),
+      api('admin/audit-logs?limit=50'),
+    ]);
+    state.records = listRes.items || [];
+    state.total = listRes.total || 0;
+    state.analytics = analyticsRes;
+    state.auditLogs = auditRes.items || [];
+    updateSidebarBadges();
+  }
+
+  function updateSidebarBadges() {
+    const kpi = state.analytics?.kpi;
+    if (!kpi) return;
+    const map = {
+      test: kpi.totalTests,
+      game: kpi.totalGames,
+      feedback: kpi.totalFeedbacks,
+      users: kpi.totalSubjects,
+    };
+    Object.entries(map).forEach(([k, val]) => {
+      const node = document.querySelector(`[data-badge="${k}"]`);
+      if (!node) return;
+      node.textContent = String(val);
+      if (k === 'feedback') node.classList.toggle('has-alert', kpi.pendingFeedbacks > 0);
+    });
+    const db = state.analytics.databaseInspector;
+    $('sidebar-db-text').textContent = `${db.dialect} · ${db.latencyMs} ms`;
+  }
+
+  /* ---------------- 路由视图切换 ---------------- */
+  function activeView() {
+    const h = location.hash.slice(1);
+    return ['overview', 'test', 'game', 'feedback', 'users', 'system'].includes(h) ? h : 'overview';
+  }
+
+  const VIEW_META = {
+    overview: ['数据总览', '全站四年龄分区科研统计、14 天采集趋势与认知小游戏汇总'],
+    test: ['测试答卷档案', '查看分年龄 12 题研究答卷与「未上传」完成状态记录'],
+    game: ['专注小游戏记录', '舒尔特方格、红绿灯反应、记忆翻牌、颜色干扰与呼吸气泡表现'],
+    feedback: ['站内反馈工单', '匿名用户纠错、资源推荐与隐私建议处理工作流'],
+    users: ['匿名主体档案', '按 HMAC-SHA256 匿名编号纵览同一浏览器的全周期轨迹'],
+    system: ['数据库与治理中心', '实时 7 表结构探针、CSV/JSON 科研导出、180 天留存清理与操作审计'],
+  };
+
+  function renderCurrentView() {
+    const view = activeView();
+    const [title, sub] = VIEW_META[view];
+    $('view-title').textContent = title;
+    $('view-subtitle').textContent = sub;
+
+    document.querySelectorAll('#side-nav .nav-item').forEach((a) => {
+      a.classList.toggle('is-active', a.dataset.view === view);
+    });
+
+    $('global-search-wrap').hidden = view === 'overview' || view === 'system';
+    $('view-overview').hidden = view !== 'overview';
+    $('view-records').hidden = !['test', 'game', 'feedback', 'users'].includes(view);
+    $('view-system').hidden = view !== 'system';
+
+    if (view === 'overview') renderOverview();
+    else if (view === 'system') renderSystemView();
+    else renderRecordsView(view);
+  }
+
+  /* ---------------- 视图 1：数据总览大屏 ---------------- */
+  function renderOverview() {
+    const root = $('view-overview');
+    root.replaceChildren();
+    const an = state.analytics;
+    if (!an) return;
+    const { kpi, dailyTrend, ageDistribution, gamePerformance } = an;
+
+    // 1. 4 张 KPI 卡片
+    const kpiGrid = el('div', 'kpi-grid');
+    const cards = [
+      {
+        label: '匿名受试主体',
+        val: kpi.totalSubjects,
+        foot: 'HMAC-SHA256 脱敏编号 · 零 PII',
+        tone: 'pill-mint',
+        view: 'users',
+        svg: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',
+      },
+      {
+        label: '测试答卷总数',
+        val: kpi.totalTests,
+        foot: `同意研究 ${kpi.uploadedTests} 份 · 同意率 ${kpi.consentRatePct}%`,
+        tone: 'pill-sky',
+        view: 'test',
+        svg: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+      },
+      {
+        label: '专注小游戏完成局数',
+        val: kpi.totalGames,
+        foot: '含服务端自动计算的正确率与反应时',
+        tone: 'pill-sun',
+        view: 'game',
+        svg: '<rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>',
+      },
+      {
+        label: '站内反馈工单',
+        val: kpi.totalFeedbacks,
+        foot: kpi.pendingFeedbacks > 0 ? `有 ${kpi.pendingFeedbacks} 条待处理工单` : '所有反馈工单已处理完毕',
+        tone: kpi.pendingFeedbacks > 0 ? 'pill-coral' : 'pill-mint',
+        view: 'feedback',
+        svg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+      },
+    ];
+    cards.forEach((c) => {
+      const card = el('article', 'kpi-card');
+      card.addEventListener('click', () => {
+        location.hash = '#' + c.view;
+      });
+      const top = el('div', 'kpi-top');
+      top.append(el('span', 'kpi-label', c.label));
+      const ico = el('span', 'kpi-ico ' + c.tone);
+      ico.innerHTML = `<svg viewBox="0 0 24 24">${c.svg}</svg>`;
+      top.append(ico);
+      card.append(top, el('div', 'kpi-value', String(c.val)), el('div', 'kpi-foot', c.foot));
+      kpiGrid.append(card);
+    });
+    root.append(kpiGrid);
+
+    // 2. 中部双栏图表（14 天堆叠趋势图 + 四年龄分区分布）
+    const mid = el('div', 'panel-grid-2');
+
+    // 左：14 天趋势 SVG 柱状图
+    const trendPanel = el('section', 'panel');
+    const trendHead = el('div', 'panel-head');
+    const thLeft = el('div');
+    thLeft.append(el('h2', '', '近 14 天匿名采集趋势'), el('p', '', '悬停柱条查看当日答卷、小游戏与反馈明细'));
+    const legend = el('div', 'chart-legend');
+    [
+      ['答卷', '#136A5A'],
+      ['小游戏', '#3A94B8'],
+      ['反馈', '#F08B7E'],
+    ].forEach(([name, col]) => {
+      const li = el('span', 'legend-item');
+      const d = el('i', 'legend-dot');
+      d.style.background = col;
+      li.append(d, document.createTextNode(name));
+      legend.append(li);
+    });
+    trendHead.append(thLeft, legend);
+    trendPanel.append(trendHead, buildTrendChart(dailyTrend));
+    mid.append(trendPanel);
+
+    // 右：四年龄分布
+    const agePanel = el('section', 'panel');
+    const ageHead = el('div', 'panel-head');
+    const ahLeft = el('div');
+    ahLeft.append(el('h2', '', '全站年龄段样本分布'), el('p', '', '统计答卷与专注小游戏按年龄分区归属'));
+    ageHead.append(ahLeft);
+    agePanel.append(ageHead);
+
+    const ageBars = el('div', 'age-bars');
+    const totalAge = Object.values(ageDistribution).reduce((a, b) => a + b, 0) || 1;
+    ['preschool', 'school', 'youth', 'adult', 'senior', 'unshared'].forEach((k) => {
+      const cnt = ageDistribution[k] || 0;
+      const pct = Math.round((cnt / totalAge) * 100);
+      const info = AGE_LABELS[k];
+      const row = el('div', 'age-bar-row');
+      const head = el('div', 'age-bar-head');
+      head.append(el('span', '', info.label), el('strong', 'num', `${cnt} 条 (${pct}%)`));
+      const track = el('div', 'age-bar-track');
+      const fill = el('div', 'age-bar-fill');
+      fill.style.width = `${cnt ? Math.max(pct, 4) : 0}%`;
+      fill.style.background = info.color;
+      track.append(fill);
+      row.append(head, track);
+      ageBars.append(row);
+    });
+    agePanel.append(ageBars);
+    mid.append(agePanel);
+    root.append(mid);
+
+    // 3. 底部：五款专注小游戏核心指标卡片
+    const gamePanel = el('section', 'panel');
+    const gHead = el('div', 'panel-head');
+    const ghLeft = el('div');
+    ghLeft.append(el('h2', '', '五款专注小游戏表现汇总'), el('p', '', '点击任意模块可快速跳转至对应游戏明细列表'));
+    gHead.append(ghLeft);
+    gamePanel.append(gHead);
+
+    const gGrid = el('div', 'games-grid-5');
+    gamePerformance.forEach((gp) => {
+      const card = el('div', 'game-stat-card');
+      card.addEventListener('click', () => {
+        state.gameFilter = gp.game;
+        location.hash = '#game';
+      });
+      card.append(
+        el('span', 'pill pill-mint', gp.skill),
+        el('strong', '', gp.name),
+        el('div', 'g-count', `${gp.count} 局`),
+        el('small', '', gp.summary),
+      );
+      gGrid.append(card);
+    });
+    gamePanel.append(gGrid);
+    root.append(gamePanel);
+  }
+
+  function buildTrendChart(days) {
+    const wrap = el('div', 'svg-chart-wrap');
+    const tip = el('div', 'chart-tooltip');
+    tip.hidden = true;
+
+    const W = 640;
+    const H = 210;
+    const padL = 28;
+    const padR = 10;
+    const padT = 14;
+    const padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxVal = Math.max(3, ...days.map((d) => d.total));
+    const stepX = plotW / days.length;
+    const barW = Math.max(12, Math.min(26, stepX * 0.54));
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('class', 'trend-svg');
+
+    // 水平虚线网格
+    for (let i = 0; i <= 3; i++) {
+      const val = Math.round((maxVal * i) / 3);
+      const y = padT + plotH - (plotH * i) / 3;
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', String(padL));
+      line.setAttribute('x2', String(W - padR));
+      line.setAttribute('y1', String(y));
+      line.setAttribute('y2', String(y));
+      line.setAttribute('stroke', 'var(--border)');
+      line.setAttribute('stroke-dasharray', i === 0 ? '0' : '4 4');
+      svg.append(line);
+
+      const txt = document.createElementNS(ns, 'text');
+      txt.setAttribute('x', String(padL - 6));
+      txt.setAttribute('y', String(y + 4));
+      txt.setAttribute('text-anchor', 'end');
+      txt.setAttribute('font-size', '10');
+      txt.setAttribute('fill', 'var(--ink-muted)');
+      txt.textContent = String(val);
+      svg.append(txt);
+    }
+
+    days.forEach((d, idx) => {
+      const cx = padL + stepX * idx + stepX / 2;
+      const x = cx - barW / 2;
+      let curY = padT + plotH;
+
+      const stacks = [
+        [d.tests, '#136A5A'],
+        [d.games, '#3A94B8'],
+        [d.feedbacks, '#F08B7E'],
+      ];
+      stacks.forEach(([v, color]) => {
+        if (!v) return;
+        const h = Math.max(4, (v / maxVal) * plotH);
+        curY -= h;
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', String(x));
+        rect.setAttribute('y', String(curY));
+        rect.setAttribute('width', String(barW));
+        rect.setAttribute('height', String(h));
+        rect.setAttribute('rx', '3');
+        rect.setAttribute('fill', color);
+        svg.append(rect);
+      });
+
+      // 透明悬停感应区
+      const hit = document.createElementNS(ns, 'rect');
+      hit.setAttribute('x', String(padL + stepX * idx));
+      hit.setAttribute('y', String(padT));
+      hit.setAttribute('width', String(stepX));
+      hit.setAttribute('height', String(plotH));
+      hit.setAttribute('fill', 'transparent');
+      hit.style.cursor = 'pointer';
+      hit.addEventListener('mouseenter', () => {
+        tip.textContent = `${d.date}：共 ${d.total} 条（答卷 ${d.tests} · 游戏 ${d.games} · 反馈 ${d.feedbacks}）`;
+        tip.style.left = `${(cx / W) * 100}%`;
+        tip.style.top = `${Math.max(18, ((curY - 6) / H) * 100)}%`;
+        tip.hidden = false;
+      });
+      hit.addEventListener('mouseleave', () => {
+        tip.hidden = true;
+      });
+      svg.append(hit);
+
+      if (idx % 2 === 0 || idx === days.length - 1) {
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', String(cx));
+        lbl.setAttribute('y', String(H - 8));
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('font-size', '10');
+        lbl.setAttribute('fill', 'var(--ink-muted)');
+        lbl.textContent = d.label;
+        svg.append(lbl);
+      }
+    });
+
+    wrap.append(svg, tip);
+    return wrap;
+  }
+
+  /* ---------------- 视图 2~5：记录浏览器（答卷 / 游戏 / 反馈 / 主体） ---------------- */
+  function filterRecordsForView(view) {
+    const kw = state.search.trim().toLowerCase();
+    return state.records.filter((r) => {
+      if (view !== 'users' && r.type !== view) return false;
+      if (state.validOnly) {
+        if (r.type === 'test' && statusOnly(r)) return false;
+        if (r.type === 'game' && (!r.payload?.completed || !r.payload?.metrics)) return false;
+        if (r.type === 'feedback' && !r.payload?.message?.trim()) return false;
+      }
+      if (view === 'test' && state.ageFilter !== 'all' && getAgeKey(r) !== state.ageFilter) return false;
+      if (view === 'game') {
+        if (state.gameFilter !== 'all' && r.payload?.game !== state.gameFilter) return false;
+        if (state.ageFilter !== 'all' && getAgeKey(r) !== state.ageFilter) return false;
+      }
+      if (view === 'feedback') {
+        if (state.fbTopicFilter !== 'all' && r.payload?.topic !== state.fbTopicFilter) return false;
+        if (state.fbStatusFilter !== 'all' && (r.payload?.status || 'pending') !== state.fbStatusFilter) return false;
+      }
+      if (kw) {
+        const hay = `${r.subject} ${r.age || ''} ${JSON.stringify(r.payload)}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderRecordsView(view) {
+    const root = $('view-records');
+    root.replaceChildren();
+    const list = filterRecordsForView(view);
+
+    // 1. 筛选栏
+    const bar = el('div', 'filter-bar');
+    const chips = el('div', 'chip-group');
+
+    if (view === 'test') {
+      [
+        ['all', '全部分区'],
+        ['preschool', '学龄前'],
+        ['school', '学龄儿童'],
+        ['youth', '青少年'],
+        ['adult', '成人'],
+        ['senior', '老年'],
+        ['unshared', '未上传'],
+      ].forEach(([val, lbl]) => {
+        const b = el('button', 'chip' + (state.ageFilter === val ? ' is-active' : ''), lbl);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          state.ageFilter = val;
+          renderRecordsView(view);
+        });
+        chips.append(b);
+      });
+    } else if (view === 'game') {
+      [['all', '全部游戏'], ...Object.entries(GAME_NAMES)].forEach(([val, lbl]) => {
+        const b = el('button', 'chip' + (state.gameFilter === val ? ' is-active' : ''), lbl);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          state.gameFilter = val;
+          renderRecordsView(view);
+        });
+        chips.append(b);
+      });
+    } else if (view === 'feedback') {
+      [
+        ['all', '全部状态'],
+        ['pending', '待处理'],
+        ['reviewed', '已阅跟进'],
+        ['resolved', '已解决'],
+      ].forEach(([val, lbl]) => {
+        const b = el('button', 'chip' + (state.fbStatusFilter === val ? ' is-active' : ''), lbl);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          state.fbStatusFilter = val;
+          renderRecordsView(view);
+        });
+        chips.append(b);
+      });
+    } else {
+      const uniq = new Set(list.map((r) => r.subject)).size;
+      chips.append(el('span', 'pill pill-mint', `共匹配 ${uniq} 个匿名主体 · ${list.length} 条全周期记录`));
+    }
+
+    const actions = el('div', 'filter-actions');
+    const validLbl = el('label', 'check-inline');
+    const validCb = el('input');
+    validCb.type = 'checkbox';
+    validCb.checked = state.validOnly;
+    validCb.addEventListener('change', () => {
+      state.validOnly = validCb.checked;
+      renderRecordsView(view);
+    });
+    validLbl.append(validCb, document.createTextNode('仅看有效'));
+
+    const expandBtn = el('button', 'btn btn-outline btn-xs', '全部展开');
+    expandBtn.type = 'button';
+    expandBtn.addEventListener('click', () => {
+      const folders = root.querySelectorAll('details.folder-card');
+      const shouldOpen = [...folders].some((d) => !d.open);
+      folders.forEach((d) => {
+        d.open = shouldOpen;
+      });
+      expandBtn.textContent = shouldOpen ? '全部折叠' : '全部展开';
+    });
+
+    const batchBtn = el('button', 'btn btn-outline btn-xs', state.batchMode ? '退出批量' : '批量管理');
+    batchBtn.type = 'button';
+    batchBtn.setAttribute('aria-pressed', String(state.batchMode));
+    batchBtn.addEventListener('click', () => {
+      state.batchMode = !state.batchMode;
+      if (!state.batchMode) state.selectedKeys.clear();
+      renderRecordsView(view);
+    });
+
+    actions.append(validLbl, expandBtn, batchBtn);
+    bar.append(chips, actions);
+    root.append(bar);
+
+    // 2. 批量操作栏
+    if (state.batchMode) {
+      const bBar = el('div', 'batch-bar');
+      bBar.append(el('span', '', `批量管理模式 · 已勾选 ${state.selectedKeys.size} 条记录`));
+      const bActs = el('div', 'filter-actions');
+      const selAll = el('button', 'btn btn-outline btn-xs', '全选当前列表');
+      selAll.type = 'button';
+      selAll.addEventListener('click', () => {
+        list.forEach((r) => state.selectedKeys.add(recKey(r)));
+        renderRecordsView(view);
+      });
+      const delSel = el('button', 'btn btn-danger-outline btn-xs', `批量删除 (${state.selectedKeys.size})`);
+      delSel.type = 'button';
+      delSel.disabled = state.selectedKeys.size === 0;
+      delSel.addEventListener('click', () => runBatchDelete(list));
+      bActs.append(selAll, delSel);
+      bBar.append(bActs);
+      root.append(bBar);
+    }
+
+    // 3. 空状态
+    if (!list.length) {
+      const empty = el('div', 'empty-state');
+      empty.append(el('p', '', '当前筛选条件下暂无匹配记录。可尝试清空搜索框或切换筛选标签。'));
+      root.append(empty);
+      return;
+    }
+
+    // 4. 分组渲染文件夹卡片
+    const stack = el('div', 'records-stack');
     const groups = new Map();
-    for (const entry of entries) {
-      const key = keyFor(entry);
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(entry);
+    list.forEach((r) => {
+      let gk;
+      if (view === 'users') gk = r.subject;
+      else if (view === 'feedback') gk = r.payload?.topic || 'other';
+      else gk = getAgeKey(r);
+      if (!groups.has(gk)) groups.set(gk, []);
+      groups.get(gk).push(r);
+    });
+
+    let idx = 0;
+    for (const [gk, items] of groups.entries()) {
+      const det = el('details', 'folder-card');
+      det.open = idx < 3 || Boolean(state.search.trim());
+      idx++;
+      const sum = el('summary');
+      const chev = el('span', 'folder-chevron');
+      chev.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
+
+      let folderTitle = gk;
+      let folderPillClass = 'pill-mint';
+      if (view === 'users') {
+        folderTitle = `匿名主体 #${gk.slice(0, 12)}`;
+        folderPillClass = 'pill-sky';
+      } else if (view === 'feedback') {
+        folderTitle = TOPIC_LABELS[gk] || '其他';
+        folderPillClass = 'pill-sun';
+      } else {
+        folderTitle = AGE_LABELS[gk]?.label || gk;
+        folderPillClass = AGE_LABELS[gk]?.pill || 'pill-stone';
+      }
+
+      sum.append(
+        chev,
+        el('span', view === 'users' ? 'mono' : '', folderTitle),
+        el('span', `pill ${folderPillClass}`, `${items.length} 条`),
+      );
+      const body = el('div', 'folder-body');
+      items.forEach((rec) => body.append(buildRecordCard(rec, view === 'users')));
+      det.append(sum, body);
+      stack.append(det);
     }
-    return groups;
+
+    root.append(stack);
   }
 
-  function folder(className, title, count, titleClass = '') {
-    const details = element('details', className);
-    const summary = element('summary', 'disclosure');
-    summary.append(element('span', titleClass, title), element('span', 'folder-count', count + ' 条'));
-    details.append(summary);
-    return details;
-  }
+  function buildRecordCard(rec, showTypeBadge) {
+    const card = el('article', 'rec-item');
+    const top = el('div', 'rec-top');
+    const meta = el('div', 'rec-meta');
 
-  function statusOnly(record) {
-    return record.type === 'test' && record.payload.uploadStatus === 'not_uploaded';
-  }
-
-  function ageKey(record) {
-    if (statusOnly(record)) return 'unshared';
-    if (record.age === 'young') {
-      if (record.type === 'game' || record.payload.range === 'school') return 'school';
-      return record.payload.range === 'preschool' ? 'preschool' : 'unknown';
+    if (state.batchMode) {
+      const cb = el('input', 'rec-checkbox');
+      cb.type = 'checkbox';
+      cb.checked = state.selectedKeys.has(recKey(rec));
+      cb.addEventListener('change', () => {
+        if (cb.checked) state.selectedKeys.add(recKey(rec));
+        else state.selectedKeys.delete(recKey(rec));
+        renderRecordsView(activeView());
+      });
+      meta.append(cb);
     }
-    return ['youth', 'adult', 'senior'].includes(record.age) ? record.age : 'unknown';
-  }
 
-  function topicKey(record) {
-    return Object.hasOwn(topics, record.payload.topic) ? record.payload.topic : 'other';
-  }
-
-  function category(record, byUser) {
-    if (record.type === 'test') {
-      if (statusOnly(record)) return byUser ? '未上传' : '';
-      const role = record.payload.role;
-      const filling = role === 'self' ? '自填' : ['parent', 'observer'].includes(role) ? '他填' : '填写方式未注明';
-      return byUser ? ageFolders[ageKey(record)] + ' · ' + filling : filling;
+    if (showTypeBadge) {
+      const tMap = { test: ['测试答卷', 'pill-mint'], game: ['小游戏', 'pill-sky'], feedback: ['反馈', 'pill-coral'] };
+      const [tl, tp] = tMap[rec.type];
+      meta.append(el('span', `pill ${tp}`, tl));
     }
-    if (record.type === 'game') return games[record.payload.game] || '其他游戏';
-    return byUser ? topics[topicKey(record)] : '';
+
+    meta.append(el('span', 'pill pill-stone mono', `主体 ${rec.subject.slice(0, 12)}`));
+
+    if (rec.type === 'test') {
+      if (statusOnly(rec)) {
+        meta.append(el('span', 'pill pill-stone', '未上传答案（仅存状态）'));
+      } else {
+        const roleTxt = rec.payload.role === 'self' ? '本人自填' : rec.payload.role === 'parent' ? '家长代填' : '家人观察';
+        meta.append(
+          el('span', 'pill pill-mint', `${rec.payload.answers.length} 题 · 同意研究`),
+          el('span', 'pill pill-sky', roleTxt),
+        );
+      }
+    } else if (rec.type === 'game') {
+      meta.append(
+        el('span', 'pill pill-sky', GAME_NAMES[rec.payload.game] || rec.payload.game),
+        el('span', `pill ${AGE_LABELS[getAgeKey(rec)]?.pill || 'pill-stone'}`, AGE_LABELS[getAgeKey(rec)]?.label || ''),
+      );
+    } else {
+      const st = FB_STATUS[rec.payload.status || 'pending'] || FB_STATUS.pending;
+      meta.append(
+        el('span', 'pill pill-sun', TOPIC_LABELS[rec.payload.topic] || '其他'),
+        el('span', `pill ${st.pill}`, st.label),
+      );
+    }
+
+    const actions = el('div', 'rec-actions');
+    actions.append(el('time', 'rec-time', fmtTime(rec.createdAt)));
+
+    if (rec.type === 'test' && !statusOnly(rec)) {
+      const detailBtn = el('button', 'btn btn-outline btn-xs', '查看 12 题详情');
+      detailBtn.type = 'button';
+      detailBtn.addEventListener('click', () => openTestDrawer(rec));
+      actions.append(detailBtn);
+    }
+
+    const delBtn = el('button', 'btn btn-danger-outline btn-xs', '删除');
+    delBtn.type = 'button';
+    delBtn.addEventListener('click', () => deleteSingleRecord(rec));
+    actions.append(delBtn);
+
+    top.append(meta, actions);
+    card.append(top);
+
+    // 内容正文区域
+    if (rec.type === 'game') {
+      const info = formatGameFields(rec.payload);
+      const grid = el('dl', 'metrics-grid');
+      [['难度', info.difficulty], ...info.fields].forEach(([k, v]) => {
+        const box = el('div', 'metric-box');
+        box.append(el('dt', '', k), el('dd', '', String(v)));
+        grid.append(box);
+      });
+      card.append(grid);
+
+      const rts = rec.payload.metrics?.reactionTimesMs;
+      if (Array.isArray(rts) && rts.length) {
+        const spark = el('div', 'rt-sparkline');
+        spark.title = `各次正确反应耗时（毫秒）：${rts.join('、')}`;
+        const maxRt = Math.max(...rts, 500);
+        rts.forEach((ms) => {
+          const b = el('span', 'rt-bar');
+          b.style.height = `${Math.max(18, Math.round((ms / maxRt) * 100))}%`;
+          b.title = `${ms} ms`;
+          spark.append(b);
+        });
+        card.append(spark);
+      }
+    } else if (rec.type === 'feedback') {
+      card.append(el('p', 'fb-message', rec.payload.message));
+      const triage = el('div', 'fb-triage');
+      const sel = el('select');
+      [
+        ['pending', '待处理'],
+        ['reviewed', '已阅跟进'],
+        ['resolved', '已解决'],
+      ].forEach(([val, lbl]) => {
+        const o = el('option', '', lbl);
+        o.value = val;
+        if ((rec.payload.status || 'pending') === val) o.selected = true;
+        sel.append(o);
+      });
+      const noteInput = el('input');
+      noteInput.type = 'text';
+      noteInput.placeholder = '输入管理员处理备注（写入数据库与审计日志）…';
+      noteInput.value = rec.payload.adminNote || '';
+
+      const saveBtn = el('button', 'btn btn-outline btn-xs', '保存工单状态');
+      saveBtn.type = 'button';
+      saveBtn.addEventListener('click', async () => {
+        saveBtn.disabled = true;
+        try {
+          await api(`admin/feedback/${rec.id}`, {
+            method: 'PATCH',
+            body: { status: sel.value, adminNote: noteInput.value },
+          });
+          await loadAllData();
+          renderCurrentView();
+          toast(`反馈 #${rec.id} 工单状态已更新`);
+        } catch (err) {
+          toast(err.message, true);
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+
+      triage.append(sel, noteInput, saveBtn);
+      card.append(triage);
+    }
+
+    return card;
   }
 
-  const seconds = (ms) => (ms / 1000).toLocaleString('zh-CN', { maximumFractionDigits: 3 }) + ' 秒';
-
-  function gameDetails(payload) {
-    const { game, difficulty, metrics } = payload;
+  function formatGameFields(payload) {
+    const { game, difficulty: d, metrics: m } = payload;
     switch (game) {
       case 'schulte':
         return {
-          difficulty: difficulty.gridSize + ' × ' + difficulty.gridSize,
-          score: seconds(metrics.elapsedMs),
-          fields: [['用时', seconds(metrics.elapsedMs)], ['失误', metrics.errors + ' 次']]
+          difficulty: `${d.gridSize} × ${d.gridSize} 方格`,
+          fields: [
+            ['总用时', fmtSec(m.elapsedMs)],
+            ['失误次数', `${m.errors} 次`],
+          ],
         };
       case 'gonogo':
         return {
-          difficulty: difficulty.trials + ' 轮 / 亮灯 ' + difficulty.stimulusMs + ' 毫秒',
-          score: metrics.accuracy + '% 正确',
+          difficulty: `${d.trials} 轮 · ${d.stimulusMs} ms`,
           fields: [
-            ['正确率', metrics.accuracy + '%'], ['平均反应', metrics.averageReactionMs == null ? '—' : metrics.averageReactionMs + ' 毫秒'],
-            ['正确按下', metrics.hits], ['漏按', metrics.misses],
-            ['误按', metrics.falseAlarms], ['正确抑制', metrics.correctRejections]
-          ]
+            ['正确率', `${m.accuracy}%`],
+            ['平均反应', m.averageReactionMs == null ? '—' : `${m.averageReactionMs} ms`],
+            ['正确按下', m.hits],
+            ['漏按', m.misses],
+            ['误按', m.falseAlarms],
+            ['正确抑制', m.correctRejections],
+          ],
         };
       case 'memory':
         return {
-          difficulty: difficulty.pairs + ' 对' + (difficulty.previewMs ? ' / 预览 ' + seconds(difficulty.previewMs) : ''),
-          score: metrics.moves + ' 步 / ' + seconds(metrics.elapsedMs),
-          fields: [['步数', metrics.moves], ['用时', seconds(metrics.elapsedMs)]]
+          difficulty: `${d.pairs} 对` + (d.previewMs ? ` · 预览 ${fmtSec(d.previewMs)}` : ''),
+          fields: [
+            ['翻牌步数', `${m.moves} 步`],
+            ['总用时', fmtSec(m.elapsedMs)],
+          ],
         };
       case 'stroop':
         return {
-          difficulty: difficulty.colors + ' 色 / 限时 ' + difficulty.limitSeconds + ' 秒',
-          score: '答对 ' + metrics.correct + ' 题',
-          fields: [['答对', metrics.correct], ['答错', metrics.incorrect], ['正确率', metrics.accuracy + '%']]
+          difficulty: `${d.colors} 色 · ${d.limitSeconds} 秒`,
+          fields: [
+            ['答对', `${m.correct} 题`],
+            ['答错', `${m.incorrect} 题`],
+            ['正确率', `${m.accuracy}%`],
+          ],
         };
       case 'breath':
+      default:
         return {
-          difficulty: difficulty.phases.filter(Boolean).join('–') + ' 秒节奏 / ' + difficulty.rounds + ' 轮',
-          score: '完成 ' + metrics.rounds + ' 轮',
-          fields: [['完成轮数', metrics.rounds], ['完成的练习时长', metrics.practiceSeconds + ' 秒']]
+          difficulty: `${(d.phases || []).filter(Boolean).join('–')} 秒 · ${d.rounds} 轮`,
+          fields: [
+            ['完成轮数', `${m.rounds} 轮`],
+            ['累计练习', `${m.practiceSeconds} 秒`],
+          ],
         };
     }
   }
 
-  function appendFields(list, fields) {
-    for (const [key, value] of fields) {
-      const cell = element('div');
-      cell.append(element('dt', '', key), element('dd', '', value));
-      list.append(cell);
-    }
-  }
-
-  function formatAnswer(record, body) {
+  /* ---------------- 滑出式答卷详情抽屉 ---------------- */
+  function openTestDrawer(rec) {
     const data = window.DIO_TEST_DATA;
-    const { payload } = record;
-    const questions = payload.version === data.version ? data.questions(record.age, payload.range, payload.role) : [];
-    const answers = element('ol', 'answers');
-    for (const [index, choice] of payload.answers.entries()) {
-      const li = element('li', '', questions[index]?.text || '第 ' + (index + 1) + ' 题');
-      li.append(element('span', '', data.options[choice]));
-      answers.append(li);
-    }
-    body.append(answers);
-  }
+    const { payload } = rec;
+    const ageInfo = AGE_LABELS[getAgeKey(rec)] || AGE_LABELS.unknown;
+    $('drawer-kicker').textContent = ageInfo.label;
+    $('drawer-title').textContent = `自测答卷 #${rec.id}（主体 ${rec.subject.slice(0, 12)}）`;
 
-  function recordEntry(record) {
-    const timestamp = new Date(record.createdAt);
-    const time = element('time', 'entry-time', timestamp.toLocaleString('zh-CN', { hour12: false }));
-    time.dateTime = timestamp.toISOString();
-    if (statusOnly(record)) {
-      const status = element('div', 'record-row status-entry');
-      status.append(element('span', 'entry-label', '未上传'), time, deleteControl(record));
-      return status;
-    }
-    const details = element('details', 'entry');
-    const summary = element('summary', 'disclosure');
-    const body = element('div', 'entry-body');
-    let label;
-    if (record.type === 'test') {
-      label = record.payload.answers.length + ' 题 · ' + (record.payload.purpose === 'research' ? '同意用于研究' : '早期记录');
-      formatAnswer(record, body);
-    } else if (record.type === 'game') {
-      const game = gameDetails(record.payload);
-      label = [ages[record.age], game.difficulty, game.score].filter(Boolean).join(' · ');
-      const metrics = element('dl', 'metrics');
-      appendFields(metrics, [['难度', game.difficulty], ...game.fields]);
-      body.append(metrics);
-      if (record.payload.metrics.reactionTimesMs?.length) {
-        body.append(element('p', '', '各次正确反应（毫秒）：' + record.payload.metrics.reactionTimesMs.join('、')));
-      }
-    } else {
-      label = record.payload.message.slice(0, 24) + (record.payload.message.length > 24 ? '…' : '');
-      body.append(element('p', '', record.payload.message));
-    }
-    summary.append(element('span', 'entry-label', label), time);
-    details.append(summary, body);
-    const row = element('div', 'record-row');
-    row.append(details, deleteControl(record));
-    return row;
-  }
+    const body = $('drawer-body');
+    body.replaceChildren();
 
-  function deleteControl(record) {
-    const button = element('button', 'delete-record', '删除');
-    const typeLabel = record.type === 'test' ? '测试记录' : types[record.type] + '记录';
-    button.type = 'button';
-    button.setAttribute('aria-label', '删除这条' + typeLabel);
-    button.addEventListener('click', async () => {
-      if (!window.confirm('确定永久删除这条' + typeLabel + '？删除后无法恢复。')) return;
-      button.disabled = true;
-      try {
-        const response = await fetch('/api/dio-data/admin/record', {
-          method: 'DELETE', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: record.id, subject: record.subject, type: record.type, appVersion: SITE_VERSION })
-        });
-        const body = await response.json();
-        if (!response.ok) throw new Error(body.error || '删除失败');
-        loadVersion++;
-        const remaining = records.filter((item) => item.type !== record.type || item.id !== record.id || item.subject !== record.subject);
-        total -= records.length - remaining.length;
-        records = remaining;
-        render();
-        message(typeLabel + '已删除');
-      } catch (error) {
-        message(error.message, true);
-      } finally {
-        button.disabled = false;
-      }
+    const metaRow = el('div', 'rec-meta');
+    metaRow.append(
+      el('span', 'pill pill-mint', `题库版本 ${payload.version || '20261129-1'}`),
+      el('span', 'pill pill-sky', payload.role === 'self' ? '本人自填' : payload.role === 'parent' ? '家长代填' : '家人观察'),
+      el('span', 'pill pill-stone', fmtTime(rec.createdAt)),
+    );
+    const copyBtn = el('button', 'btn btn-outline btn-xs', '复制 JSON');
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(JSON.stringify(rec, null, 2)).then(() => toast('已复制单条答卷 JSON'));
     });
-    return button;
-  }
+    metaRow.append(copyBtn);
+    body.append(metaRow);
 
-  function activeType() {
-    const key = location.hash.slice(1);
-    return key === 'users' || Object.hasOwn(types, key) ? key : 'test';
-  }
+    const questions =
+      data && payload.version === data.version && Object.hasOwn(data.groups, rec.age)
+        ? data.questions(rec.age, payload.range, payload.role)
+        : [];
 
-  const tabLinks = new Map();
-  for (const [key, name] of Object.entries(types)) {
-    const link = element('a');
-    const count = element('span', 'overview-count', '0');
-    link.href = '#' + key;
-    link.append(element('span', 'overview-label', name), count);
-    $('overview').append(link);
-    tabLinks.set(key, { link, count });
-  }
-
-  function visibleRecords(type) {
-    const filter = filteredTypes.has(type);
-    return records.filter((record) => {
-      if (type !== 'users' && record.type !== type) return false;
-      if (!filter) return true;
-      if (record.type === 'test') return !statusOnly(record);
-      if (record.type === 'game') return record.payload.completed === true && Boolean(record.payload.metrics);
-      return Boolean(record.payload.message?.trim());
+    const ol = el('ol', 'qa-list');
+    (payload.answers || []).forEach((choice, idx) => {
+      const li = el('li', 'qa-item');
+      const qText = questions[idx]?.text || `第 ${idx + 1} 题`;
+      const optLabel = data?.options?.[choice] ?? `选项 ${choice}`;
+      li.append(
+        el('p', 'qa-q', `${idx + 1}. ${qText}`),
+        el('div', '', ''),
+      );
+      li.lastChild.append(el('span', `pill ${FREQ_PILLS[choice] || 'pill-stone'}`, optLabel));
+      ol.append(li);
     });
+    body.append(ol);
+
+    $('drawer-backdrop').hidden = false;
+    $('detail-drawer').hidden = false;
   }
 
-  function updateSummary(type, filtered = visibleRecords(type)) {
-    const userCount = new Set(filtered.map((record) => record.subject)).size;
-    $('category-title').textContent = type === 'users' ? '按用户查看' : types[type];
-    $('summary').textContent = '显示 ' + userCount + ' 个用户、' + filtered.length + ' 条记录'
-      + (records.length < total ? '。统计范围为全站最近 ' + records.length + ' 条记录。' : '');
+  function closeDrawer() {
+    $('drawer-backdrop').hidden = true;
+    $('detail-drawer').hidden = true;
   }
 
-  function makeFolder(opened, path, className, title, count, titleClass) {
-    const node = folder(className, title, count, titleClass);
-    node.dataset.folderKey = JSON.stringify(path);
-    node.open = opened.has(node.dataset.folderKey);
-    return node;
-  }
-
-  function appendCategories(container, entries, opened, path, byUser) {
-    for (const [title, group] of grouped(entries, (record) => category(record, byUser))) {
-      if (!title) {
-        const rows = element('div', 'standalone-records');
-        rows.append(...group.map(recordEntry));
-        container.append(rows);
-        continue;
-      }
-      const subfolder = makeFolder(opened, [...path, title], 'subfolder', title, group.length);
-      subfolder.append(...group.map(recordEntry));
-      container.append(subfolder);
-    }
-  }
-
-  function appendSubjects(container, entries, opened, path, byUser = false) {
-    for (const [id, group] of grouped(entries, (record) => record.subject)) {
-      const subjectPath = [...path, id];
-      const subject = makeFolder(opened, subjectPath, 'subject', '用户 ' + id.slice(0, 12), group.length, 'subject-id');
-      const folders = element('div', 'folders');
-      if (byUser) {
-        const byType = grouped(group, (record) => record.type);
-        for (const [type, title] of Object.entries(types)) {
-          const typeEntries = byType.get(type);
-          if (!typeEntries) continue;
-          const typePath = [...subjectPath, type];
-          const typeFolder = makeFolder(opened, typePath, 'type-folder', title, typeEntries.length);
-          const nested = element('div', 'folders');
-          appendCategories(nested, typeEntries, opened, typePath, true);
-          typeFolder.append(nested);
-          folders.append(typeFolder);
-        }
-      } else {
-        appendCategories(folders, group, opened, subjectPath, false);
-      }
-      subject.append(folders);
-      container.append(subject);
-    }
-  }
-
-  function appendDirectories(container, entries, opened, type) {
-    const byTopic = type === 'feedback';
-    const groups = grouped(entries, byTopic ? topicKey : ageKey);
-    const labels = byTopic ? topics : ageFolders;
-    for (const [key, title] of Object.entries(labels)) {
-      if (!groups.has(key) && (key === 'unknown' || key === 'unshared' || (type === 'game' && key === 'preschool'))) continue;
-      const group = groups.get(key) || [];
-      const path = [type, key];
-      const directory = makeFolder(opened, path, 'directory', title, group.length);
-      const users = element('div', 'directory-users');
-      if (group.length) appendSubjects(users, group, opened, path);
-      else users.append(element('p', 'empty', '暂无记录'));
-      directory.append(users);
-      container.append(directory);
-    }
-  }
-
-  function setEditing(enabled) {
-    $('items').classList.toggle('editing', enabled);
-    $('edit').setAttribute('aria-pressed', String(enabled));
-    $('edit').textContent = enabled ? '完成' : '编辑';
-  }
-
-  function render() {
-    const type = activeType();
-    const filtered = visibleRecords(type);
-    const list = $('items');
-    const opened = new Set(Array.from(list.querySelectorAll('details[open][data-folder-key]'), (node) => node.dataset.folderKey));
-    list.replaceChildren();
-    updateSummary(type, filtered);
-    const filter = $('valid-only');
-    filter.checked = filteredTypes.has(type);
-    filter.parentElement.title = {
-      test: '隐藏未上传的答卷记录',
-      game: '仅显示已完成且有成绩的游戏记录',
-      feedback: '仅显示有内容的反馈',
-      users: '隐藏未上传的答卷和无有效内容的记录'
-    }[type];
-    if (type === 'users') $('user-view').setAttribute('aria-current', 'page');
-    else $('user-view').removeAttribute('aria-current');
-    for (const [key, { link, count }] of tabLinks) {
-      count.textContent = visibleRecords(key).length;
-      if (key === type) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    }
-    if (type === 'users') {
-      appendSubjects(list, filtered, opened, [type], true);
-      if (!filtered.length) list.append(element('p', 'empty', '暂无符合条件的记录'));
-    } else appendDirectories(list, filtered, opened, type);
-  }
-
-  function message(text, error = false) {
-    $('status').textContent = text;
-    $('status').classList.toggle('error', error);
-  }
-
-  async function load() {
-    const version = ++loadVersion;
-    const response = await fetch('/api/dio-data/admin?appVersion=' + encodeURIComponent(SITE_VERSION), { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error || '读取失败');
-    if (version !== loadVersion) return;
-    records = body.items;
-    total = body.total;
-    render();
-  }
-
-  $('login').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const button = form.querySelector('button');
-    const formData = new FormData(form);
-    button.disabled = true;
-    message('正在验证管理员账号…');
+  /* ---------------- 删除与批量删除 ---------------- */
+  async function deleteSingleRecord(rec) {
+    if (!window.confirm(`确定永久删除这条记录 (#${rec.id})？该操作将写入审计日志且无法恢复。`)) return;
     try {
-      const response = await fetch('/api/dio-data/admin/login', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(formData))
+      await api('admin/record', {
+        method: 'DELETE',
+        body: { id: rec.id, subject: rec.subject, type: rec.type, appVersion: SITE_VERSION },
       });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || '登录失败');
-      token = body.token;
-      await load();
-      form.reset();
-      form.hidden = true;
-      $('data').hidden = false;
-      message('');
-    } catch (error) {
-      token = '';
-      message(error.message, true);
+      await loadAllData();
+      renderCurrentView();
+      toast(`记录 #${rec.id} 已永久删除`);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  async function runBatchDelete(visibleList) {
+    const targets = visibleList.filter((r) => state.selectedKeys.has(recKey(r)));
+    if (!targets.length) return;
+    if (!window.confirm(`确定事务级批量永久删除已选中的 ${targets.length} 条记录？`)) return;
+    try {
+      const res = await api('admin/records/batch-delete', {
+        method: 'POST',
+        body: {
+          records: targets.map((r) => ({ id: r.id, subject: r.subject, type: r.type, appVersion: SITE_VERSION })),
+        },
+      });
+      state.selectedKeys.clear();
+      state.batchMode = false;
+      await loadAllData();
+      renderCurrentView();
+      toast(`已批量删除 ${res.deletedCount} 条记录`);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  /* ---------------- 导出 CSV / JSON ---------------- */
+  async function triggerExport(format, scope = 'all') {
+    try {
+      const res = await fetch(
+        `/api/dio-data/admin/export?appVersion=${encodeURIComponent(SITE_VERSION)}&format=${format}&scope=${scope}`,
+        { headers: { Authorization: 'Bearer ' + state.token }, cache: 'no-store' },
+      );
+      if (!res.ok) throw new Error('导出失败，请稍后重试');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dio_${SITE_VERSION}_${scope}.${format}`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast(`已开始下载 ${format.toUpperCase()} 匿名科研数据集`);
+      loadAllData().then(() => {
+        if (activeView() === 'system') renderSystemView();
+      });
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  /* ---------------- 视图 6：数据库 Schema 探针、导出与安全治理 ---------------- */
+  function renderSystemView() {
+    const root = $('view-system');
+    root.replaceChildren();
+    const db = state.analytics?.databaseInspector;
+    if (!db) return;
+
+    // 1. 7 张关系型数据表实时 Schema 探针
+    const schemaPanel = el('section', 'panel');
+    const sh = el('div', 'panel-head');
+    const shL = el('div');
+    shL.append(
+      el('h2', '', '实时关系型数据库 Schema 探针（7 张核心表）'),
+      el('p', '', `当前引擎：${db.dialect} · 实时查询延迟 ${db.latencyMs} ms · 数据留存策略 ${db.retentionDays} 天`),
+    );
+    sh.append(shL, el('span', 'pill pill-mint', `${db.dialect} · 在线`));
+    schemaPanel.append(sh);
+
+    const wrap = el('div', 'schema-table-wrap');
+    const tbl = el('table', 'schema-table');
+    tbl.innerHTML = '<thead><tr><th>数据表名</th><th>业务职责</th><th>当前行数</th><th>列数与字段结构</th><th>主外键与安全约束</th></tr></thead>';
+    const tbody = el('tbody');
+    db.tables.forEach((t) => {
+      const tr = el('tr');
+      const tdName = el('td', 'mono');
+      tdName.append(el('strong', '', t.table));
+      const tdTitle = el('td', '', t.title);
+      const tdRows = el('td', 'num');
+      tdRows.append(el('span', 'pill pill-sky', `${t.rows} 行`));
+      const tdCols = el('td');
+      tdCols.append(el('span', 'num', `${t.columns} 列`));
+      const colBox = el('div', 'col-pills');
+      (t.columnNames || []).forEach((cn) => colBox.append(el('span', 'col-pill', cn)));
+      tdCols.append(colBox);
+      const tdKeys = el('td', '', t.keysNote);
+      tr.append(tdName, tdTitle, tdRows, tdCols, tdKeys);
+      tbody.append(tr);
+    });
+    tbl.append(tbody);
+    wrap.append(tbl);
+    schemaPanel.append(wrap);
+    root.append(schemaPanel);
+
+    // 2. 双栏治理卡片（数据导出 + 180 天留存清理与改密）
+    const govGrid = el('div', 'gov-grid');
+
+    // 左：科研数据导出
+    const expPanel = el('section', 'panel');
+    expPanel.append(
+      el('h2', '', '匿名科研数据集一键导出'),
+      el('p', '', '导出的 CSV 自动写入 UTF-8 BOM 头，保证 Excel 打开中文零乱码；所有操作均写入审计日志。'),
+    );
+    const expForm = el('div', 'inline-form');
+    const scopeSel = el('select');
+    [
+      ['all', '导出范围：全量记录（答卷 + 游戏 + 反馈）'],
+      ['test', '仅导出：测试答卷'],
+      ['game', '仅导出：专注小游戏成绩'],
+      ['feedback', '仅导出：站内反馈工单'],
+    ].forEach(([v, l]) => {
+      const o = el('option', '', l);
+      o.value = v;
+      scopeSel.append(o);
+    });
+    const csvBtn = el('button', 'btn btn-primary btn-sm', '导出 CSV (Excel)');
+    csvBtn.type = 'button';
+    csvBtn.addEventListener('click', () => triggerExport('csv', scopeSel.value));
+    const jsonBtn = el('button', 'btn btn-outline btn-sm', '导出 JSON');
+    jsonBtn.type = 'button';
+    jsonBtn.addEventListener('click', () => triggerExport('json', scopeSel.value));
+    expForm.append(scopeSel, csvBtn, jsonBtn);
+    expPanel.append(expForm);
+
+    // 密码轮换区
+    const pwHead = el('h2', '', '管理员密码安全轮换');
+    pwHead.style.marginTop = '24px';
+    expPanel.append(pwHead, el('p', '', '采用 PBKDF2-HMAC-SHA256 加密更新密码，并自动吊销其他设备的历史登录令牌。'));
+    const pwForm = el('form', 'inline-form');
+    const oldPw = el('input');
+    oldPw.type = 'password';
+    oldPw.placeholder = '当前密码';
+    oldPw.required = true;
+    const newPw = el('input');
+    newPw.type = 'password';
+    newPw.placeholder = '新密码（至少 8 位）';
+    newPw.required = true;
+    newPw.minLength = 8;
+    const pwBtn = el('button', 'btn btn-outline btn-sm', '更新密码');
+    pwBtn.type = 'submit';
+    pwForm.append(oldPw, newPw, pwBtn);
+    pwForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      pwBtn.disabled = true;
+      try {
+        await api('admin/change-password', {
+          method: 'POST',
+          body: { currentPassword: oldPw.value, newPassword: newPw.value },
+        });
+        oldPw.value = '';
+        newPw.value = '';
+        await loadAllData();
+        renderSystemView();
+        toast('管理员密码已安全轮换');
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        pwBtn.disabled = false;
+      }
+    });
+    expPanel.append(pwForm);
+    govGrid.append(expPanel);
+
+    // 右：180 天留存策略治理（Dry-Run 预演 + 执行）
+    const retPanel = el('section', 'panel');
+    retPanel.append(
+      el('h2', '', '180 天数据留存策略治理（Dry-Run 安全预演）'),
+      el('p', '', '借鉴 Stanford CS146S 写入安全刹车原则：先用 Dry-Run 预演扫描超期记录行数，确认后再执行物理清理。'),
+    );
+    const retForm = el('div', 'inline-form');
+    const daysInput = el('input');
+    daysInput.type = 'number';
+    daysInput.min = '1';
+    daysInput.max = '3650';
+    daysInput.value = String(db.retentionDays || 180);
+    daysInput.style.width = '100px';
+    const dryBtn = el('button', 'btn btn-outline btn-sm', '安全预演扫描 (Dry-Run)');
+    dryBtn.type = 'button';
+    const execBtn = el('button', 'btn btn-danger-outline btn-sm', '执行物理清理');
+    execBtn.type = 'button';
+
+    dryBtn.addEventListener('click', async () => {
+      try {
+        state.cleanupPreview = await api(
+          `admin/retention-cleanup?retention_days=${Number(daysInput.value) || 180}&dry_run=true`,
+          { method: 'POST' },
+        );
+        renderSystemView();
+        toast('Dry-Run 预演扫描完成（未删除任何数据）');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    execBtn.addEventListener('click', async () => {
+      const d = Number(daysInput.value) || 180;
+      if (!window.confirm(`确认物理清理超过 ${d} 天的所有历史答卷、小游戏与反馈记录？`)) return;
+      try {
+        state.cleanupPreview = await api(`admin/retention-cleanup?retention_days=${d}&dry_run=false`, {
+          method: 'POST',
+        });
+        await loadAllData();
+        renderSystemView();
+        toast('超期记录物理清理已执行并写入审计日志');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    retForm.append(el('span', '', '保留天数：'), daysInput, dryBtn, execBtn);
+    retPanel.append(retForm);
+
+    if (state.cleanupPreview) {
+      const p = state.cleanupPreview;
+      const box = el('div', 'cleanup-preview');
+      box.textContent =
+        `${p.dryRun ? '[预演结果 · 未删库]' : '[已执行清理]'} 阈值 ${p.retention_days} 天：` +
+        `超期答卷 ${p.expired_tests} 条 · 超期游戏 ${p.expired_games} 条 · 超期反馈 ${p.expired_feedbacks} 条 · 过期会话 ${p.expired_admin_sessions} 条。`;
+      retPanel.append(box);
+    }
+    govGrid.append(retPanel);
+    root.append(govGrid);
+
+    // 3. 管理员不可变审计日志
+    const auditPanel = el('section', 'panel');
+    const ah = el('div', 'panel-head');
+    const ahL = el('div');
+    ahL.append(el('h2', '', '管理员操作不可变审计日志（audit_logs）'), el('p', '', '自动追踪每次登录、数据导出、工单修改、记录删除与密码轮换'));
+    ah.append(ahL, el('span', 'pill pill-stone', `最近 ${state.auditLogs.length} 条`));
+    auditPanel.append(ah);
+
+    const aList = el('div', 'audit-list');
+    if (!state.auditLogs.length) {
+      aList.append(el('p', 'empty-state', '暂无审计记录'));
+    } else {
+      state.auditLogs.forEach((log) => {
+        const row = el('div', 'audit-row');
+        const left = el('div', 'audit-left');
+        const info = AUDIT_ACTION_LABELS[log.action] || { label: log.action, pill: 'pill-stone' };
+        left.append(
+          el('span', `pill ${info.pill}`, info.label),
+          el('strong', '', log.adminUsername),
+          el('span', '', log.targetSummary),
+        );
+        const right = el('span', 'rec-time mono', `${log.ipHint || ''} · ${fmtTime(log.createdAt)}`);
+        row.append(left, right);
+        aList.append(row);
+      });
+    }
+    auditPanel.append(aList);
+    root.append(auditPanel);
+  }
+
+  /* ---------------- 事件绑定与初始化 ---------------- */
+  $('toggle-pass').addEventListener('click', () => {
+    const inp = $('login-pass');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = $('login-error');
+    const btn = $('login-submit');
+    errBox.hidden = true;
+    btn.disabled = true;
+    try {
+      const res = await api('admin/login', {
+        method: 'POST',
+        body: { username: $('login-user').value.trim(), password: $('login-pass').value },
+      });
+      saveSession(res.token, res.username || $('login-user').value.trim());
+      $('login-form').reset();
+      await enterWorkbench();
+      toast('登录成功，欢迎进入 D.I.O Lab 科研数据工作台');
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.hidden = false;
     } finally {
-      button.disabled = false;
+      btn.disabled = false;
     }
   });
 
-  $('valid-only').addEventListener('change', (event) => {
-    const type = activeType();
-    if (event.currentTarget.checked) filteredTypes.add(type);
-    else filteredTypes.delete(type);
-    render();
+  $('logout-btn').addEventListener('click', async () => {
+    try {
+      await api('admin/logout', { method: 'POST' });
+    } catch {}
+    clearSession();
+    toast('已安全退出并吊销登录令牌');
   });
-  $('edit').addEventListener('click', () => setEditing($('edit').getAttribute('aria-pressed') !== 'true'));
-  window.addEventListener('hashchange', () => { setEditing(false); render(); });
-  $('refresh').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    button.disabled = true;
-    try { await load(); message('记录已更新'); }
-    catch (error) { message(error.message, true); }
-    finally { button.disabled = false; }
+
+  $('refresh-btn').addEventListener('click', async () => {
+    const btn = $('refresh-btn');
+    btn.disabled = true;
+    try {
+      await loadAllData();
+      renderCurrentView();
+      toast('数据库最新记录已同步');
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
   });
+
+  $('quick-export-csv').addEventListener('click', () => {
+    const v = activeView();
+    const scope = ['test', 'game', 'feedback'].includes(v) ? v : 'all';
+    triggerExport('csv', scope);
+  });
+
+  $('theme-toggle').addEventListener('click', toggleTheme);
+  $('auth-theme-toggle').addEventListener('click', toggleTheme);
+
+  $('global-search').addEventListener('input', (e) => {
+    state.search = e.target.value;
+    const v = activeView();
+    if (['test', 'game', 'feedback', 'users'].includes(v)) renderRecordsView(v);
+  });
+
+  $('drawer-close').addEventListener('click', closeDrawer);
+  $('drawer-backdrop').addEventListener('click', closeDrawer);
+
+  // 移动端侧边栏抽屉
+  const closeMobileNav = () => {
+    $('sidebar').classList.remove('is-open');
+    $('sidebar-backdrop').hidden = true;
+  };
+  $('sidebar-open').addEventListener('click', () => {
+    $('sidebar').classList.add('is-open');
+    $('sidebar-backdrop').hidden = false;
+  });
+  $('sidebar-close').addEventListener('click', closeMobileNav);
+  $('sidebar-backdrop').addEventListener('click', closeMobileNav);
+  $('side-nav').addEventListener('click', (e) => {
+    if (e.target.closest('a')) closeMobileNav();
+  });
+
+  window.addEventListener('hashchange', () => {
+    state.batchMode = false;
+    state.selectedKeys.clear();
+    if (state.token) renderCurrentView();
+  });
+
+  // 键盘快捷键：/ 聚焦搜索，Esc 关闭抽屉
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDrawer();
+    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+      const s = $('global-search');
+      if (s && !$('global-search-wrap').hidden && !$('app-shell').hidden) {
+        e.preventDefault();
+        s.focus();
+      }
+    }
+  });
+
+  // 页面启动：探测健康状态 + 自动恢复会话
+  probeHealth();
+  try {
+    const savedToken = sessionStorage.getItem(SESSION_TOKEN_KEY);
+    const savedUser = sessionStorage.getItem(SESSION_USER_KEY) || 'admin';
+    if (savedToken) {
+      state.token = savedToken;
+      state.username = savedUser;
+      enterWorkbench().catch(() => clearSession());
+    }
+  } catch {}
 })();

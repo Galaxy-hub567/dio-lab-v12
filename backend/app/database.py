@@ -1,9 +1,13 @@
 """
-数据库连接引擎（本地默认 SQLite WAL；云端自动识别 postgres:// 或 postgresql:// 并启用连接池防断连）
+数据库连接引擎与无损结构迁移模块：
+- 本地默认 SQLite（WAL 并发模式 + 外键约束）
+- 云端自动识别 postgres:// / postgresql:// 并切换为 psycopg3 + 连接池自动保活
+- 内置幂等列迁移检查，确保已有 Neon PostgreSQL 生产表升级时不丢失数据、不报错
 """
 import os
+import time
 from pathlib import Path
-from sqlalchemy import event
+from sqlalchemy import event, inspect, text
 from sqlmodel import Session, SQLModel, create_engine
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -44,10 +48,49 @@ else:
     )
 
 
-def init_db() -> None:
-    """根据 models.py 中的类定义自动创建所有数据表（已存在则跳过）"""
+def get_db_dialect_name(target_engine=None) -> str:
+    eng = target_engine or engine
+    name = eng.dialect.name.lower()
+    if "postgres" in name:
+        return "PostgreSQL"
+    if "sqlite" in name:
+        return "SQLite (WAL)"
+    return name
+
+
+def measure_db_latency_ms(session: Session) -> float:
+    t0 = time.perf_counter()
+    session.exec(text("SELECT 1")).first()
+    return round((time.perf_counter() - t0) * 1000.0, 2)
+
+
+def run_schema_migrations(target_engine=None) -> None:
+    """
+    幂等执行线上已有表的增量列迁移（兼容 SQLite 与 PostgreSQL）。
+    当 Neon 生产库已存在旧版 feedback_messages 表时，安全补齐 status 与 admin_note 列。
+    """
+    eng = target_engine or engine
+    insp = inspect(eng)
+    table_names = set(insp.get_table_names())
+    if "feedback_messages" in table_names:
+        existing_cols = {c["name"] for c in insp.get_columns("feedback_messages")}
+        with eng.begin() as conn:
+            if "status" not in existing_cols:
+                conn.execute(
+                    text("ALTER TABLE feedback_messages ADD COLUMN status VARCHAR(24) NOT NULL DEFAULT 'pending'")
+                )
+            if "admin_note" not in existing_cols:
+                conn.execute(
+                    text("ALTER TABLE feedback_messages ADD COLUMN admin_note TEXT")
+                )
+
+
+def init_db(target_engine=None) -> None:
+    """根据 models.py 自动创建缺失的数据表，并执行增量列迁移"""
     from . import models  # noqa: F401
-    SQLModel.metadata.create_all(engine)
+    eng = target_engine or engine
+    SQLModel.metadata.create_all(eng)
+    run_schema_migrations(eng)
 
 
 def get_session():

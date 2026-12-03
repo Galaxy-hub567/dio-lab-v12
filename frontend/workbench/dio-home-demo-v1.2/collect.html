@@ -4,39 +4,233 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>匿名数据管理 | D.I.O</title>
-  <meta name="dio-release" content="v9.1-dio-20261130">
-  <link rel="stylesheet" href="tokens.css">
-  <link rel="stylesheet" href="collect.css?v=20261202A">
+  <title>匿名科研数据工作台 | D.I.O Lab</title>
+  <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="stylesheet" href="tokens.css?v=20261202C">
+  <link rel="stylesheet" href="collect.css?v=20261203Pro">
+  <script>try{if(localStorage.getItem('dio.dim')==='1')document.documentElement.classList.add('dim')}catch(e){}</script>
 </head>
 <body>
-  <main class="records-page">
-    <header class="page-header">
-      <p class="brand"><a id="user-view" href="#users" aria-label="D.I.O Lab，按用户查看">D.I.O Lab</a> <span>管理员</span></p>
-      <h1>匿名数据管理</h1>
-      <p class="version-scope">当前数据版本：<strong>v1.2</strong> · <a href="../dio-home-demo-v1.1/collect.html">打开 v1.1 数据页</a></p>
-      <p>按浏览器匿名编号归档答卷、游戏与反馈。服务器保留记录 180 天。</p>
-    </header>
-    <form id="login" class="login" method="post">
-      <label>管理员账号<input name="username" autocomplete="username" required></label>
-      <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
-      <button type="submit" class="primary">登录</button>
-    </form>
-    <p id="status" class="status" role="status" aria-live="polite"></p>
-    <section id="data" aria-label="匿名记录" hidden>
-      <nav id="overview" class="overview" aria-label="记录分类"></nav>
-      <div class="toolbar">
-        <div><h2 id="category-title">测试答卷</h2><p id="summary"></p></div>
-        <div class="toolbar-actions">
-          <label class="validity" title="隐藏未上传的答卷记录"><input id="valid-only" type="checkbox">仅看有效</label>
-          <button id="edit" type="button" aria-pressed="false">编辑</button>
-          <button id="refresh" type="button">刷新</button>
+  <!-- ================= 1. 管理员身份认证门户 ================= -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="auth-brand">
+          <img src="assets/dio-logo-mark.png" alt="D.I.O Lab" width="44" height="24">
+          <span>D.I.O Lab</span>
+          <span class="pill pill-mint">v1.2</span>
+        </div>
+        <h1>匿名科研数据与治理工作台</h1>
+        <p class="auth-lead">
+          专为 D.I.O Lab 后端与数据库打造的科研数据中枢。支持四年龄段自测分析、五款认知小游戏指标聚合、反馈工单处理、Excel 数据导出及 180 天隐私治理。
+        </p>
+
+        <div id="auth-db-status" class="db-probe-pill">
+          <span class="probe-dot"></span>
+          <span>正在探测云端数据库连接…</span>
+        </div>
+
+        <ul class="auth-features">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span><strong>HMAC-SHA256 匿名脱敏：</strong>不存明文 UUID 与个人身份信息</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span><strong>PBKDF2 加密鉴权：</strong>20 万轮加盐哈希 + 12 小时可吊销会话</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span><strong>180 天生命周期治理：</strong>超期自动物理清理与全链路审计日志</span>
+          </li>
+        </ul>
+
+        <nav class="auth-links" aria-label="外部入口">
+          <a href="index.html">返回 D.I.O 官网</a>
+          <a href="/docs" target="_blank">Swagger 调试台</a>
+          <a href="/reference" target="_blank">Scalar 文档</a>
+        </nav>
+      </div>
+
+      <div class="auth-form-pane">
+        <div class="auth-form-head">
+          <h2>管理员登录</h2>
+          <p>请输入管理员账号与密码以访问匿名归档数据</p>
+        </div>
+
+        <form id="login-form" class="login-form" method="post" novalidate>
+          <div class="field">
+            <label for="login-user">管理员账号</label>
+            <input id="login-user" name="username" type="text" autocomplete="username" placeholder="例如：admin" required>
+          </div>
+
+          <div class="field">
+            <label for="login-pass">管理员密码</label>
+            <div class="password-wrap">
+              <input id="login-pass" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+              <button type="button" id="toggle-pass" class="icon-btn" aria-label="显示或隐藏密码" title="显示或隐藏密码">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <p id="login-error" class="form-error" role="alert" hidden></p>
+
+          <button type="submit" id="login-submit" class="btn btn-primary btn-block">
+            <span>进入数据工作台</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </form>
+
+        <div class="auth-foot-note">
+          <span>当前数据版本：<strong>v1.2</strong></span>
+          <button type="button" id="auth-theme-toggle" class="btn-ghost-sm">切换浅色 / 暗色</button>
         </div>
       </div>
-      <div id="items" class="subjects"></div>
-    </section>
-  </main>
+    </div>
+  </div>
+
+  <!-- ================= 2. 登录后主工作台 ================= -->
+  <div id="app-shell" class="app-shell" hidden>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- 左侧导航栏 -->
+    <aside id="sidebar" class="sidebar" aria-label="后台导航">
+      <div class="sidebar-top">
+        <a href="#overview" class="sidebar-brand">
+          <img src="assets/dio-logo-mark.png" alt="D.I.O Lab" width="38" height="21">
+          <div>
+            <strong>D.I.O Lab</strong>
+            <small>科研数据台 · v1.2</small>
+          </div>
+        </a>
+        <button type="button" id="sidebar-close" class="icon-btn mobile-only" aria-label="收起侧边栏">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <nav id="side-nav" class="side-nav" aria-label="数据视图">
+        <p class="nav-group-label">数据洞察</p>
+        <a href="#overview" data-view="overview" class="nav-item">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>数据总览</span>
+        </a>
+
+        <p class="nav-group-label">匿名归档记录</p>
+        <a href="#test" data-view="test" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>测试答卷</span>
+          <span class="nav-badge" data-badge="test">0</span>
+        </a>
+        <a href="#game" data-view="game" class="nav-item">
+          <svg viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>
+          <span>专注小游戏</span>
+          <span class="nav-badge" data-badge="game">0</span>
+        </a>
+        <a href="#feedback" data-view="feedback" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>站内反馈</span>
+          <span class="nav-badge" data-badge="feedback">0</span>
+        </a>
+        <a href="#users" data-view="users" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>匿名主体档案</span>
+          <span class="nav-badge" data-badge="users">0</span>
+        </a>
+
+        <p class="nav-group-label">后端与数据库治理</p>
+        <a href="#system" data-view="system" class="nav-item">
+          <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span>数据库与治理</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div id="sidebar-db-pill" class="sidebar-db-pill">
+          <span class="probe-dot"></span>
+          <span id="sidebar-db-text">数据库已连接</span>
+        </div>
+        <div class="sidebar-ext-links">
+          <a href="/docs" target="_blank">Swagger API</a>
+          <a href="/reference" target="_blank">Scalar 文档</a>
+          <a href="index.html">官网首页</a>
+        </div>
+        <div class="sidebar-user">
+          <div class="user-avatar" id="admin-avatar">A</div>
+          <div class="user-meta">
+            <strong id="admin-name">admin</strong>
+            <small>数据治理管理员</small>
+          </div>
+          <button type="button" id="logout-btn" class="icon-btn" title="退出登录" aria-label="退出登录">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主内容区 -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="sidebar-open" class="icon-btn mobile-only" aria-label="打开菜单">
+            <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="view-title">数据总览</h1>
+            <p id="view-subtitle">实时聚合分析与匿名记录监控</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box" id="global-search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="global-search" type="search" placeholder="搜索主体 ID、内容、游戏… (按 / 聚焦)" aria-label="搜索记录">
+          </div>
+
+          <button type="button" id="quick-export-csv" class="btn btn-outline btn-sm" title="一键导出 Excel 兼容 CSV">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>导出 CSV</span>
+          </button>
+
+          <button type="button" id="refresh-btn" class="btn btn-outline btn-sm" title="同步最新数据库记录">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>刷新</span>
+          </button>
+
+          <button type="button" id="theme-toggle" class="icon-btn" title="切换浅色 / 暗色模式" aria-label="切换浅色或暗色模式">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="workspace-main" class="workspace-main">
+        <!-- 动态渲染视图容器 -->
+        <section id="view-overview" class="view-pane" hidden></section>
+        <section id="view-records" class="view-pane" hidden></section>
+        <section id="view-system" class="view-pane" hidden></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= 3. 滑出式答卷/详情抽屉 ================= -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="detail-drawer" class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head">
+      <div>
+        <span id="drawer-kicker" class="pill pill-mint">详情</span>
+        <h2 id="drawer-title">记录详情</h2>
+      </div>
+      <button type="button" id="drawer-close" class="icon-btn" aria-label="关闭详情抽屉">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- Toast 轻量提示容器 -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
   <script src="test-data.js?v=20261129N"></script>
-  <script src="collect.js?v=20261202A"></script>
+  <script src="collect.js?v=20261203Pro"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@ from datetime import timedelta
 from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import event
+from sqlalchemy import event, inspect, text
 from sqlmodel import SQLModel, Session, create_engine, select
 
 os.environ["DIO_ADMIN_USER"] = "admin"
@@ -11,7 +11,7 @@ os.environ["DIO_ADMIN_PASS"] = "test-pass-2026"
 os.environ["DIO_SUBJECT_PEPPER"] = "pytest-pepper-secret"
 
 import app.database as db_module  # noqa: E402
-from app.database import normalize_database_url  # noqa: E402
+from app.database import init_db, normalize_database_url  # noqa: E402
 from app.main import app, get_session  # noqa: E402
 from app.models import AnonymousSubject, TestSubmission, utc_now  # noqa: E402
 from app.services import ensure_default_admin, ensure_demo_seed_if_enabled  # noqa: E402
@@ -244,7 +244,127 @@ def test_cloud_postgres_url_normalization_and_demo_seed(client: TestClient, monk
         ensure_demo_seed_if_enabled(s)
 
     health = client.get("/api/dio-data/health").json()["counts"]
-    assert health["subjects"] == 3
-    assert health["tests"] == 3
-    assert health["games"] == 3
-    assert health["feedbacks"] == 1
+    assert health["subjects"] == 4
+    assert health["tests"] == 4
+    assert health["games"] == 5
+    assert health["feedbacks"] == 2
+
+
+def test_analytics_feedback_triage_export_batch_delete_audit_and_docs(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("DIO_SEED_DEMO", "true")
+    with Session(db_module.engine) as s:
+        ensure_demo_seed_if_enabled(s)
+
+    # 1. 验证定制化 /docs 与 /reference 文档接口
+    docs_res = client.get("/docs")
+    assert docs_res.status_code == 200
+    assert "D.I.O Lab API 中心" in docs_res.text
+
+    ref_res = client.get("/reference")
+    assert ref_res.status_code == 200
+    assert "Scalar" in ref_res.text
+
+    # 2. 登录并校验多维分析聚合 + 7 张表实时 Schema 探针
+    token = client.post("/api/dio-data/admin/login", json={"username": "admin", "password": "test-pass-2026"}).json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    analytics = client.get("/api/dio-data/admin/analytics?appVersion=v1.2", headers=headers)
+    assert analytics.status_code == 200
+    an = analytics.json()
+    assert an["kpi"]["totalSubjects"] == 4
+    assert an["kpi"]["totalTests"] == 4
+    assert an["kpi"]["totalGames"] == 5
+    assert an["kpi"]["totalFeedbacks"] == 2
+    assert len(an["dailyTrend"]) == 14
+    assert len(an["gamePerformance"]) == 5
+    assert len(an["databaseInspector"]["tables"]) == 7
+
+    # 3. 反馈工单状态流转（pending -> resolved + 备注）
+    records = client.get("/api/dio-data/admin?appVersion=v1.2", headers=headers).json()["items"]
+    fb_item = next(x for x in records if x["type"] == "feedback" and x["payload"]["status"] == "pending")
+    upd = client.patch(
+        f"/api/dio-data/admin/feedback/{fb_item['id']}",
+        headers=headers,
+        json={"status": "resolved", "adminNote": "已核实并归档"},
+    )
+    assert upd.status_code == 200
+    assert upd.json()["item"]["payload"]["status"] == "resolved"
+    assert upd.json()["item"]["payload"]["adminNote"] == "已核实并归档"
+
+    # 4. UTF-8 BOM CSV 与 JSON 导出
+    csv_res = client.get("/api/dio-data/admin/export?appVersion=v1.2&format=csv&scope=all", headers=headers)
+    assert csv_res.status_code == 200
+    assert csv_res.text.startswith("\ufeff")
+    assert "record_type,id,app_version" in csv_res.text
+
+    json_res = client.get("/api/dio-data/admin/export?appVersion=v1.2&format=json&scope=game", headers=headers)
+    assert json_res.status_code == 200
+    assert json_res.json()["counts"]["games"] == 5
+
+    # 5. 批量删除与 180 天 Dry-Run 预演
+    game_items = [x for x in records if x["type"] == "game"][:2]
+    bdel = client.post(
+        "/api/dio-data/admin/records/batch-delete",
+        headers=headers,
+        json={
+            "records": [
+                {"id": x["id"], "subject": x["subject"], "type": "game", "appVersion": "v1.2"}
+                for x in game_items
+            ]
+        },
+    )
+    assert bdel.status_code == 200
+    assert bdel.json()["deletedCount"] == 2
+
+    dry = client.post("/api/dio-data/admin/retention-cleanup?retention_days=180&dry_run=true", headers=headers)
+    assert dry.status_code == 200
+    assert dry.json()["dryRun"] is True
+
+    # 6. 审计日志验证
+    audits = client.get("/api/dio-data/admin/audit-logs?limit=20", headers=headers).json()["items"]
+    actions = {a["action"] for a in audits}
+    assert {"login", "update_feedback", "export_csv", "export_json", "batch_delete"}.issubset(actions)
+
+    # 7. 密码轮换与主动注销吊销令牌
+    chpw = client.post(
+        "/api/dio-data/admin/change-password",
+        headers=headers,
+        json={"currentPassword": "test-pass-2026", "newPassword": "RotatedPass2026!"},
+    )
+    assert chpw.status_code == 200
+    assert client.post("/api/dio-data/admin/login", json={"username": "admin", "password": "test-pass-2026"}).status_code == 401
+    assert client.post("/api/dio-data/admin/login", json={"username": "admin", "password": "RotatedPass2026!"}).status_code == 200
+
+    out = client.post("/api/dio-data/admin/logout", headers=headers)
+    assert out.status_code == 200
+    assert client.get("/api/dio-data/admin?appVersion=v1.2", headers=headers).status_code == 401
+
+
+def test_idempotent_schema_migration_on_legacy_feedback_table(tmp_path: Path):
+    """验证对线上存量旧表（缺少 status / admin_note 列）执行 init_db 时无损自动迁移"""
+    legacy_db = tmp_path / "legacy_neon_sim.db"
+    eng = create_engine(f"sqlite:///{legacy_db.as_posix()}", connect_args={"check_same_thread": False})
+    with eng.begin() as conn:
+        conn.execute(
+            text(
+                "CREATE TABLE feedback_messages ("
+                "id INTEGER PRIMARY KEY, subject_hash VARCHAR(64), app_version VARCHAR(16), "
+                "topic VARCHAR(24), message TEXT, created_at DATETIME)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO feedback_messages (id, subject_hash, app_version, topic, message, created_at) "
+                "VALUES (1, 'abc123456789', 'v1.2', 'resource', '存量旧数据', '2026-12-03 00:00:00')"
+            )
+        )
+
+    init_db(eng)
+    cols = {c["name"] for c in inspect(eng).get_columns("feedback_messages")}
+    assert "status" in cols
+    assert "admin_note" in cols
+    assert inspect(eng).has_table("audit_logs")
+    with eng.connect() as conn:
+        row = conn.execute(text("SELECT status, message FROM feedback_messages WHERE id = 1")).first()
+        assert row == ("pending", "存量旧数据")
+    eng.dispose()

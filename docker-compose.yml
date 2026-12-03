@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dio-lab-postgres
+    environment:
+      POSTGRES_USER: dio
+      POSTGRES_PASSWORD: dio_local_password
+      POSTGRES_DB: dio_v12
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dio -d dio_v12"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - dio_pg_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: dio-lab-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://dio:dio_local_password@postgres:5432/dio_v12
+      DIO_SUBJECT_PEPPER: local-docker-pepper-change-in-prod
+      DIO_ADMIN_USER: admin
+      DIO_ADMIN_PASS: dio2026admin
+      DIO_SEED_DEMO: "true"
+      DIO_RETENTION_DAYS: "180"
+    ports:
+      - "8000:8000"
+
+volumes:
+  dio_pg_data:

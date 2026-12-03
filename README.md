@@ -1,39 +1,53 @@
-# D.I.O Lab v1.2 — 后端服务与关系型数据库全栈工程
+<div align="center">
 
-面向幼儿家庭、青少年、成人及老年的中文 ADHD 科普、分年龄参考问卷与专注力训练支持平台（**D.I.O Lab v1.2**）后端与云端关系型数据库实现。
+# D.I.O Lab v1.2 · 后端引擎与匿名科研数据平台
+
+**面向全生命周期（幼儿 · 青少年 · 成人 · 老年）ADHD 科普与认知评估平台的 FastAPI 后端、PostgreSQL 关系型数据库与交互式科研治理工作台**
+
+[![Backend CI](https://github.com/Galaxy-hub567/dio-lab-v12/actions/workflows/ci.yml/badge.svg)](https://github.com/Galaxy-hub567/dio-lab-v12/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-136A5A?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon%20Cloud-4169E1?logo=postgresql&logoColor=white)
+![SQLite WAL](https://img.shields.io/badge/SQLite-WAL%20Mode-003B57?logo=sqlite&logoColor=white)
+![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1%20%7C%20Scalar-F08B7E)
+
+[正式网站首页](https://dio-lab-v12.onrender.com/) · [科研数据管理后台 `/collect`](https://dio-lab-v12.onrender.com/collect) · [品牌化 Swagger `/docs`](https://dio-lab-v12.onrender.com/docs) · [Scalar 现代 API 文档 `/reference`](https://dio-lab-v12.onrender.com/reference)
+
+</div>
 
 ---
 
-## 一、线上公网访问入口（24h 在线）
+## 一、线上公网入口一览（Render + Neon Cloud PostgreSQL）
 
-| 入口名称 | 公网访问地址 | 说明 |
+| 入口名称 | 公网 HTTPS 地址 | 核心看点 |
 | --- | --- | --- |
-| **D.I.O Lab v1.2 网站首页** | https://dio-lab-v12.onrender.com/ | 含幼儿/青少年/成人/老年四分区、参考问卷、五款小游戏、工具包与 39 篇科普文章 |
-| **匿名数据管理后台（`collect.html`）** | https://dio-lab-v12.onrender.com/collect | 管理员登录后按年龄分区或匿名浏览器编号查看答卷、游戏指标与站内反馈（测试账号：`admin` / `dio2026admin`） |
-| **Swagger OpenAPI 接口文档** | https://dio-lab-v12.onrender.com/docs | FastAPI 自动生成的交互式 REST 接口契约文档 |
-| **数据库与服务健康检查** | https://dio-lab-v12.onrender.com/api/dio-data/health | 实时返回云端 PostgreSQL 各核心业务表统计计数 |
+| **匿名科研数据工作台（`/collect`）** | https://dio-lab-v12.onrender.com/collect | **全新旗舰工作台**：KPI 总览大屏、14 天趋势与年龄分布纯 SVG 交互图表、滑出式 12 题答卷抽屉、反馈工单流、7 表实时 Schema 探针、Excel CSV/JSON 导出、Dry-Run 180 天清理、操作审计日志与明暗模式（测试账号：`admin` / `dio2026admin`） |
+| **品牌化 Swagger 调试台（`/docs`）** | https://dio-lab-v12.onrender.com/docs | D.I.O Lab 视觉定制版 OpenAPI 3.1 调试中心，按 4 大业务域分组，内置全部请求示例与持久化 `Authorize` 令牌支持 |
+| **Scalar 现代三栏文档（`/reference`）** | https://dio-lab-v12.onrender.com/reference | 现代化开发者 API 参考文档，自动生成 `curl` / `Python httpx` / `JavaScript` 调用代码 |
+| **D.I.O Lab v1.2 网站前台** | https://dio-lab-v12.onrender.com/ | 含四年龄分区、12 题参考问卷、五款专注力小游戏、视觉计时器、棕色噪音与 39 篇科普文章 |
+| **数据库实时健康探针** | https://dio-lab-v12.onrender.com/api/dio-data/health | 实时返回 PostgreSQL 连接延迟（ms）、7 张表统计计数与 180 天留存策略配置 |
 
-> **提示**：线上计算节点采用 Render Free 实例（配 Neon Serverless PostgreSQL 永久存储），若连续 15 分钟无访问会自动休眠，首次唤醒约需 30 秒，唤醒后全站秒开。
+> **免费实例唤醒提示**：线上 Web 实例托管在 Render Free 计划（数据库采用永久免费的 Neon Serverless PostgreSQL），若连续 15 分钟无访问会自动休眠，首次访问约需 30 秒唤醒，唤醒后全站秒开且数据永久保存。
 
 ---
 
-## 二、技术栈与架构设计
+## 二、核心工程亮点
 
-- **后端框架**：Python 3.12 + [FastAPI](https://fastapi.tiangolo.com/) + [Pydantic v2](https://docs.pydantic.dev/)
-- **ORM 与数据库**：[SQLModel](https://sqlmodel.tiangolo.com/)（SQLAlchemy 2.0 内核）
-  - **生产环境**：**Neon Serverless PostgreSQL**（`psycopg3` 驱动，开启 `pool_pre_ping` 连接池自动保活重连）
-  - **本地开发**：开箱即用 **SQLite**（自动启用 `WAL` 读写并发模式与 `PRAGMA foreign_keys=ON` 外键约束）
-- **隐私与加密安全**：
-  - 客户端浏览器随机编号（`anonymousId`）经服务端 `HMAC-SHA256` 加盐单向哈希为 64 位 `subject_hash` 入库，**数据库绝不存储原始客户端 UUID 或任何个人身份信息（PII）**。
-  - 管理员密码采用 `PBKDF2-HMAC-SHA256`（200,000 轮迭代 + 16 字节随机盐）存储，常量时间比对防时序攻击；会话令牌仅存 `SHA-256` 摘要。
+- **7 张规范化关系型数据表 + 线上无损迁移**：涵盖匿名主体、分年龄答卷、五款专注小游戏、反馈工单、管理员账号、安全会话与不可变审计日志；应用启动时自动探测存量 PostgreSQL / SQLite 列结构并安全增量迁移（详见 [`docs/DATABASE_DESIGN.md`](./docs/DATABASE_DESIGN.md)）。
+- **Privacy by Design（隐私优先安全架构）**：
+  - 浏览器随机编号经 `HMAC-SHA256` 加盐单向哈希为 `subject_hash` 入库，数据库**零明文 UUID、零个人身份信息（PII）**；
+  - 管理员密码采用 **PBKDF2-HMAC-SHA256（20 万轮迭代 + 随机盐）**，支持在线安全轮换密码与会话吊销；
+  - 严格落实用户自助物理擦除（`DELETE /api/dio-data/own`）与 180 天超期自动物理清理。
+- **服务端权威指标计算与科研导出**：
+  - 针对舒尔特方格、红绿灯反应、记忆翻牌、颜色干扰与呼吸气泡，由后端按 4 档年龄难度自动计算正确率（`accuracy`）、平均反应时（`averageReactionMs`）与累计练习秒数（`practiceSeconds`）；
+  - 一键导出 **UTF-8 BOM CSV**（Windows Excel 双击打开中文零乱码）与结构化 JSON 科研数据集。
 - **Stanford CS146S 现代软件工程实践**：
-  - **Agent 工程契约**：根目录 [`AGENTS.md`](./AGENTS.md) 明确定义前后端契约与隐私安全边界。
-  - **自动化验证闭环**：[`backend/tests/test_dio_v12_api.py`](./backend/tests/test_dio_v12_api.py) 覆盖答卷幂等上传、五款游戏指标验算、隐私擦除、180 天超期自动清理与管理员鉴权。
-  - **MCP 智能体工具服务**：[`backend/mcp_server.py`](./backend/mcp_server.py) 基于 `FastMCP` 提供统计查询、反馈收件箱与默认开启 `dry_run=True` 安全刹车的超期清理工具。
+  - 全链路 `pytest` 自动化测试 + **GitHub Actions CI** 自动门禁；
+  - [`AGENTS.md`](./AGENTS.md) 工程契约 + [`backend/mcp_server.py`](./backend/mcp_server.py) `FastMCP` 智能体工具服务（带 `dry_run=True` 写入安全刹车）。
 
 ---
 
-## 三、关系型数据库 ER 结构（6 张核心表）
+## 三、关系型数据库 ER 架构（7 张核心表）
 
 ```mermaid
 erDiagram
@@ -52,13 +66,13 @@ erDiagram
         int id PK
         varchar submission_id UK "幂等防重唯一键"
         varchar subject_hash FK
-        boolean research_consent "True=研究答卷 / False=仅存未上传状态"
+        boolean research_consent
         varchar upload_status "uploaded | not_uploaded"
         varchar age_group "young | youth | adult | senior"
         varchar child_range "preschool | school"
         varchar respondent_role "self | parent | observer"
-        text answers_json "12 题回答数组 JSON"
-        datetime created_at "180 天保留策略索引"
+        text answers_json
+        datetime created_at
     }
     GAME_RECORDS {
         int id PK
@@ -66,8 +80,8 @@ erDiagram
         varchar subject_hash FK
         varchar age_group
         varchar game_code "schulte | gonogo | memory | stroop | breath"
-        text difficulty_json "年龄段权威难度快照"
-        text metrics_json "含正确率/平均反应时/练习秒数"
+        text difficulty_json
+        text metrics_json
         datetime created_at
     }
     FEEDBACK_MESSAGES {
@@ -75,6 +89,8 @@ erDiagram
         varchar subject_hash FK
         varchar topic "resource | correction | privacy | other"
         text message
+        varchar status "pending | reviewed | resolved"
+        text admin_note
         datetime created_at
     }
     ADMIN_USERS {
@@ -88,58 +104,63 @@ erDiagram
         int admin_id FK
         datetime expires_at
     }
+    AUDIT_LOGS {
+        int id PK
+        varchar admin_username
+        varchar action
+        varchar target_summary
+        varchar ip_hint
+        datetime created_at
+    }
 ```
 
 ---
 
-## 四、REST API 接口一览（`/api/dio-data/*`）
+## 四、全部 14 个 REST API 接口矩阵
 
-| 方法与路径 | 功能说明 | 鉴权要求 |
-| --- | --- | --- |
-| `GET /api/dio-data/health` | 服务与数据库健康检查及表行数统计 | 公开 |
-| `POST /api/dio-data/submit` | 统一提交匿名测试答卷、五款专注小游戏成绩与站内反馈（支持 `submissionId` 幂等重试与服务端指标计算） | 公开（按同意状态校验） |
-| `POST /api/dio-data/own/tests` | 自测页「我的答卷」按浏览器匿名编号回看本人历史记录 | 持有对应 `anonymousId` |
-| `DELETE /api/dio-data/own` | 隐私策略页「撤回同意并删除记录」一键物理删除该浏览器的全部云端记录 | 持有对应 `anonymousId` |
-| `POST /api/dio-data/admin/login` | `collect.html` 管理员账号密码登录，签发 12 小时有效 `Bearer Token` | 账号密码校验 |
-| `GET /api/dio-data/admin` | 拉取指定版本全站匿名归档数据，并自动触发 **180 天超期记录物理清理** | `Bearer Token` |
-| `DELETE /api/dio-data/admin/record` | 管理员在 `collect.html` 编辑模式下删除指定单条记录 | `Bearer Token` |
+| 业务域 | 方法与路径 | 功能说明 | 鉴权 |
+| --- | --- | --- | --- |
+| **系统观测** | `GET /api/dio-data/health` | 返回数据库方言、实时延迟（ms）与 7 表统计 | 公开 |
+| **客户端采集** | `POST /api/dio-data/submit` | 统一提交匿名答卷、五款游戏成绩（自动计算派生指标）与反馈 | 公开 |
+| **用户隐私权** | `POST /api/dio-data/own/tests` | 自测页「我的答卷」按匿名 ID 查询历史记录 | `anonymousId` |
+| **用户隐私权** | `DELETE /api/dio-data/own` | 隐私政策页一键物理擦除该浏览器全部云端记录 | `anonymousId` |
+| **管理员认证** | `POST /api/dio-data/admin/login` | 校验 PBKDF2 密码哈希并签发 12 小时 Bearer Token | 账号密码 |
+| **管理员认证** | `POST /api/dio-data/admin/logout` | 主动退出并吊销当前 Bearer 令牌 | Bearer |
+| **管理员认证** | `POST /api/dio-data/admin/change-password` | 校验旧密码安全轮换新密码并吊销其他设备会话 | Bearer |
+| **数据管理** | `GET /api/dio-data/admin` | 拉取全站匿名归档记录（支持 `search` 检索与自动 180 天清理） | Bearer |
+| **分析洞察** | `GET /api/dio-data/admin/analytics` | 返回 KPI、14 天趋势、年龄分布、游戏均值与 7 表实时 Schema 探针 | Bearer |
+| **工单治理** | `PATCH /api/dio-data/admin/feedback/{id}` | 更新反馈工单状态（待处理 / 已阅 / 已解决）与内部备注 | Bearer |
+| **记录删除** | `DELETE /api/dio-data/admin/record` | 精确删除单条指定记录并记录审计日志 | Bearer |
+| **批量治理** | `POST /api/dio-data/admin/records/batch-delete` | 事务级批量删除多条选中记录 | Bearer |
+| **科研导出** | `GET /api/dio-data/admin/export` | 一键导出 Excel UTF-8 BOM CSV 或结构化 JSON 匿名数据集 | Bearer |
+| **留存与审计** | `POST /api/dio-data/admin/retention-cleanup` · `GET .../audit-logs` | 180 天留存策略 `dry_run` 安全预演/清理与不可变审计日志查询 | Bearer |
 
 ---
 
-## 五、目录结构与本地开发启动
+## 五、深度文档导航与本地快速启动
 
-```text
-dio-lab-v12/
-├── backend/                     # FastAPI 后端与数据库核心源码
-│   ├── app/
-│   │   ├── database.py          # SQLite WAL / PostgreSQL 双模数据库引擎
-│   │   ├── models.py            # 6 张 SQLModel 关系表与请求校验契约
-│   │   ├── security.py          # HMAC-SHA256 匿名脱敏与 PBKDF2 密码加密
-│   │   ├── services.py          # 游戏派生指标计算、180 天清理与序列化
-│   │   └── main.py              # REST API 路由与前端静态资源挂载
-│   ├── tests/
-│   │   └── test_dio_v12_api.py  # pytest 全链路自动化测试套件
-│   ├── mcp_server.py            # CS146S 风格 FastMCP 数据管理服务
-│   ├── .env.example             # 环境变量模板
-│   └── requirements.txt         # Python 依赖清单
-├── frontend/                    # D.I.O Lab v1.2 前端联调静态资源
-├── scripts/                     # 演示数据灌入与静态同步辅助脚本
-├── render.yaml                  # Render 云平台自动部署蓝图
-├── Dockerfile                   # 容器化部署镜像定义
-└── start.ps1                    # Windows 本地一键启动脚本
-```
+- 📐 **[系统架构与安全设计说明书 (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)**
+- 🗄️ **[关系型数据库设计文档 (`docs/DATABASE_DESIGN.md`)](./docs/DATABASE_DESIGN.md)**
+- 📘 **[零基础后端与数据库拆解讲义 (`BACKEND_TUTORIAL.md`)](./BACKEND_TUTORIAL.md)**
+- ☁️ **[Neon PostgreSQL + Render 免费部署指南 (`DEPLOY_CLOUD_GUIDE.md`)](./DEPLOY_CLOUD_GUIDE.md)**
 
-### 本地克隆与运行
+### 方式 A：Python 本地直接运行（SQLite WAL 开箱即用）
 
 ```bash
 git clone https://github.com/Galaxy-hub567/dio-lab-v12.git
 cd dio-lab-v12/backend
 pip install -r requirements.txt
 
-# 1. 运行自动化测试验证
+# 运行全套自动化测试
 pytest -v
 
-# 2. 启动本地全栈服务（默认自动创建 SQLite 数据库 backend/data/dio_v12.db）
+# 启动本地全栈服务（自动建表 + 托管前端 + 接口文档）
 uvicorn app.main:app --reload --port 8000
-# 浏览器访问 http://127.0.0.1:8000/ 与 http://127.0.0.1:8000/collect
+```
+
+### 方式 B：Docker Compose 一键拉起 PostgreSQL 16 + FastAPI 全栈环境
+
+```bash
+docker compose up --build
+# 浏览器打开 http://127.0.0.1:8000/collect 与 http://127.0.0.1:8000/docs
 ```
