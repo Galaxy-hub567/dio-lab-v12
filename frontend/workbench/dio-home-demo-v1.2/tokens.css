@@ -1,0 +1,129 @@
+/* =========================================================
+   Dio 视觉系统 v1.0 · Design Tokens
+   五色三级色板 / 语义角色 / 字阶 / 间距 / 圆角 / 阴影 / 动效
+   ========================================================= */
+
+:root {
+  /* ---------- 五色 · 三级 ---------- */
+  /* 薄荷绿 · 主色（字母 D） */
+  --mint-tint: #EAF6EF;
+  --mint: #4FBFA6;
+  --mint-deep: #136A5A;
+
+  /* 珊瑚粉 · 亲和色（字母 i）—— 主按钮唯一填充色 */
+  --coral-tint: #FDEFEA;
+  --coral: #F08B7E;
+  --coral-deep: #A63C2E;
+
+  /* 天蓝 · 安放色（字母 o 与云） */
+  --sky-tint: #F2F8F8;
+  --sky: #8FD2EE;
+  --sky-deep: #1A5C79;
+
+  /* 暖黄 · 点亮色（i 下方圆点）面积 ≤ 一屏 5% */
+  --sun-tint: #FEF7E1;
+  --sun: #FBD24B;
+  --sun-deep: #6E4C00;
+
+  /* 玫红 · 情感重音（只来自心形） */
+  --rose-tint: #FDEAEB;
+  --rose: #E63A72;
+  --rose-deep: #9C1240;
+
+  /* ---------- 语义角色（浅色主题） ---------- */
+  /* 纸面：恒为纯白。全站唯一底色，不做深色主题、不换纸色 */
+  --paper: #FFFFFF;
+  --paper-soft: #FBFAF8;
+  --text: #2A2422;             /* 15.28:1 */
+  --text-secondary: #4A423E;   /* 9.81:1 */
+  --text-muted: #6B625C;       /* 5.95:1 */
+  --line: #EDE5DA;             /* 1.25:1 仅装饰 */
+  --line-strong: #8C8178;      /* 3.80:1 控件边界 */
+  --primary: var(--coral);
+  --primary-press: #E4786B;
+  --on-primary: var(--text);   /* 珊瑚粉上配墨字 6.33:1；白字仅 2.41:1 禁用 */
+  --focus-ring: var(--mint-deep);
+  --danger: var(--coral-deep);
+  --success: var(--mint-deep);
+  --warning: var(--sun-deep);
+
+  /* 各分区主色（一个视图只有一个主色 → 分区切换时更换） */
+  --zone: var(--mint);
+  --zone-tint: var(--mint-tint);
+  --zone-deep: var(--mint-deep);
+
+  /* ---------- 字体 ---------- */
+  --font-display: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN",
+    "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, sans-serif;
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono",
+    Consolas, monospace;
+
+  /* Type scale */
+  --fs-display: clamp(32px, 3.6vw, 48px); --lh-display: 1.18;
+  --fs-h1: clamp(28px, 3.2vw, 40px); --lh-h1: 1.22;
+  --fs-h2: clamp(22px, 2.2vw, 28px); --lh-h2: 1.35;
+  --fs-h3: clamp(18px, 1.5vw, 20px); --lh-h3: 1.45;
+  --fs-lead: clamp(16px, 1.3vw, 18px); --lh-lead: 1.75;
+  --fs-body: 16px; --lh-body: 1.75;
+  --fs-small: 14px; --lh-small: 1.6;
+  --fs-caption: 12px; --lh-caption: 1.5;
+  --fs-catalog-title: clamp(30px, 3.4vw, 42px);
+  --measure: 68ch;
+  --measure-lead: 62ch;
+
+  /* ---------- 间距阶 ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+
+  /* ---------- 栅格 ---------- */
+  --w-display: 1200px;
+  --w-interactive: 820px;
+  --w-detail: 760px;
+  --w-reading: 720px;
+  --max-w: var(--w-display);
+  --gutter: 24px;
+  --hit-target: 44px;
+
+  /* ---------- 圆角（被包住） ---------- */
+  --r-tag: 8px;
+  --r-control: 12px;
+  --r-input: 18px;
+  --r-card: 22px;
+  --r-panel: 32px;
+  --r-pill: 999px;
+
+  /* ---------- 阴影（色相偏暖，不用纯黑） ---------- */
+  --shadow-1: 0 1px 2px rgba(90, 66, 50, .06);
+  --shadow-2: 0 6px 18px rgba(90, 66, 50, .08);
+  --shadow-3: 0 18px 44px rgba(90, 66, 50, .12);
+
+  /* ---------- 动效 ---------- */
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 320ms;
+  --ease: cubic-bezier(.22, .8, .32, 1);
+  --ease-soft: cubic-bezier(.34, 1.26, .64, 1);
+}
+
+
+@media (max-width: 767px) {
+  :root {
+    --fs-display: clamp(28px, 5vw, 34px); --lh-display: 1.22;
+    --fs-h1: clamp(26px, 5vw, 32px); --lh-h1: 1.25;
+    --fs-h2: clamp(20px, 3.6vw, 24px); --lh-h2: 1.38;
+    --fs-h3: clamp(17px, 3vw, 19px);
+    --fs-lead: 16px;
+    --fs-catalog-title: var(--fs-h1);
+    --gutter: 16px;
+  }
+}

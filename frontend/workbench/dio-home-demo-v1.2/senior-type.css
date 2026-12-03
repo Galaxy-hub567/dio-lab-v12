@@ -1,0 +1,127 @@
+body.sbody,
+:root[data-age="senior"] {
+  --senior-text: 20px;
+  --senior-secondary: 16px;
+  --senior-subheading: 1.375rem;
+  --senior-target: 52px;
+}
+
+.sbody.age-page {
+  --age-body-size: 18px;
+  --age-control-size: 15px;
+  --age-control-height: 48px;
+  --age-panel-heading: 26px;
+  --age-section-heading: 22px;
+}
+.sbody.age-page :is(.age-kicker, .age-panel-number, .age-topic-index,
+  .age-topic-link small, .age-help-prompt, .age-help-eyebrow, .age-contact-note,
+  .age-card-note, .ysec-kicker) {
+  font-size: 15px;
+}
+.sbody.age-page .age-topic-link strong { font-size: 16px; }
+.sbody.age-page .age-card-intro .age-primary { min-height: var(--age-control-height); }
+html.dio-large-text .sbody.age-page {
+  --age-body-size: 21px;
+  --age-body-leading: 1.85;
+  --age-control-size: 16px;
+  --age-control-height: 52px;
+  --age-section-heading: 24px;
+  --age-measure: 34em;
+}
+html.dio-large-text .sbody.age-page :is(.age-kicker, .age-panel-number, .age-topic-index,
+  .age-topic-link small, .age-help-prompt, .age-help-eyebrow, .age-contact-note,
+  .age-card-note, .ysec-kicker) { font-size: 16px; line-height: 1.75; }
+html.dio-large-text .sbody.age-page .age-panel-body :is(p, ul, ol) { margin-bottom: 1em; }
+html.dio-large-text .sbody.age-page .age-panel-body h3 { font-size: 23px; line-height: 1.45; }
+html.dio-large-text .sbody.age-page .age-panel-body :is(.pgrid, .sdiff, .swhat, .yscenes, .sshifts) {
+  grid-template-columns: minmax(0, 1fr);
+}
+html.dio-large-text .sbody.test-page,
+:root[data-age="senior"].dio-large-text body {
+  font-size: var(--senior-text);
+}
+
+html.dio-large-text .sbody.test-page .test-description,
+html.dio-large-text .sbody.test-page fieldset label,
+html.dio-large-text .sbody.test-page .test-pills button,
+html.dio-large-text .sbody.test-page .result-overview,
+html.dio-large-text .sbody.test-page .result-card > p:not(.test-kicker):not(.result-evidence),
+html.dio-large-text .sbody.test-page .result-trial p,
+html.dio-large-text .sbody.test-page .result-feelings p:not(.test-kicker),
+html.dio-large-text .sbody.test-page .result-plan li,
+html.dio-large-text .sbody.test-page .result-plan li strong,
+html.dio-large-text .sbody.test-page .result-followup p {
+  font-size: var(--senior-text);
+}
+
+html.dio-large-text .sbody.test-page :is(.test-header > span, .test-exit, .test-ages small, .test-kicker, .test-small,
+  .test-notice, .test-notice strong, .test-progress-meta, .test-error, .test-text-button,
+  .result-perspective, .result-limits, .result-card .result-evidence,
+  .result-trial strong, .result-observe strong, .test-answer, .result-basis p) {
+  font-size: var(--senior-secondary);
+}
+
+html.dio-large-text .sbody.test-page .test-ages button {
+  font-size: var(--senior-text);
+}
+
+html.dio-large-text .sbody.test-page :is(.test-field h2, .result-section > h2, .result-feelings h2, .result-card h3),
+html.dio-large-text .sbody.test-embedded #setup-title {
+  font-size: var(--senior-subheading);
+}
+
+html.dio-large-text .sbody.test-page :is(.test-primary, .test-secondary, .test-pills button, fieldset label) {
+  min-height: var(--senior-target);
+}
+
+html.dio-large-text .sbody.test-page fieldset input[type="radio"] {
+  width: 21px;
+  height: 21px;
+}
+
+html.dio-large-text .sbody.test-page .test-actions {
+  flex-wrap: wrap;
+}
+
+:root[data-age="senior"].dio-large-text :is(.focus-meta p, .focus-big, .focus-choice small, .focus-params,
+  .focus-note, .focus-play .text-xs, .focus-play .text-sm) {
+  font-size: var(--senior-secondary);
+  line-height: 1.55;
+}
+
+:root[data-age="senior"].dio-large-text :is(.focus-choice span:not(.focus-emoji), .focus-how, .focus-inactive,
+  .focus-play .text-base, .focus-play.is-big .text-sm) {
+  font-size: var(--senior-text);
+}
+
+:root[data-age="senior"].dio-large-text .focus-big {
+  min-height: var(--senior-target);
+}
+
+@media (max-width: 760px) {
+  .sbody .age-card-head {
+    gap: 8px 16px;
+    flex-wrap: wrap;
+  }
+
+  .sbody .site-menu-list {
+    top: var(--age-site-head, 76px);
+  }
+
+  .sbody .age-topic-link {
+    grid-template-columns: 22px minmax(0, 1fr) 16px;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  html.dio-large-text .sbody.test-page .test-ages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-age="senior"].dio-large-text .focus-play .size-36 {
+    width: 9rem;
+    height: 9rem;
+  }
+}

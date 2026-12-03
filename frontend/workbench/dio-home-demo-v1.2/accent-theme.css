@@ -1,0 +1,13 @@
+/* =========================================================
+   accent-theme.css · 三专区按钮主色收口
+   patterns.css 的 .btn-accent 用全局 --primary（珊瑚），
+   会覆盖三区各自的分区主色，造成薄荷/天蓝页冒出珊瑚按钮。
+   本文件在三区页面 patterns.css 之后加载，把按钮收回到本区 --zone-deep。
+   亮色：深底白字；暗色（--paper 变深）：亮底深字。一条规则两态自适应。
+   ========================================================= */
+.btn-accent {
+  background: var(--zone-deep);
+  border-color: var(--zone-deep);
+  color: var(--paper);
+}
+.btn-accent:hover { filter: brightness(1.06); }

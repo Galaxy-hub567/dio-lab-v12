@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>博客文章 | D.I.O</title>
+  <meta name="description" content="在 D.I.O 站内阅读 ADHD 博客文章。" />
+  <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png" />
+  <link rel="stylesheet" href="tokens.css?v=20261202C" />
+  <link rel="stylesheet" href="patterns.css?v=20261202C" />
+  <link rel="stylesheet" href="blog.css?v=20261203D" />
+  <link rel="stylesheet" href="resources/guide.css?v=20261202D" />
+  <link rel="stylesheet" href="common-pages.css?v=20261203A" />
+  <link rel="stylesheet" href="inner-theme.css?v=20261202A" />
+  <link rel="stylesheet" href="header-brand.css?v=20261202C" />
+  <link rel="stylesheet" href="site-chrome.css?v=20261202E" />
+  <link rel="stylesheet" href="sitenav.css?v=20261203B" />
+  <link rel="stylesheet" href="dimtheme.css?v=20261203A" />
+  <script>try{if(localStorage.getItem('dio.dim')==='1')document.documentElement.classList.add('dim')}catch(e){}</script>
+</head>
+<body class="bdbody inner-page">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="dio-site-head" data-base="">
+    <div class="dio-head-inner">
+      <div class="dio-head-branding">
+        <a class="dio-header-brand" href="index.html" aria-label="D.I.O 首页"><img class="logo-mark" src="assets/dio-logo-mark.png" width="63" height="34" alt="" /><span class="dio-header-name">D.I.O Lab</span></a>
+        <span class="dio-head-title">博客 <span lang="en">· Blog</span></span>
+      </div>
+      <div class="dio-head-actions"><button type="button" id="dim-toggle" class="dim-toggle" aria-label="切换至暗色" title="切换至暗色"><span class="dim-toggle-ico" aria-hidden="true">☀</span></button></div>
+    </div>
+  </header>
+
+  <main class="pwrap dio-guide blog-article-page" id="main">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="index.html">首页</a><span class="crumb-sep" aria-hidden="true">/</span>
+      <a href="resources.html#source-blog">资源</a><span class="crumb-sep" aria-hidden="true">/</span>
+      <a href="blog.html">博客</a><span class="crumb-sep" aria-hidden="true">/</span>
+      <span aria-current="page">文章</span>
+    </nav>
+    <article id="blog-article" class="blog-article">
+      <div class="blog-article-layout">
+        <header class="blog-article-header">
+          <h1 class="p-h1" id="blog-article-title">正在打开文章…</h1>
+          <p class="dio-guide-deck" id="blog-article-deck"></p>
+          <p class="dio-guide-date" id="blog-article-meta"></p>
+        </header>
+        <aside class="blog-article-toc" aria-labelledby="blog-article-toc-heading">
+          <h2 id="blog-article-toc-heading">导读</h2>
+          <nav id="blog-article-toc" aria-label="文章导读"></nav>
+        </aside>
+        <div class="blog-article-main">
+          <div class="dio-guide-body blog-article-content"></div>
+          <footer class="blog-article-sources" aria-labelledby="blog-article-sources-heading">
+            <h2 id="blog-article-sources-heading">参考资料</h2>
+            <ul id="blog-article-references"></ul>
+            <p id="blog-article-credits"></p>
+          </footer>
+          <a class="guide-back blog-return" href="blog.html">返回博客目录 →</a>
+        </div>
+      </div>
+
+    </article>
+  </main>
+
+  <footer class="dio-site-foot">
+    <strong>这不是医疗建议</strong>
+    <p>D.I.O 提供 ADHD 科普、参考问卷和支持工具。问卷与小游戏结果不能用于诊断。有持续影响日常生活的困扰时，可以与具备资质的专业人员讨论。</p>
+    <nav aria-label="隐私和服务"><a href="privacy.html">隐私策略</a><a href="terms.html">服务条款</a><a href="contact.html">联系我们</a></nav>
+  </footer>
+  <script src="resources/blog-posts.js?v=20261203D"></script>
+  <script src="resources/blog-index.js?v=20261203D"></script>
+  <script src="site-chrome.js?v=20261203E"></script>
+  <script src="dimtheme.js?v=20261203A"></script>
+</body>
+</html>

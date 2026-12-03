@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: dio-lab-v12
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/dio-data/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.9
+      - key: DATABASE_URL
+        sync: false
+      - key: DIO_SUBJECT_PEPPER
+        generateValue: true
+      - key: DIO_ADMIN_USER
+        value: admin
+      - key: DIO_ADMIN_PASS
+        sync: false
+      - key: DIO_SEED_DEMO
+        value: "true"
+      - key: DIO_RETENTION_DAYS
+        value: "180"

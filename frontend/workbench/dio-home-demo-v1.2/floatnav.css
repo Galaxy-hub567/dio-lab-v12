@@ -1,0 +1,75 @@
+/* D.I.O · 三专区章节目录悬浮窗（共用；青少年/成人/老年） */
+.fnav {
+  position: fixed; right: 14px; top: 24%; z-index: 110;
+  font-family: var(--font-body);
+}
+.fnav [hidden] { display: none !important; }
+
+/* 章节目标滚动时给顶栏留位置 */
+.ysec[id] { scroll-margin-top: 92px; }
+
+.fnav-toggle {
+  display: flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 0 12px;
+  border: 0; border-radius: 999px;
+  background: var(--zone-deep, #136A5A); color: #fff;
+  font-size: 14px; font-weight: 700; letter-spacing: .02em;
+  cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+.fnav-toggle:hover { filter: brightness(1.08); }
+.fnav-ico { font-size: 15px; line-height: 1; }
+
+.fnav-panel {
+  position: absolute; right: 0; top: calc(100% + 8px);
+  width: 244px;
+  max-height: min(62vh, 480px); overflow: auto; overscroll-behavior: contain;
+  background: #fff; border: 1px solid var(--line);
+  border-radius: 14px; padding: 9px 7px;
+  box-shadow: 0 12px 32px rgba(42, 36, 34, .16);
+}
+.fnav-h {
+  margin: 4px 8px 6px; font-size: 12px; color: var(--text-muted);
+  font-weight: 700; letter-spacing: .05em;
+}
+.fnav-links { display: flex; flex-direction: column; gap: 1px; }
+.fnav-sep { height: 1px; background: var(--line); margin: 7px 8px; }
+.fnav-link {
+  display: flex; align-items: center; gap: 7px; min-height: 36px;
+  padding: 4px 8px; border-radius: 9px;
+  color: var(--text); text-decoration: none; font-size: 13px; line-height: 1.35;
+}
+.fnav-n {
+  flex: 0 0 20px; font-size: var(--fs-caption); color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.fnav-link:hover, .fnav-link.is-here {
+  background: var(--zone-tint, #EAF6EF); color: var(--zone-deep, #136A5A); font-weight: 700;
+}
+.fnav-link.is-here .fnav-n { color: var(--zone-deep, #136A5A); }
+.fnav-top {
+  display: flex; align-items: center; gap: 7px; min-height: 36px;
+  width: 100%; padding: 4px 8px; border: 0; border-radius: 9px;
+  background: transparent; cursor: pointer; text-align: left;
+  color: var(--zone-deep, #136A5A); font-size: 13px; font-weight: 700;
+}
+.fnav-top:hover { background: var(--zone-tint, #EAF6EF); }
+
+/* 游戏面板打开时收起悬浮窗，避免盖住练习 */
+body.game-open .fnav { opacity: 0; pointer-events: none; }
+
+/* 老年：字号 ≥19px、触控 ≥52px（合规下限优先） */
+.sbody .fnav-toggle { min-height: 52px; font-size: 19px; padding: 0 18px; }
+.sbody .fnav-ico { font-size: 20px; }
+.sbody .fnav-link, .sbody .fnav-top { min-height: 52px; font-size: 19px; gap: 9px; }
+.sbody .fnav-n { font-size: 15px; flex-basis: 26px; }
+.sbody .fnav-h { font-size: 15px; }
+.sbody .fnav-panel { width: 262px; }
+
+@media (max-width: 640px) {
+  .fnav { right: 10px; top: 18%; }
+  .fnav-panel { width: min(244px, calc(100vw - 20px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fnav-toggle, .fnav-link, .fnav-top { transition: none; }
+}

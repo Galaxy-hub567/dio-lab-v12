@@ -1,0 +1,71 @@
+/* =========================================================
+   dimtheme.css v1 · 调暗底色（护眼 / 夜间模式）
+   只重定向 tokens.css 的语义变量；组件用 var() 的地方自动跟随。
+   打印时强制回到白纸，不进入暗色。
+   ========================================================= */
+
+html.dim {
+  color-scheme: dark;
+
+  /* 纸面与墨色 */
+  --paper: #1A1918;
+  --paper-soft: #242220;
+  --text: #F4EFEA;
+  --text-secondary: #CFC6BE;
+  --text-muted: #A09890;
+  --line: #35312D;
+  --line-strong: #6E655D;
+
+  /* 按钮底变亮时配深字，保证对比度 */
+  --on-primary: #141210;
+  --focus-ring: #63D9BC;
+
+  /* 主按钮：暗色下用柔和珊瑚，避免亮粉在深底上刺眼 */
+  --primary: #C96A5E;
+  --primary-press: #B35A50;
+
+  /* 五色：tint 转深色底，deep 转亮色（既是文字色也是按钮底） */
+  --mint-tint: #16302A;   --mint-deep: #63D9BC;
+  --coral-tint: #331F1B;  --coral-deep: #FFA494;
+  --sky-tint: #162932;    --sky-deep: #88D0EE;
+  --sun-tint: #2E2916;    --sun-deep: #F7D25E;
+  --rose-tint: #2E1620;   --rose-deep: #FF86AF;
+
+  /* 阴影改深色，不用白光晕 */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .30);
+  --shadow-2: 0 6px 18px rgba(0, 0, 0, .42);
+  --shadow-3: 0 18px 44px rgba(0, 0, 0, .55);
+}
+
+html.dim body {
+  background: var(--paper);
+  color: var(--text);
+}
+
+/* 首屏在 style.css 里写死 #FFFFFF，这里跟随纸面 */
+html.dim .hero { background: var(--paper); }
+
+/* 悬浮导航（floatnav.css 里写死 #fff）跟随 */
+html.dim .fnav,
+html.dim .fnav-panel,
+html.dim .fnav-toggle,
+html.dim .fnav-top,
+html.dim .fnav-link { background: var(--paper-soft); color: var(--text); }
+html.dim .fnav-link.is-cur { background: var(--zone-deep); color: var(--on-primary); }
+
+/* 站点下拉菜单：非当前项在暗色下用 secondary，避免回退硬编码深字 */
+html.dim .site-menu-list a { color: var(--text-secondary); }
+html.dim .yfoot-nav a { color: var(--text-secondary); }
+
+/* 通用兜底：写死的白色小组件 */
+html.dim .rcard,
+html.dim .pcard,
+html.dim .faq details,
+html.dim .pdiff { background: var(--paper); }
+
+/* 打印：永远白纸黑字 */
+@media print {
+  html.dim { color-scheme: light; }
+  html.dim body, html.dim .hero { background: #FFFFFF !important; color: #000000 !important; }
+  .dim-toggle { display: none !important; }
+}

@@ -1,0 +1,142 @@
+/* Shared visual finish for the pages outside the four age sections. */
+body.bdbody, body.rdbody, body.tkbody, body.ldbody, body.ddbody, body.qbody {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.sh-head, .qbody .yhead {
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.sh-inner, .qbody .yhead-inner { min-height: 76px; }
+.qbody .yhead-brand { gap: 9px; white-space: nowrap; }
+.qbody .yhead-brand::after {
+  content: "D.I.O Lab";
+  font: 700 19px/1 var(--font-display);
+  letter-spacing: -.025em;
+  color: var(--text);
+}
+.qbody .yhead-brand img { height: 34px; width: auto; }
+.sh-sep, .qbody .yhead-sep { height: 27px; background: var(--line); }
+.sh-title, .qbody .yhead-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.sh-actions, .qbody .yhead-actions { gap: 12px; }
+.sh-actions .btn, .qbody .yhead-actions .btn {
+  border-radius: 999px;
+  min-height: 40px;
+  padding-inline: 18px;
+}
+.sh-actions .btn-secondary, .qbody .yhead-actions .btn-secondary {
+  border-color: var(--line);
+  background: var(--paper-soft);
+}
+
+.bmain, .rmain, .tkmain, .dmain, .ldmain { padding-top: 48px; }
+.bmain > .crumb, .rmain > .crumb, .tkmain > .crumb,
+.dmain > .crumb, .ldmain .crumb {
+  font-size: 13px;
+  margin-bottom: 34px;
+}
+.p-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  margin-bottom: 13px;
+}
+.p-kicker::before {
+  content: "";
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--zone);
+}
+.p-h1 {
+  max-width: 21ch;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 750;
+  line-height: var(--lh-h1);
+  letter-spacing: -.025em;
+  margin-bottom: var(--sp-4);
+  text-wrap: balance;
+}
+.p-h2, .p-h3 { font-family: var(--font-display); letter-spacing: -.02em; }
+.p-lead {
+  max-width: var(--measure-lead);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+}
+.bmain .p-lead { max-width: 67ch; }
+.rmain > .p-lead a { color: var(--zone-deep); text-decoration: underline; text-underline-offset: 3px; }
+.rpath {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 32px 0 28px;
+}
+.rpath div {
+  display: grid;
+  gap: 7px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-input);
+  background: var(--paper-soft);
+}
+.rpath b { color: var(--zone-deep); font-size: 14px; }
+.rpath span { color: var(--text-secondary); font-size: 14px; line-height: 1.55; }
+
+.bpost, .rcard, .pcard, .ldnote, .sh-foot-decl {
+  border-radius: var(--r-card);
+  border-color: var(--line);
+  box-shadow: var(--shadow-1);
+}
+.bpost { padding: 30px; }
+.bpost-t { font-family: var(--font-display); font-size: 23px; letter-spacing: -.02em; }
+.bpost-sum { max-width: 74ch; }
+.bfilter, .rjump a { border-radius: 999px; padding-inline: 18px; }
+.bfilter.is-on { color: var(--paper); }
+html.dim .bfilter.is-on { color: #18211e; }
+.bcta { border-radius: var(--r-panel); }
+.rcard, .pcard { padding: 28px; }
+.rcard-t, .pcard-t { font-family: var(--font-display); letter-spacing: -.015em; }
+.sh-foot { margin-top: 72px; background: var(--paper); }
+.sh-foot-decl { background: var(--paper-soft); padding: 24px 28px; }
+
+.qbody .qwelcome { padding-top: 64px; }
+.qbody .qwelcome h1 { font-family: var(--font-display); letter-spacing: -.035em; }
+.qbody .qtrust, .qbody .qfacts { border-radius: var(--r-panel); }
+
+@media (max-width: 760px) {
+  .sh-inner, .qbody .yhead-inner { min-height: 66px; gap: 10px; flex-wrap: nowrap; }
+  .sh-head .sh-title, .sh-head .sh-sep { display: none; }
+  .sh-head .sh-actions { flex: 0 0 auto; width: auto; margin-left: auto; }
+  .qbody .yhead-brand::after { font-size: 16px; }
+  .qbody .yhead-brand img { height: 29px; }
+  .sh-title, .qbody .yhead-title { font-size: 12px; }
+  .sh-actions .btn, .qbody .yhead-actions .btn { display: none; }
+  .sh-actions:not(:has(.site-menu)) .btn { display: inline-flex; }
+  .bmain, .rmain, .tkmain, .dmain, .ldmain { padding-top: 30px; }
+  .bmain > .crumb, .rmain > .crumb, .tkmain > .crumb,
+  .dmain > .crumb, .ldmain .crumb { margin-bottom: 25px; }
+  .rpath { grid-template-columns: 1fr; gap: 8px; margin-block: 24px; }
+  .rpath div { padding: 14px 16px; }
+  .bpost, .rcard, .pcard { padding: 22px; }
+  .bpost-t { font-size: 20px; }
+  .sh-foot { margin-top: 56px; }
+  .qbody .qwelcome { padding-top: 38px; }
+}
+@media (max-width: 390px) {
+  .sh-sep, .qbody .yhead-sep { display: none; }
+  .sh-title, .qbody .yhead-title { font-size: var(--fs-caption); }
+  .qbody .yhead-brand::after { font-size: 15px; }
+}

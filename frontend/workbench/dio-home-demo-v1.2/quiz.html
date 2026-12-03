@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>分年龄测试 | D.I.O</title>
+<meta name="description" content="按年龄和填写身份选择注意力体验或观察问卷。每次完成后可自愿匿名上传答卷用于研究。结果不能用于诊断。" />
+<link rel="icon" href="assets/favicon-64.png" type="image/png" />
+<link rel="stylesheet" href="tokens.css?v=20261202C" />
+<link rel="stylesheet" href="inner-theme.css?v=20261202A" />
+<link rel="stylesheet" href="quiz.css?v=20261202C" />
+<link rel="stylesheet" href="senior-type.css?v=20261202C" />
+<script>try{if(localStorage.getItem('dio.dim')==='1')document.documentElement.classList.add('dim')}catch(e){}</script>
+<link rel="stylesheet" href="header-brand.css?v=20261202C" />
+  <link rel="stylesheet" href="sitenav.css?v=20261202A" />
+  <link rel="stylesheet" href="dimtheme.css?v=20261202A" />
+  <link rel="stylesheet" href="site-chrome.css?v=20261202E" />
+</head>
+<body class="inner-page test-page">
+<header class="dio-site-head" data-base="">
+  <div class="dio-head-inner">
+    <div class="dio-head-branding"><a class="dio-header-brand" href="index.html" aria-label="D.I.O 首页"><img class="logo-mark" src="assets/dio-logo-mark.png" width="63" height="34" alt="" /><span class="dio-header-name">D.I.O Lab</span></a><span class="dio-head-title">测试 <span lang="en">· Test</span></span></div>
+    
+    <div class="dio-head-actions"><button type="button" id="test-senior-size" class="dio-senior-size" aria-pressed="false" hidden>大字模式</button><button type="button" id="dim-toggle" class="dim-toggle" aria-label="切换至暗色" title="切换至暗色"><span class="dim-toggle-ico" aria-hidden="true">☀</span></button></div>
+  </div>
+</header>
+<main id="main" class="test-wrap">
+<section id="test-setup" aria-labelledby="setup-title">
+<p class="test-kicker">先选择适合的问卷</p><h1 id="setup-title">从你的年龄段开始。</h1>
+<div id="test-ages" class="test-ages" role="group" aria-label="选择被了解者的年龄段"></div>
+<div id="test-config" hidden>
+<div id="test-child-ranges" class="test-field" hidden><h2>孩子的年龄</h2><div class="test-pills" role="group" aria-label="选择孩子年龄"><button type="button" data-range="preschool" aria-pressed="true">学龄前 3–5 岁</button><button type="button" data-range="school" aria-pressed="false">学龄儿童 6–12 岁</button></div></div>
+<div class="test-field"><h2>谁来填写？</h2><div id="test-roles" class="test-pills" role="group" aria-label="选择填写身份"></div></div>
+<p id="test-description" class="test-description"></p>
+<div class="test-notice"><strong>填写前</strong><p>请回想近 6 个月的典型情况，避免只按今天的状态回答；经历不足 6 个月也可如实记录。不清楚不等于“从不”，可以选“不确定 / 未观察到”。</p><p>这是站内参考问卷，适龄版本尚未经标准量表验证。结果会整理值得关注的日常困难，并提供可尝试的支持方法，不能判断是否患有 ADHD。</p><p>填完可直接查看结果，并自行选择是否匿名上传这份答卷用于研究。</p></div>
+<button id="test-start" type="button" class="test-primary">开始填写 <span aria-hidden="true">→</span></button><p class="test-small">12 项体验与观察 · 可返回修改 · 不限时</p>
+</div>
+</section>
+<section id="test-questions" aria-labelledby="question-title" hidden>
+<div class="test-progress-meta"><span id="test-context"></span><span id="test-step"></span></div><progress id="test-progress" value="0" max="12" aria-label="答题进度"></progress>
+<p id="question-topic" class="test-kicker"></p><h1 id="question-title" tabindex="-1"></h1><p id="question-hint" class="test-small"></p>
+<fieldset id="test-options"><legend class="test-sr">选择出现频率</legend></fieldset>
+<p id="test-error" class="test-error" role="alert"></p>
+<div class="test-actions"><button id="test-prev" type="button" class="test-secondary">上一题</button><button id="test-next" type="button" class="test-primary">下一题</button></div>
+<button id="test-change" type="button" class="test-text-button">重新选择年龄与填写身份</button>
+</section>
+<section id="test-result" aria-labelledby="result-title" hidden>
+<p class="test-kicker">结果解读与下一步</p><p id="result-context" class="test-small"></p><h1 id="result-title" tabindex="-1">从一件可以改变的小事开始。</h1>
+<p id="result-overview" class="result-overview"></p><p id="result-counts" class="test-small"></p><p id="result-composition" class="test-small"></p>
+<p id="result-limits" class="result-limits" hidden></p><p id="result-perspective" class="result-perspective"></p>
+<section id="result-focus-section" class="result-section" aria-labelledby="result-focus-heading"><h2 id="result-focus-heading">为什么建议从这里开始</h2><div id="result-focus" class="result-focus"></div></section>
+<section id="result-feelings" class="result-feelings" aria-labelledby="result-feelings-title" hidden><p class="test-kicker">补充体验 · 单独关注</p><h2 id="result-feelings-title"></h2><p id="result-feelings-evidence"></p><p id="result-feelings-action"></p><p id="result-feelings-observe" class="test-small"></p></section>
+<section class="result-section result-plan" aria-labelledby="result-plan-title"><p class="test-kicker">不用一次改变所有事情</p><h2 id="result-plan-title">接下来可以这样做</h2><ol id="result-plan"></ol></section>
+<section class="result-section result-followup" aria-labelledby="result-help-title"><h2 id="result-help-title">什么时候考虑进一步帮助</h2><p id="result-note"></p></section>
+<details id="test-review" class="test-review"><summary id="test-review-title">查看与修改原始回答</summary><div id="test-review-list"></div></details>
+<details class="test-review result-basis"><summary>建议依据与结果说明</summary><p>这些建议根据回答的频率和情境匹配，帮助选择日常支持的起点，不代表已经确定原因、诊断类型或严重程度。未观察到的内容不按“从不”处理；情绪体验单独关注，不计入 ADHD 核心表现。</p><p id="result-sources"></p></details>
+<section class="test-notice" aria-labelledby="test-share-title">
+<h2 id="test-share-title">将这份答卷匿名上传用于研究？</h2>
+<p id="test-share-note">同意后会保存逐题答案、年龄分区和填写身份，用于研究。选择不上传答卷时，会清除逐题答案，只登记完成时间和「未上传」状态。记录按浏览器随机编号关联，保留 180 天。两种选择都可以查看本页结果。</p>
+<p id="test-share-guardian" hidden>涉及未成年人的答卷，请由家长或监护人决定是否上传。代他人填写时，请先征得本人同意。</p>
+<p><a href="privacy.html" target="_blank" rel="noopener">查看隐私策略</a></p>
+<div class="test-actions test-share-actions"><button id="test-discard" class="test-secondary" type="button">不上传答卷</button><button id="test-upload" class="test-secondary" type="button">同意匿名上传</button></div>
+<p id="test-upload-status" role="status" aria-live="polite"></p>
+</section>
+<div class="test-actions"><button id="test-again" class="test-secondary" type="button">重新填写</button><button id="test-copy" class="test-primary" type="button">复制结果与建议</button></div>
+</section>
+<details id="test-history" class="test-review test-history">
+<summary>我的答卷</summary>
+<p class="test-small">这里显示当前浏览器的测试记录。「未上传」仅显示完成时间。换浏览器或清除站点数据后，无法从这里找回旧记录。</p>
+<p id="test-history-status" class="test-small" role="status" aria-live="polite"></p>
+<div id="test-history-list"></div>
+</details>
+<details id="test-local-data" class="test-local-data">
+  <summary>本机测试记录</summary>
+  <p class="test-small">清除浏览器中的问卷关联和浏览记录后，「我的答卷」将不再显示之前的历史。如需先删除服务器上的记录，请前往 <a href="privacy.html#dio-delete-data">隐私策略</a>。</p>
+  <button id="test-clear-local" class="test-clear-button" type="button">清除本地测试记录</button>
+  <p id="test-clear-status" class="test-small" role="status"></p>
+</details>
+<p id="test-status" class="test-small" role="status" aria-live="polite"></p>
+<noscript><p>请启用 JavaScript 选择问卷并填写。</p></noscript>
+</main>
+
+<footer class="dio-site-foot">
+  <strong>这不是医疗建议</strong>
+  <p>D.I.O 提供 ADHD 科普、参考问卷和支持工具。问卷与小游戏结果不能用于诊断。有持续影响日常生活的困扰时，可以与具备资质的专业人员讨论。</p>
+  <nav aria-label="隐私和服务">
+    <a href="privacy.html">隐私策略</a>
+    <a href="terms.html">服务条款</a>
+    <a href="contact.html">联系我们</a>
+  </nav>
+</footer>
+<script src="dio-collection.js?v=20261202A"></script><script src="test-data.js?v=20261129N"></script><script src="test-results.js?v=20261129P"></script><script src="quiz.js?v=20261202B"></script>
+  <script src="site-chrome.js?v=20261203E"></script>
+  <script src="dimtheme.js?v=20261202A"></script>
+</body>
+</html>

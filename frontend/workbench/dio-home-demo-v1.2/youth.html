@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>青少年 · 13–17 岁学生与家长 | D.I.O</title>
+<meta name="description" content="面向 13–17 岁学生与家长的 ADHD 支持入口：匿名测试、家长沟通话术、就医判断清单与给老师的一页纸。" />
+<meta name="theme-color" content="#FFFFFF" />
+<meta name="color-scheme" content="light only" />
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png" />
+<link rel="stylesheet" href="tokens.css?v=20261202C" />
+<link rel="stylesheet" href="style.css?v=20261202D" />
+<link rel="stylesheet" href="youth.css?v=20261202C" />
+  <link rel="stylesheet" href="patterns.css?v=20261202C" />
+  <link rel="stylesheet" href="accent-theme.css" />
+  <link rel="stylesheet" href="sitenav.css" />
+  <link rel="stylesheet" href="floatnav.css?v=3" />
+<!-- dio:social -->
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="D.I.O" />
+<meta property="og:title" content="青少年 ADHD 专区（13–17 岁）· D.I.O" />
+<meta property="og:description" content="13–17 岁的 ADHD 专区：学生自己可以看的解释、给家长的一段话、家庭观察记录表、给老师的一页纸。" />
+<meta property="og:url" content="https://ssevn.online/workbench/dio-home-demo-v1.2/youth.html" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="青少年 ADHD 专区（13–17 岁）· D.I.O" />
+<meta name="twitter:description" content="13–17 岁的 ADHD 专区：学生自己可以看的解释、给家长的一段话、家庭观察记录表、给老师的一页纸。" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MedicalWebPage","name":"青少年 ADHD 专区（13–17 岁）","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/youth.html","inLanguage":"zh-CN","audience":{"@type":"PeopleAudience","suggestedMinAge":13,"suggestedMaxAge":17},"isPartOf":{"@type":"WebSite","name":"D.I.O","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/index.html"},"about":{"@type":"MedicalCondition","name":"注意缺陷多动障碍"}}</script>
+<!-- /dio:social -->
+  <script>try{if(localStorage.getItem("dio.dim")==="1")document.documentElement.classList.add("dim")}catch(e){}</script>
+  <link rel="stylesheet" href="dimtheme.css?v=20261202A" />
+<link rel="stylesheet" href="age-sections.css?v=20261202D" />
+<link rel="stylesheet" href="inner-theme.css?v=20261202A" />
+<link rel="stylesheet" href="header-brand.css?v=20261202C" />
+  <link rel="stylesheet" href="site-chrome.css?v=20261202E" />
+</head>
+<body class="ybody inner-page" data-identity="">
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<!-- ========================= 顶部 ========================= -->
+<header class="dio-site-head" data-base="">
+  <div class="dio-head-inner">
+    <div class="dio-head-branding"><a class="dio-header-brand" href="index.html" aria-label="D.I.O 首页"><img class="logo-mark" src="assets/dio-logo-mark.png" width="63" height="34" alt="" /><span class="dio-header-name">D.I.O Lab</span></a><span class="dio-head-title">青少年 <span lang="en">· Teens</span></span></div>
+    
+    <div class="dio-head-actions"><button type="button" id="dim-toggle" class="dim-toggle" aria-label="切换至暗色" title="切换至暗色"><span class="dim-toggle-ico" aria-hidden="true">☀</span></button></div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ========================= 进场：身份分叉 ========================= -->
+  <section class="yenter" id="enter" hidden aria-labelledby="enter-title">
+    <div class="ywrap">
+      <p class="yenter-kicker"><i aria-hidden="true"></i>青少年 · 13–17 岁</p>
+      <h1 id="enter-title"><span class="enter-h">先选一个，</span><em>内容会按你的身份排好顺序。</em></h1>
+      <p class="yenter-sub">
+        这个页面同时给两种人：想弄明白自己的学生，和想知道怎么帮孩子的家长。
+        选完之后，下面只会显示与你相关的那一部分，也可以随时切换。
+      </p>
+
+      <!-- 已选身份后的收起条 + 身份内锚点导航 -->
+      <div class="ychosen-row">
+        <div class="yid-chosen" role="status">
+          <span id="chosen-text">已选：我是学生</span>
+          <button type="button" id="chosen-change">改</button>
+        </div>
+        <nav class="yjump" aria-label="本页小节">
+          <a class="yjump-a" href="#j-student-1" data-jump data-for="student">先说说这是怎么回事</a>
+          <a class="yjump-a" href="#j-student-2" data-jump data-for="student">做一次匿名测试</a>
+          <a class="yjump-a" href="#j-parent-1" data-jump data-for="parent">怎么跟孩子开口</a>
+          <a class="yjump-a" href="#j-parent-2" data-jump data-for="parent">家庭观察记录表</a>
+          <a class="yjump-a" href="#j-parent-3" data-jump data-for="parent">要不要去看医生</a>
+          <a class="yjump-a" href="#j-parent-4" data-jump data-for="parent">给老师的一页纸</a>
+          <a class="yjump-a" href="#practice" data-jump>随时玩一局</a>
+          <a class="yjump-back" href="#" id="jump-top" aria-label="回到本页开头">↑ 回到开头</a>
+        </nav>
+      </div>
+
+      <div class="yids">
+        <button class="yid yid-student" type="button" data-identity="student">
+          <span class="yid-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4 3 8.5 12 13l9-4.5L12 4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 10.5V15c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6v-4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span class="yid-t">我是学生</span>
+          <p class="yid-d">想弄明白自己是不是 ADHD，也想知道怎么跟爸妈开口。</p>
+          <ul class="yid-list">
+            <li>3–5 分钟匿名测试</li>
+            <li>不显示分数；仅在你同意后匿名保存答案</li>
+            <li>今天可以先做的三件小事</li>
+          </ul>
+          <span class="yid-go" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+
+        <button class="yid yid-parent" type="button" data-identity="parent">
+          <span class="yid-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.4 19c.5-3.2 2.8-5 5.6-5s5.1 1.8 5.6 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="17" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 14.4c2-.5 4.4.8 4.9 3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span class="yid-t">我是家长</span>
+          <p class="yid-d">想知道怎么跟孩子谈这件事，以及要不要带他去看。</p>
+          <ul class="yid-list">
+            <li>三段可以照着说的话</li>
+            <li>家庭观察记录表</li>
+            <li>就医判断清单 · 给老师的一页纸</li>
+          </ul>
+          <span class="yid-go" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="yenter-foot">
+        <span>这不是医疗建议</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>16 岁以下建议与监护人一起看</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>免费 · 匿名 · 无需注册</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= 学生线 ========================= -->
+  <div class="yline yline-student" id="line-student" hidden>
+
+    <!-- 1. 你并不奇怪 -->
+    <section class="ysec" id="j-student-1" aria-labelledby="s1-t">
+      <div class="ywrap">
+        <div class="ymyth">
+          <div>
+            <p class="ysec-kicker">先说清楚一件事</p>
+            <h2 id="s1-t">注意力困难，<br />不等于懒或不用功。</h2>
+            <p class="ysec-lead">如果下面这些事经常发生并影响到你，值得被认真听见。它们不能单独说明原因，也不是对你的评价。</p>
+            <ul class="yscenes">
+              <li>上课听着听着就飘走了，回过神来已经讲到下一页</li>
+              <li>作业做到一半开始刷手机，回过神来两小时没了</li>
+              <li>东西永远找不到，父母叫你三遍你才听见</li>
+              <li>明明会的题，考试时脑袋一片空白</li>
+              <li>想开始写作业，却迟迟动不了笔</li>
+              <li>刚记下来的作业或约定，转头就忘了；书包里常少带一两样东西</li>
+              <li>听别人说话时容易走神，或因为急着回应而打断、抢话</li>
+              <li>要在几项任务间切换时容易乱了顺序；坐着时手脚总想动，心里也可能很难安静</li>
+              <li>遇到不感兴趣或步骤很多的任务，常拖到最后才开始；有兴趣的事也可能投入很久、难停下来</li>
+            </ul>
+          </div>
+
+          <aside class="ytoday" aria-labelledby="s1-today">
+            <p class="ytoday-t" id="s1-today">今天可以先做三件小事</p>
+            <ol>
+              <li>把作业拆成 <b>15 分钟一段</b>，中间站起来走两分钟。</li>
+              <li>手机放在<b>看不见的地方</b>，只在休息的时候看。</li>
+              <li>把「我做不到」换成<b>「我换一种做法」</b>。</li>
+            </ol>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================= 家长线 ========================= -->
+  <div class="yline yline-parent" id="line-parent" hidden>
+
+    <!-- 1. 怎么开口 -->
+    <section class="ysec" id="j-parent-1-section" aria-labelledby="p1-t">
+      <div class="ywrap">
+        <a class="yanchor" id="j-parent-1" tabindex="-1"></a>
+        <p class="ysec-kicker">第一步 · 先开口</p>
+        <h2 id="p1-t">先说一句：你不是在给孩子贴标签，你是在帮他解释他自己。</h2>
+        <p class="yhint">
+          下面三段话可以照着读。想让孩子愿意说下去，关键不是问得多细，而是先让他知道——
+          <strong>说出来的结果不是被批评。</strong>
+        </p>
+
+        <div class="yscripts">
+          <article class="yscript">
+            <div class="yscript-head">
+              <span class="yscript-t">第一段 · 怎么开场</span>
+              <button class="yscript-mini" type="button" data-copy-script="1" aria-label="复制第一段话术">
+                <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V12M11 4h5v5M16 4l-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>复制</span>
+              </button>
+            </div>
+            <p class="yscript-say" data-script-text>「我最近注意到你写作业的时候总是要先站起来走走，我不是要批评你，就是想问问你自己是什么感觉。」</p>
+            <p class="yscript-no"><b>✕ 别说</b>「你就是不专心」「再这样下去怎么办」</p>
+          </article>
+
+          <article class="yscript">
+            <div class="yscript-head">
+              <span class="yscript-t">第二段 · 怎么一起看</span>
+              <button class="yscript-mini" type="button" data-copy-script="2" aria-label="复制第二段话术">
+                <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V12M11 4h5v5M16 4l-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>复制</span>
+              </button>
+            </div>
+            <p class="yscript-say" data-script-text>「我找了几个描述，你看看哪几条像你，我们一起打个勾。」</p>
+            <p class="yscript-no"><b>✕ 别说</b>「网上说你这叫 ADHD」</p>
+          </article>
+
+          <article class="yscript">
+            <div class="yscript-head">
+              <span class="yscript-t">第三段 · 怎么提下一步</span>
+              <button class="yscript-mini" type="button" data-copy-script="3" aria-label="复制第三段话术">
+                <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V12M11 4h5v5M16 4l-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>复制</span>
+              </button>
+            </div>
+            <p class="yscript-say" data-script-text>「如果这些事真的让你很难受，我们可以找个专业的人聊一次，不是去看病，是去把问题弄清楚。」</p>
+            <p class="yscript-no"><b>✕ 别说</b>「再不行就带你去医院」</p>
+          </article>
+        </div>
+
+        <div class="yline-actions">
+          <a class="btn btn-secondary" href="#observe">打开家庭观察记录表</a>
+          <a class="btn btn-secondary" href="#checklist">判断要不要去看医生</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 家庭观察记录表 -->
+    <section class="ysec ysec-tint" id="observe" aria-labelledby="p2-t"><a class="yanchor" id="j-parent-2" tabindex="-1"></a>
+      <div class="ywrap">
+        <p class="ysec-kicker">第二步 · 记下来</p>
+        <h2 id="p2-t">家庭观察记录表</h2>
+        <p class="ysec-lead">勾选最近两周里你确实观察到的行为。这些勾选只留在这个页面上，刷新就没了——记完请用下面的按钮生成文字保存。</p>
+
+        <div class="yobserve" id="observe-list">
+          <label class="yob-row"><input type="checkbox" data-ob="1" /><span>写作业或吃饭时坐不住，总想站起来走动</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="2" /><span>很容易被周围的声音、动静带走注意力</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="3" /><span>东西经常找不到，文具、水杯、作业本</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="4" /><span>一句话听不全，说到一半就去做别的了</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="5" /><span>作业拖到很晚才开始，开始了又拖很久</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="6" /><span>经常打断别人说话，或者抢话</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="7" /><span>情绪起伏大，小事也容易急</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="8" /><span>交代过的事情经常忘</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="9" /><span>开始一件任务很难，哪怕是很简单的事</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="10" /><span>对时间的估计常常偏差很大</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="11" /><span>手上或脚下总要有小动作</span></label>
+          <label class="yob-row"><input type="checkbox" data-ob="12" /><span>入睡困难，或作息很不规律</span></label>
+        </div>
+
+        <div class="yline-actions">
+          <button class="btn btn-accent" type="button" id="observe-gen">生成一段可复制的观察记录</button>
+          <button class="btn btn-secondary" type="button" id="observe-clear">清空重来</button>
+        </div>
+        <div class="yob-out" id="observe-out" hidden></div>
+      </div>
+    </section>
+
+    <!-- 3. 就医判断清单 -->
+    <section class="ysec" id="checklist" aria-labelledby="p3-t"><a class="yanchor" id="j-parent-3" tabindex="-1"></a>
+      <div class="ywrap">
+        <p class="ysec-kicker">第三步 · 决定要不要去看</p>
+        <h2 id="p3-t">这些情况，你观察到几条？</h2>
+        <p class="ysec-lead">
+          这份清单不给你分数，只回答一个问题：现在有没有必要找一个专业的人聊一次。
+          标着「核心」的三条，是判断的前提。
+        </p>
+
+        <ul class="ycl" id="cl-list">
+          <li><label class="ycl-item core"><input type="checkbox" data-cl="1" /><span>在多个场合都存在（家里、学校都有）</span><em class="ycl-tag">核心</em></label></li>
+          <li><label class="ycl-item core"><input type="checkbox" data-cl="2" /><span>已经持续 6 个月以上</span><em class="ycl-tag">核心</em></label></li>
+          <li><label class="ycl-item core"><input type="checkbox" data-cl="3" /><span>影响到了成绩，或和同学的关系</span><em class="ycl-tag">核心</em></label></li>
+          <li><label class="ycl-item"><input type="checkbox" data-cl="4" /><span>老师主动提过这件事</span></label></li>
+          <li><label class="ycl-item"><input type="checkbox" data-cl="5" /><span>孩子自己也觉得困扰</span></label></li>
+          <li><label class="ycl-item"><input type="checkbox" data-cl="6" /><span>家里有人也有类似情况</span></label></li>
+          <li><label class="ycl-item"><input type="checkbox" data-cl="7" /><span>小时候就这样，不是最近才出现</span></label></li>
+          <li><label class="ycl-item"><input type="checkbox" data-cl="8" /><span>做作业时总要有人盯着才能完成</span></label></li>
+          <li><label class="ycl-item"><input type="checkbox" data-cl="9" /><span>情绪波动已经影响到日常生活</span></label></li>
+          <li><label class="ycl-item"><input type="checkbox" data-cl="10" /><span>试过调整方法（拆任务、减少干扰），改善有限</span></label></li>
+          <li><label class="ycl-item"><input type="checkbox" data-cl="11" /><span>孩子开始不愿意提学校的事</span></label></li>
+          <li><label class="ycl-item"><input type="checkbox" data-cl="12" data-crisis="1" /><span>孩子说过不想活、或伤害过自己</span><em class="ycl-tag">需立即重视</em></label></li>
+        </ul>
+
+        <p class="ycl-count">已勾选 <b id="cl-count">0</b> / 12</p>
+
+        <div class="ycl-result" id="cl-result" aria-live="polite">
+          <p class="ycl-result-t">还没有勾选任何一条</p>
+          <p>勾选你观察到的情况，这里会给出参考档位。</p>
+          <p class="ycl-crisis" id="cl-crisis" hidden>
+            如果孩子有伤害自己的想法，请联系当地心理援助热线，或立即由监护人陪同就医。这不是可以等的事。
+          </p>
+          <details class="yacc">
+            <summary>看医生前可以准备什么</summary>
+            <ul>
+              <li>上面这份家庭观察记录（勾选的条目 + 时间范围）</li>
+              <li>学校或老师的反馈：作业完成情况、课堂表现</li>
+              <li>家族史：家里有没有人也有类似的注意力或冲动情况</li>
+              <li>既往评估或就诊记录（如果有）</li>
+              <li>一句最想解决的事：你现在最被哪件事困住</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 给老师的一页纸 -->
+    <section class="ysec ysec-tint" id="teacher" aria-labelledby="p4-t"><a class="yanchor" id="j-parent-4" tabindex="-1"></a>
+      <div class="ywrap">
+        <p class="ysec-kicker">如果需要 · 给学校</p>
+        <h2 id="p4-t">给老师的一页纸</h2>
+        <p class="ysec-lead">孩子在学校出现问题的时候，与其反复口头解释，不如给老师一页写清楚的东西。下面这页可以直接打印或复制给老师。</p>
+
+        <div class="ysheet">
+          <h3>关于孩子注意力情况 · 家长说明</h3>
+          <p class="ysheet-sub">本说明由家长填写，供老师了解家庭观察到的日常情况。</p>
+          <ul>
+            <li>孩子填写的年级与班级：＿＿＿＿＿＿＿</li>
+            <li>家庭观察到的日常表现：上课/写作业时走神、坐不住、任务开始困难、丢三落四等，具体条目见附页观察记录。</li>
+            <li>持续时间：＿＿＿＿，家庭与学校表现是否一致：是 / 否。</li>
+            <li>我们希望老师帮忙的：在不改变课堂规则的前提下，允许短暂站着、把任务拆成两段、重要指令写在黑板上或单独确认一次。</li>
+            <li>接下来我们会做的事：找专业的人做一次评估，有结果会同步给老师。</li>
+          </ul>
+          <p class="ysheet-foot">本说明由家长填写，不是医学诊断，也不能作为课堂安排的依据；如需任何调整，请与家长和学校共同商定。</p>
+        </div>
+
+        <div class="yline-actions">
+          <button class="btn btn-accent" type="button" id="sheet-print">打印 / 存为 PDF</button>
+          <button class="btn btn-secondary" type="button" id="sheet-copy">复制文本</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <noscript><p>请启用 JavaScript 浏览专区，或<a href="index.html">返回首页</a>。</p></noscript>
+
+</main>
+
+<footer class="dio-site-foot">
+  <strong>这不是医疗建议</strong>
+  <p>D.I.O 提供 ADHD 科普、参考问卷和支持工具。问卷与小游戏结果不能用于诊断。有持续影响日常生活的困扰时，可以与具备资质的专业人员讨论。</p>
+  <nav aria-label="隐私和服务">
+    <a href="privacy.html">隐私策略</a>
+    <a href="terms.html">服务条款</a>
+    <a href="contact.html">联系我们</a>
+  </nav>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="youth.js?v=20261202A"></script>
+<script src="age-sections.js?v=20261203D"></script>
+  <script src="site-chrome.js?v=20261203E"></script>
+  <script src="dimtheme.js?v=20261202A"></script>
+</body>
+</html>

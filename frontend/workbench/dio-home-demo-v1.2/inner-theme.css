@@ -1,0 +1,53 @@
+/* D.I.O UI palette, shared by product pages except the homepage. */
+:root {
+  --dio-mint:#4FBFA6; --dio-mint-deep:#136A5A; --dio-mint-tint:#EAF6EF;
+  --dio-coral:#F08B7E; --dio-coral-deep:#A63C2E; --dio-coral-tint:#FDEFEA;
+  --dio-sky:#8FD2EE; --dio-sky-deep:#1A5C79; --dio-sky-tint:#F2F8F8;
+  --dio-amber:#FBD24B; --dio-amber-deep:#6E4C00; --dio-amber-tint:#FEF7E1;
+  --dio-rose:#E63A72; --dio-rose-deep:#9C1240; --dio-rose-tint:#FDEAEB;
+}
+html body.inner-page {
+  --paper:#FFFFFF; --paper-soft:#F6F6F4; --surface:#FFFFFF;
+  --text:#2A2422; --text-secondary:#4A423E; --text-muted:#6B625C;
+  --line:#EDE5DA; --line-strong:#8C8178;
+  --primary:var(--dio-coral); --primary-press:#EE8271; --on-primary:#2A2422;
+  --mint:var(--dio-mint); --mint-deep:var(--dio-mint-deep); --mint-tint:var(--dio-mint-tint);
+  --coral:var(--dio-coral); --coral-deep:var(--dio-coral-deep); --coral-tint:var(--dio-coral-tint);
+  --sky:var(--dio-sky); --sky-deep:var(--dio-sky-deep); --sky-tint:var(--dio-sky-tint);
+  --sun:var(--dio-amber); --sun-deep:var(--dio-amber-deep); --sun-tint:var(--dio-amber-tint);
+  --zone:var(--dio-mint); --zone-deep:var(--dio-mint-deep); --zone-tint:var(--dio-mint-tint);
+  background:var(--paper); color:var(--text);
+}
+html body.inner-page.abody { --zone:var(--coral); --zone-deep:var(--coral-deep); --zone-tint:var(--coral-tint); }
+html body.inner-page.child-page { --zone:var(--sun); --zone-deep:var(--sun-deep); --zone-tint:var(--sun-tint); }
+html body.inner-page.sbody,html body.inner-page.rdbody,html body.inner-page.ddbody,html body.inner-page.tkbody,html body.inner-page.toolbody { --zone:var(--sky); --zone-deep:var(--sky-deep); --zone-tint:var(--sky-tint); }
+html body.inner-page.age-page {
+  --age-bg:var(--paper-soft); --age-card:var(--paper); --age-panel:var(--paper-soft);
+  --age-line:var(--line); --age-text:var(--text); --age-muted:var(--text-muted);
+  --age-green:var(--zone-deep); --age-button:var(--primary);
+}
+.inner-page .age-card-tabs button[aria-selected=true],.inner-page .age-child-choice button[aria-pressed=true] { background:var(--zone-tint); color:var(--zone-deep); box-shadow:inset 0 0 0 1px var(--zone-deep); }
+.inner-page .age-card-tabs button:hover { background:var(--zone-tint); }
+.inner-page .age-primary,.inner-page .btn-primary,.inner-page .btn-accent { background:var(--primary); color:var(--on-primary); border-color:var(--primary); }
+.inner-page .age-primary:hover,.inner-page .btn-primary:hover,.inner-page .btn-accent:hover { background:var(--primary-press); border-color:var(--primary-press); }
+.inner-page .age-inline-link,.inner-page .age-resource-links a { color:var(--zone-deep); }
+.inner-page .age-panel-body :is(.awork-card,.acard,.ytoday,.pcard,.sdiff-col,.ssheet,.anot) { background:var(--paper); border-color:var(--line); box-shadow:none; }
+.inner-page .age-panel-body :is(.ysec-kicker,.awork-t,.acard-t,.pcard-meta) { color:var(--zone-deep); }
+.inner-page .age-panel-body .anot>div { background:transparent; }
+.inner-page .age-panel-body .anot>div:nth-child(4n+1),.inner-page .age-panel-body .anot>div:nth-child(4n+2) { background:var(--zone-tint); }
+.inner-page .age-panel-body .ysec h2,.inner-page .age-panel-body .ysec h2 em { color:var(--text); }
+.inner-page .bfilter.is-on,.inner-page .preset[aria-pressed=true],.inner-page .preset.is-on { background:var(--zone-tint); color:var(--zone-deep); border-color:var(--zone-deep); }
+.inner-page .site-menu[open]>summary,.inner-page .site-menu-list a:hover { background:var(--zone-tint); color:var(--zone-deep); }
+html.dim body.inner-page {
+  --paper:#1A1918; --paper-soft:#242220; --surface:#242220;
+  --text:#F4EFEA; --text-secondary:#CFC6BE; --text-muted:#B2A79D; --line:#3E3833; --line-strong:#8C8178;
+  --primary:#F08B7E; --primary-press:#EE8271; --on-primary:#2A2422;
+  --mint-deep:#90D3BD; --mint-tint:#1C3029;
+  --coral-deep:#F2AD9F; --coral-tint:#34231F;
+  --sky-deep:#A4D6EB; --sky-tint:#1E2D34;
+  --sun-deep:#E9D69A; --sun-tint:#30291C;
+  --zone-deep:var(--mint-deep); --zone-tint:var(--mint-tint);
+}
+html.dim body.inner-page.abody { --zone-deep:var(--coral-deep); --zone-tint:var(--coral-tint); }
+html.dim body.inner-page.child-page { --zone-deep:var(--sun-deep); --zone-tint:var(--sun-tint); }
+html.dim body.inner-page.sbody,html.dim body.inner-page.rdbody,html.dim body.inner-page.ddbody,html.dim body.inner-page.tkbody,html.dim body.inner-page.toolbody { --zone-deep:var(--sky-deep); --zone-tint:var(--sky-tint); }

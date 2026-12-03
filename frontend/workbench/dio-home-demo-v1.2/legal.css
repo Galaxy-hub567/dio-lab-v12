@@ -1,0 +1,46 @@
+/* =========================================================
+   D.I.O · legal.css
+   隐私 / 条款 / 联系 三页共用。只引 tokens.css + patterns.css + 本文件。
+   body.ldbody — 天蓝 zone。
+   ========================================================= */
+.ldbody { --zone: var(--sky); --zone-deep: var(--sky-deep); --zone-tint: var(--sky-tint); }
+.ldmain { padding: var(--sp-8) 0 var(--sp-9); }
+.lddoc { max-width: var(--w-reading); }
+.lddoc .p-h1 { font-size: clamp(28px, 3vw, 36px); }
+.lddoc .p-h2 { margin-top: var(--sp-6); font-size: 20px; line-height: 1.4; }
+.lddoc p { font-size: var(--fs-body); line-height: 1.8; color: var(--text-secondary); margin: 0 0 var(--sp-4); }
+.lddoc ul, .lddoc ol { font-size: var(--fs-body); line-height: 1.8; color: var(--text-secondary); padding-left: var(--sp-6); margin: 0 0 var(--sp-4); }
+.lddoc li { margin-bottom: var(--sp-2); }
+.lddoc a { color: var(--zone-deep); }
+.lddoc .ldupdated { font-size: var(--fs-small); color: var(--text-muted); margin-bottom: var(--sp-6); }
+.ldnote {
+  background: var(--zone-tint); border: 1px solid var(--line);
+  border-radius: var(--r-card); padding: var(--sp-5);
+  font-size: 15px; line-height: var(--lh-body); color: var(--text-secondary);
+  margin: 0 0 var(--sp-6);
+}
+.ldform { display: grid; gap: var(--sp-4); margin-top: var(--sp-5); }
+.ldfield { display: grid; gap: var(--sp-2); }
+.ldfield label { font-size: var(--fs-small); font-weight: 600; color: var(--text); }
+.ldfield input, .ldfield textarea, .ldfield select {
+  font: inherit; font-size: var(--fs-body); color: var(--text);
+  background: var(--paper); border: 1px solid var(--line-strong);
+  border-radius: var(--r-input); padding: var(--sp-3) var(--sp-4);
+  min-height: 44px; width: 100%;
+}
+.ldfield textarea { min-height: 120px; resize: vertical; }
+.ldform .btn { justify-self: start; }
+.ldreceipt {
+  background: var(--zone-tint); border: 1px solid var(--zone-deep);
+  border-radius: var(--r-control); padding: var(--sp-4);
+  font-size: var(--fs-small); color: var(--zone-deep); margin-top: var(--sp-4);
+}
+@media (max-width: 767px) {
+  .ldmain { padding: var(--sp-6) 0 var(--sp-7); }
+  .ldfield input, .ldfield textarea, .ldform .btn { min-height: 48px; }
+}
+
+.lddoc .btn { min-height: var(--hit-target); }
+@media (max-width: 767px) {
+  .lddoc .p-h1 { font-size: var(--fs-h1); }
+}

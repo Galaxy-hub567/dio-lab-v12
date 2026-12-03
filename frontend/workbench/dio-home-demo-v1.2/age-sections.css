@@ -1,0 +1,165 @@
+.age-page{--age-bg:#f1f3ed;--age-card:#fffefa;--age-panel:#f5f7f2;--age-line:#d9dfd5;--age-text:#222c26;--age-muted:#6b7870;--age-green:#245743;--age-button:#df816e;background:var(--age-bg)!important;color:var(--age-text)}
+.age-page main{padding:36px var(--gutter) 54px;max-width:var(--w-display);margin:auto;width:100%}
+#main > .yenter[hidden],#main > .yline[hidden],.age-page .fnav{display:none!important}
+.age-shell{background:var(--age-card);border:1px solid var(--age-line);border-radius:30px;padding:var(--sp-6);box-shadow:0 24px 60px #23372b0b}
+.age-card-intro{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:34px 0}.age-kicker{font-size:12px;color:var(--age-muted);margin:0 0 10px;letter-spacing:.06em}.age-card-intro h1{font-size:var(--fs-h1);line-height:var(--lh-h1);letter-spacing:-.025em;font-weight:750;color:var(--age-text);margin:0 0 var(--sp-4)}.age-card-intro p:not(.age-kicker){font-size:var(--age-body-size);line-height:var(--age-body-leading);color:var(--age-muted);margin:0;max-width:var(--measure-lead)}
+.age-primary{border:0;border-radius:99px;background:var(--age-button);padding:16px 23px;font:inherit;font-weight:750;color:#252c26;white-space:nowrap;cursor:pointer}.age-primary span{margin-left:14px}
+.age-card-tabs button{background:var(--age-panel);color:var(--age-text);border:0;border-radius:15px;padding:19px 18px;text-align:left;font:inherit;font-size:15px;cursor:pointer;line-height:1.4;transition:background .18s ease,color .18s ease}.age-card-tabs button[aria-selected=true]{background:var(--age-green);color:#fff}.age-card-tabs button:focus-visible,.age-primary:focus-visible{outline:3px solid var(--age-button);outline-offset:3px}
+.age-content-card{background:var(--age-panel);border-radius:24px;padding:var(--sp-6);min-height:350px;min-width:0;overflow-wrap:anywhere}.age-content-card[hidden]{display:none!important}.age-panel-number{font-size:12px;color:var(--age-muted);letter-spacing:.1em;margin:0 0 12px}.age-panel-title{font-size:var(--age-panel-heading);font-weight:750;line-height:var(--lh-h2);letter-spacing:-.025em;margin:0 0 var(--sp-5);color:var(--age-text)}.age-panel-body>p{line-height:1.9;color:var(--age-muted)}
+.age-shell .age-panel-body .ysec{padding:0;margin:0;border:0;min-height:0;background:transparent;color:var(--age-text);display:block;scroll-margin-top:calc(var(--age-site-head,0px) + var(--age-card-bar,0px) + 24px)}.age-shell .age-panel-body .ysec+.ysec{padding-top:var(--sp-6);margin-top:var(--sp-6);border-top:1px solid var(--age-line)}.age-shell .age-panel-body .ywrap{width:100%;max-width:none;margin:0;padding:0}.age-panel-body h2{font-size:var(--age-section-heading);line-height:var(--lh-h2);letter-spacing:-.02em}.age-panel-body h2 em{font-style:normal;color:inherit;display:inline}.age-panel-body .ysec-lead{font-size:var(--age-body-size);line-height:var(--age-body-leading);color:var(--age-muted);margin:14px 0 22px}.age-panel-body .ysec-kicker{font-size:var(--fs-caption);margin:0 0 8px;color:var(--age-muted)}.age-panel-body .ymyth{display:block}.age-panel-body .ytoday{margin-top:20px}.age-panel-body .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}.age-panel-body .pcard{min-width:0}.age-panel-body .awork,.age-panel-body .acards,.age-panel-body .sdiff,.age-panel-body .yscenes,.age-panel-body .anot{grid-template-columns:1fr}.age-panel-body .acta-block{margin-top:22px}.age-panel-body .age-section-lead{font-size:var(--age-body-size);line-height:var(--age-body-leading);color:var(--age-muted);margin:0 0 20px}.age-topic-index-list{display:grid;gap:10px;margin-bottom:28px}.age-topic-link{display:grid;grid-template-columns:36px minmax(0,1fr) 24px;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--age-line);border-radius:14px;background:var(--age-card);color:var(--age-text);text-decoration:none;transition:border-color .18s ease,transform .18s ease}.age-topic-link[hidden]{display:none}.age-topic-link:hover{border-color:var(--age-green);transform:translateY(-1px)}.age-topic-link:focus-visible{outline:3px solid var(--age-green);outline-offset:2px}.age-topic-index{font-size:var(--fs-caption);letter-spacing:.08em;color:var(--age-muted)}.age-topic-link strong,.age-topic-link small{display:block}.age-topic-link strong{font-size:14px;font-weight:700;line-height:1.4}.age-topic-link small{font-size:12px;line-height:1.5;color:var(--age-muted);margin-top:3px}.age-topic-arrow{color:var(--age-green);justify-self:end}.age-topic-kicker{font-size:var(--fs-caption);letter-spacing:.1em;color:var(--age-muted);margin:0 0 5px}.age-child-scenes{line-height:1.8}.age-child-scenes section{padding:16px 0;border-top:1px solid var(--age-line);scroll-margin-top:calc(var(--age-site-head,0px) + var(--age-card-bar,0px) + 24px)}.age-child-scenes h3{font-size:19px;margin:0 0 7px}.age-child-scenes section p:last-child{color:var(--age-muted);margin:0}.age-child-scenes[data-range=preschool] #child-topic-school,.age-child-scenes[data-range=school] #child-topic-scenes{display:none}.age-card-note{font-size:12px;line-height:1.75;color:var(--age-muted);margin:22px 0 0}.age-page .yfoot{padding:30px 0 0;border:0;background:transparent}.age-page .yfoot .ywrap{width:100%}.age-child-choice{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:0 0 25px;color:var(--age-muted);font-size:13px}.age-child-choice button{font:inherit;border:1px solid var(--age-line);border-radius:99px;padding:9px 14px;color:var(--age-text);background:var(--age-panel);cursor:pointer}.age-child-choice button[aria-pressed=true]{background:var(--age-green);color:#fff;border-color:var(--age-green)}.age-resource-links{display:grid;gap:12px}.age-inline-link,.age-resource-links a{display:inline-block;color:var(--age-green);font-weight:650;margin-top:12px}
+html.dim .age-page{--age-bg:#181e1a;--age-card:#222a25;--age-panel:#2a342d;--age-line:#3b483f;--age-text:#eef1ea;--age-muted:#b0beb3;--age-green:#396a50;--age-button:#e1927d}html.dim .age-inline-link,html.dim .age-resource-links a{color:#a8d4b8}
+@media(max-width:767px){.age-page main{padding:18px var(--gutter) 35px}.age-shell{padding:20px 16px;border-radius:24px}.age-card-head{padding-bottom:17px;font-size:13px}.age-card-head>span{font-size:var(--fs-caption);letter-spacing:0}.age-card-intro{display:block;padding:25px 0}.age-card-intro .age-primary{margin-top:20px;padding:13px 19px;font-size:14px}.age-card-tabs button{font-size:13px;text-align:center;padding:13px 8px;border-radius:12px}.age-content-card{padding:20px 16px;border-radius:19px}.age-panel-body .pgrid{grid-template-columns:1fr}.age-page .yhead-inner{padding:10px 14px;gap:8px}.age-page .yhead-actions{gap:7px}.age-page .yhead-actions .btn{font-size:12px;padding:9px}.age-page .site-menu>summary{font-size:12px;padding:0 10px;min-height:38px}}
+
+body.age-page{font-family:var(--font-sans);min-height:100vh} .age-shell button{font-family:inherit} .age-panel-body{font-size:var(--age-body-size);line-height:var(--age-body-leading)} .age-panel-stack{min-width:0} .age-page .yfoot-base{font-size:12px}
+
+
+.age-contact-note{padding-top:16px;margin-top:18px;border-top:1px solid var(--age-line);font-size:13px;line-height:1.7;color:var(--age-muted)}
+.age-help-chooser{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:0 0 18px}.age-help-prompt{width:100%;margin:0 0 2px;color:var(--age-muted);font-size:14px}.age-help-option{border:1px solid var(--age-line);border-radius:999px;padding:10px 16px;background:var(--age-card);color:var(--age-text);font-size:14px;cursor:pointer}.age-help-option[aria-pressed=true]{border-color:var(--age-green);background:var(--age-green);color:#fff}.age-help-option:focus-visible{outline:3px solid var(--age-green);outline-offset:2px}.age-help-guidance{margin:0 0 18px;padding:18px 20px;border-radius:16px;background:var(--age-card);border:1px solid var(--age-line)}.age-help-guidance[hidden]{display:none!important}.age-help-eyebrow{font-size:var(--fs-caption);letter-spacing:.08em;text-transform:uppercase;color:var(--age-muted);margin:0 0 6px}.age-help-guidance h3{font-size:19px;margin:0 0 8px;color:var(--age-text)}.age-help-guidance>p:not(.age-help-eyebrow){font-size:14px;line-height:1.8;color:var(--age-muted);margin:0 0 8px}.age-help-guidance ul{margin:8px 0 0;padding-left:20px;color:var(--age-text);font-size:14px;line-height:1.75}.age-help-guidance li+li{margin-top:4px}.age-index-support[hidden]{display:none}.age-panel-body .aself-scenes{margin-top:22px;padding:18px 20px;border-radius:16px;background:var(--age-card);border:1px solid var(--age-line)}.age-panel-body .aself-scenes h3{font-size:17px;margin:0 0 9px}.age-panel-body .aself-scenes ul{margin:0;padding-left:20px;line-height:1.8}.age-panel-body .aself-scenes p{margin:12px 0 0;color:var(--age-muted);font-size:13px}
+.age-panel-body .ysec[hidden],.age-panel-body [id^="child-help-"][hidden]{display:none!important}
+.age-panel-body a.age-primary{display:inline-flex;align-items:center;gap:16px;text-decoration:none;margin-top:16px}
+.age-back-top{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid color-mix(in srgb,var(--age-green) 24%,var(--age-line));border-radius:999px;background:var(--age-green);color:#fff;font:inherit;font-size:14px;font-weight:650;line-height:1.2;box-shadow:0 8px 24px #17251d24;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}.age-back-top span:first-child{font-size:18px;line-height:1}.age-back-top:hover{transform:translateY(-2px);box-shadow:0 11px 28px #17251d32}.age-back-top:focus-visible{outline:3px solid var(--age-button);outline-offset:3px}.age-back-top[hidden]{display:none!important}html.dim .age-back-top{border-color:#ffffff22;box-shadow:0 8px 24px #0005}@media(prefers-reduced-motion:reduce){.age-back-top{transition:none}}
+
+.age-test-frame{display:block;width:100%;border:0;min-width:0;background:transparent;color-scheme:light dark}
+
+.age-games-frame{display:block;width:100%;border:0;min-width:0;background:transparent}.age-games-frame[hidden],.age-games-preschool[hidden]{display:none!important}.age-panel-body>.age-games-description{font-size:14px;line-height:1.85;margin:0 0 20px}.age-games-preschool{padding:24px;border:1px solid var(--age-line);border-radius:18px;background:var(--age-card);font-size:14px;line-height:1.9}
+/* Common brand dimensions for all four age sections. */
+.age-page {
+  --age-logo-height: 34px;
+  --age-brand-size: 19px;
+  --age-brand-gap: 12px;
+  --age-brand-rule-height: 20px;
+}
+
+.age-page :is(.yhead-left, .child-head-branding) {
+  gap: var(--age-brand-gap);
+}
+
+.age-page :is(.yhead-brand .logo-mark, .child-brand img) {
+  display: block;
+  width: auto;
+  height: var(--age-logo-height);
+}
+
+.age-page :is(.yhead-sep, .child-head-sep) {
+  display: block;
+  flex: 0 0 1px;
+  height: var(--age-brand-rule-height);
+  background: var(--age-line);
+}
+
+.age-page :is(.yhead-title, .child-head-title) {
+  display: block;
+  color: var(--age-text);
+  font-size: var(--age-brand-size);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.age-page :is(.yhead-title, .child-head-title) > span {
+  color: var(--age-muted);
+  font-weight: 500;
+}
+
+@media (max-width: 767px) {
+  .age-page {
+    --age-logo-height: 27px;
+    --age-brand-size: 16px;
+    --age-brand-gap: 8px;
+    --age-brand-rule-height: 16px;
+  }
+
+  .age-page :is(.yhead-inner, .child-head) {
+    height: 62px;
+  }
+
+  .age-page :is(.yhead-title, .child-head-title) > span {
+    display: none;
+  }
+}
+
+.age-page .age-card-head {
+  position: sticky;
+  top: var(--age-site-head, var(--dio-head-height));
+  z-index: 40;
+  background: var(--age-card);
+  border-bottom: 1px solid var(--age-line);
+  padding-block: 12px;
+  box-shadow: 0 -12px var(--age-card);
+}
+.age-card-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.age-card-row > strong { white-space: nowrap; }
+.age-card-tabs {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow: auto hidden;
+  padding: 5px;
+  scrollbar-width: thin;
+}
+.age-page .age-card-tabs button {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.age-card-head .age-child-choice { margin: 8px 0 0; }
+.age-panel-body [id] { scroll-margin-top: calc(var(--age-site-head, var(--dio-head-height)) + var(--age-card-bar, 55px) + 24px); }
+@media (max-width: 767px) {
+  .age-card-row { align-items: stretch; flex-direction: column; gap: 4px; }
+  .age-card-tabs { margin-inline: -5px; }
+  .age-card-head .age-child-choice { gap: 6px; }
+  .age-child-choice button { padding-inline: 10px; }
+}
+
+.age-tab-short { display: none; }
+html.dim .inner-page .age-card-tabs button {
+  border: 1px solid var(--line-strong);
+  background: var(--paper-soft);
+  color: var(--text);
+}
+html.dim .inner-page .age-card-tabs button[aria-selected=true] {
+  background: var(--zone-tint);
+  color: var(--zone-deep);
+  border-color: var(--zone-deep);
+  box-shadow: none;
+}
+@media (max-width: 480px) {
+  .age-page .age-card-tabs button { flex: 1; padding-inline: 6px; }
+  .age-tab-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .age-tab-short { display: inline; }
+}
+
+.age-page {
+  --age-body-size: var(--fs-body);
+  --age-body-leading: 1.8;
+  --age-control-size: var(--fs-small);
+  --age-control-height: var(--hit-target);
+  --age-panel-heading: clamp(24px, 2.5vw, 26px);
+  --age-section-heading: clamp(20px, 2vw, 22px);
+}
+.age-card-row > strong { font-size: var(--fs-body); font-weight: 700; }
+.age-panel-body :is(p, ul, ol) { max-width: var(--age-measure, var(--measure)); }
+.age-panel-body :is(.ysec p:not(.ysec-kicker), .ysec li, .age-child-scenes li, .age-help-guidance ul, .age-help-guidance > p:not(.age-help-eyebrow)) {
+  font-size: var(--age-body-size);
+  line-height: var(--age-body-leading);
+}
+.age-panel-body :is(.age-topic-index-list, .swhat, .sdiff) { max-width: none; }
+.age-shell :is(.age-help-option, .age-child-choice button, .age-card-tabs button, .btn) {
+  min-height: var(--age-control-height);
+  font-size: var(--age-control-size);
+}
+.age-card-head .age-child-choice { gap: var(--sp-2); font-size: var(--fs-small); }
+.age-card-intro .age-primary { min-height: 48px; font-size: 15px; }
+.age-panel-body :is(.pcard, .swhat, .sdiff, .awork, .acards) { gap: var(--sp-4); }
+.age-panel-body .ysec h2 { font-size: var(--age-section-heading); line-height: var(--lh-h2); }
+@media (max-width: 767px) {
+  .age-panel-body :is(.swhat, .pgrid) { grid-template-columns: minmax(0, 1fr); }
+  .age-page .age-panel-body .ysec-lead { max-width: var(--measure); }
+}

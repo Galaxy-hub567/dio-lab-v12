@@ -1,0 +1,104 @@
+.dio-card-art {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--paper-soft);
+  border-radius: 12px;
+}
+.dio-card-art::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  aspect-ratio: var(--art-aspect);
+  background-image: var(--art-atlas);
+  background-repeat: no-repeat;
+  background-size: var(--art-sheet);
+  background-position: var(--art-position);
+}
+.brief .dio-card-art { aspect-ratio: 16 / 10; margin-bottom: 4px; }
+.resource-card .dio-card-art { margin-bottom: 6px; }
+.tk-card .dio-card-art { border-radius: 0; }
+[data-art="young"],
+[data-art="youth"],
+[data-art="adult"],
+[data-art="senior"],
+[data-art="visual-timer"],
+[data-art="brown-noise"] {
+  --art-atlas: url("assets/card-art/age-tools.webp");
+  --art-sheet: 300% 200%;
+  --art-aspect: 6 / 6;
+}
+[data-art="young"] { --art-position: 0% 0%; }
+[data-art="youth"] { --art-position: 50% 0%; }
+[data-art="adult"] { --art-position: 100% 0%; }
+[data-art="senior"] { --art-position: 0% 100%; }
+[data-art="visual-timer"] { --art-position: 50% 100%; }
+[data-art="brown-noise"] { --art-position: 100% 100%; }
+[data-art="presentations"],
+[data-art="strategies"],
+[data-art="after-test"],
+[data-art="teen-support"],
+[data-art="adult-path"] {
+  --art-atlas: url("assets/card-art/guides.webp");
+  --art-sheet: 300% 200%;
+  --art-aspect: 6 / 6;
+}
+[data-art="presentations"] { --art-position: 0% 0%; }
+[data-art="strategies"] { --art-position: 50% 0%; }
+[data-art="after-test"] { --art-position: 100% 0%; }
+[data-art="teen-support"] { --art-position: 0% 100%; }
+[data-art="adult-path"] { --art-position: 50% 100%; }
+[data-art="video-what"],
+[data-art="video-neuro"],
+[data-art="video-signs"],
+[data-art="video-focus"],
+[data-art="podcast-ihave"],
+[data-art="podcast-grow"],
+[data-art="podcast-control"] {
+  --art-atlas: url("assets/card-art/media.webp");
+  --art-sheet: 300% 300%;
+  --art-aspect: 9 / 6;
+}
+[data-art="video-what"] { --art-position: 0% 0%; }
+[data-art="video-neuro"] { --art-position: 50% 0%; }
+[data-art="video-signs"] { --art-position: 100% 0%; }
+[data-art="video-focus"] { --art-position: 0% 50%; }
+[data-art="podcast-ihave"] { --art-position: 50% 50%; }
+[data-art="podcast-grow"] { --art-position: 100% 50%; }
+[data-art="podcast-control"] { --art-position: 0% 100%; }
+[data-art="reddit-adhd"],
+[data-art="reddit-women"],
+[data-art="discord-dopamine"],
+[data-art="forum-howtoadhd"],
+[data-art="bodydoubling"],
+[data-art="forest"],
+[data-art="todoist"],
+[data-art="headspace"],
+[data-art="inflow"] {
+  --art-atlas: url("assets/card-art/communities-apps.webp");
+  --art-sheet: 300% 300%;
+  --art-aspect: 9 / 6;
+}
+[data-art="reddit-adhd"] { --art-position: 0% 0%; }
+[data-art="reddit-women"] { --art-position: 50% 0%; }
+[data-art="discord-dopamine"] { --art-position: 100% 0%; }
+[data-art="forum-howtoadhd"] { --art-position: 0% 50%; }
+[data-art="bodydoubling"] { --art-position: 50% 50%; }
+[data-art="forest"] { --art-position: 100% 50%; }
+[data-art="todoist"] { --art-position: 0% 100%; }
+[data-art="headspace"] { --art-position: 50% 100%; }
+[data-art="inflow"] { --art-position: 100% 100%; }
+[data-art="book-adhd20"],
+[data-art="book-lazy"],
+[data-art="book-selfcare"],
+[data-art="book-barkley"] {
+  --art-atlas: url("assets/card-art/books.webp");
+  --art-sheet: 200% 200%;
+  --art-aspect: 6 / 4;
+}
+[data-art="book-adhd20"] { --art-position: 0% 0%; }
+[data-art="book-lazy"] { --art-position: 100% 0%; }
+[data-art="book-selfcare"] { --art-position: 0% 100%; }
+[data-art="book-barkley"] { --art-position: 100% 100%; }

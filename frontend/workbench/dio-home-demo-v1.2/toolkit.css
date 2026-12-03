@@ -1,0 +1,141 @@
+/* =========================================================
+   D.I.O · toolkit.css（[T] 工具包主页专属样式）
+   仅依赖 tokens.css + patterns.css；纸面恒纯白；工具包主色=天蓝。
+   ========================================================= */
+body.tkbody {
+  --zone: var(--sky);
+  --zone-tint: var(--sky-tint);
+  --zone-deep: var(--sky-deep);
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+body.tkbody .p-h1, body.tkbody .p-h2, body.tkbody .p-h3 { font-family: var(--font-display); }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--zone-deep); color: var(--paper);
+  padding: var(--sp-2) var(--sp-4); border-radius: var(--r-control);
+  text-decoration: none;
+}
+.skip-link:focus { left: var(--sp-4); top: var(--sp-4); }
+
+/* 工具大卡 */
+.tk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: var(--sp-6) 0; }
+.tk-card {
+  display: flex; flex-direction: column;
+  border: 1px solid var(--line); border-radius: var(--r-panel);
+  background: var(--paper); overflow: hidden; text-decoration: none; color: var(--text);
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.tk-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-3); }
+.tk-card:active { transform: translateY(-1px); }
+.tk-preview {
+  aspect-ratio: 2 / 1; padding: var(--sp-5);
+  background: var(--zone-tint);
+  display: flex; align-items: center; justify-content: center;
+}
+.tk-preview svg { max-width: 320px; }
+.tk-card-body { padding: var(--sp-5) var(--sp-6) var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-3); }
+.tk-open { margin: var(--sp-2) 0 0; color: var(--zone-deep); font-weight: 700; }
+.tk-card:hover .tk-open { text-decoration: underline; }
+
+/* 易用性四格 */
+.tk-usability { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
+.tk-u { padding: var(--sp-5); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--paper-soft); }
+.tk-u p { margin: 0; color: var(--text-secondary); font-size: var(--fs-body); }
+.tk-u a { color: var(--zone-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* inline 提示 */
+.tk-inline-note {
+  margin: var(--sp-6) 0 0; padding: var(--sp-4) var(--sp-5);
+  border-left: 3px solid var(--zone-deep); background: var(--zone-tint);
+  border-radius: var(--r-control); font-size: var(--fs-small);
+  line-height: var(--lh-small); color: var(--text-secondary);
+}
+.tk-inline-note a { color: var(--zone-deep); font-weight: 600; }
+
+/* 用户反馈 */
+.tk-quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
+.tk-quote {
+  margin: 0; padding: var(--sp-5);
+  border: 1px solid var(--line); border-radius: var(--r-card); background: var(--paper);
+}
+.tk-quote p { margin: 0 0 var(--sp-3); color: var(--text-secondary); }
+.tk-quote cite { display: block; font-style: normal; font-size: var(--fs-small); color: var(--text-muted); }
+
+/* 收尾 CTA */
+.tk-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6);
+  margin-top: var(--sp-9); padding: var(--sp-6);
+  border-radius: var(--r-panel); background: var(--zone-tint);
+  border: 1px solid var(--line);
+}
+
+/* toast */
+.toast {
+  position: fixed; left: 50%; bottom: var(--sp-6); z-index: 120;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--text); color: var(--paper);
+  padding: var(--sp-3) var(--sp-5); border-radius: var(--r-pill);
+  font-size: var(--fs-small); box-shadow: var(--shadow-2);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  max-width: min(90vw, 480px); text-align: center;
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 767px) {
+  .tk-grid, .tk-usability { grid-template-columns: 1fr; }
+  .tk-quotes { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .tk-cta { flex-direction: column; align-items: stretch; }
+  .tk-cta .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-card { transition: none; }
+  .tk-card:hover { transform: none; }
+}
+
+/* P2 小游戏反链 */
+.tk-gameback {
+  margin: var(--sp-7) 0 var(--sp-6);
+  padding: var(--sp-5) var(--sp-6);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--zone-deep);
+  border-radius: var(--r-card);
+  background: var(--zone-tint);
+}
+.tk-gameback .p-h2 { margin-top: 0; }
+.tk-gameback-links { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-4) 0 0; }
+@media (max-width: 767px) { .tk-gameback { padding: var(--sp-4); } }
+
+/* v4 P0-7：三块结构标题与打印块 */
+.tk-block-h { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-7) 0 var(--sp-2); }
+.tk-block-n { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+  flex: 0 0 34px; border-radius: 999px; background: var(--zone-deep); color: var(--paper);
+  font-size: var(--fs-body); font-weight: 800; font-family: var(--font-display); }
+.tk-gameback { margin: var(--sp-3) 0 var(--sp-5); }
+.tk-gameback .site-menu-hint { display: block; margin-top: 2px; font-size: var(--fs-small); color: var(--text-muted); }
+.tk-print-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-4) 0 var(--sp-6); }
+.tk-print { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-5);
+  border: 1px solid var(--line); border-radius: var(--r-card); background: var(--paper-soft);
+  color: var(--text); text-decoration: none; transition: transform var(--dur) var(--ease); }
+.tk-print:hover { transform: translateY(-2px); border-color: var(--zone); }
+.tk-print b { color: var(--zone-deep); font-size: var(--fs-h3); font-family: var(--font-display); }
+.tk-print span { color: var(--text-secondary); font-size: var(--fs-small); }
+@media (max-width: 767px) { .tk-print-grid { grid-template-columns: 1fr; } .tk-block-n { width: 30px; height: 30px; flex-basis: 30px; } }
+
+.tkmain .p-h1 { font-size: var(--fs-catalog-title); }
+.tkmain .tk-usability, .tkmain .tk-quotes { gap: 20px; }
+.tk-card .p-h3 { font-size: 20px; font-weight: 700; line-height: var(--lh-h3); }
+.tk-card .p-lead, .tk-quote p { font-size: 15px; line-height: 1.7; }
+.tk-open { font-size: var(--fs-small); font-weight: 700; }
+.tk-quote cite { font-size: 13px; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tk-quotes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

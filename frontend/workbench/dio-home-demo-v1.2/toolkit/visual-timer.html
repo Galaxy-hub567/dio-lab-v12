@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ADHD 视觉计时器 | D.I.O 工具包</title>
+<meta name="description" content="把时间变成看得见的圆环。5/10/15/25/45 分钟预设，专注与休息自动循环，免注册。" />
+<meta name="theme-color" content="#FFFFFF" />
+<meta name="color-scheme" content="light only" />
+<link rel="icon" href="../assets/favicon-64.png" sizes="64x64" type="image/png" />
+<link rel="stylesheet" href="../tokens.css?v=20261202C" />
+<link rel="stylesheet" href="../patterns.css?v=20261202C" />
+<link rel="stylesheet" href="tool.css?v=20261202D" />
+<!-- dio:social -->
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="D.I.O" />
+<meta property="og:title" content="ADHD 视觉计时器 · D.I.O" />
+<meta property="og:description" content="5/10/15/25/45 分钟预设、环形进度、专注+休息循环，无需注册。" />
+<meta property="og:url" content="https://ssevn.online/workbench/dio-home-demo-v1.2/toolkit/visual-timer.html" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="ADHD 视觉计时器 · D.I.O" />
+<meta name="twitter:description" content="5/10/15/25/45 分钟预设、环形进度、专注+休息循环，无需注册。" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"ADHD 视觉计时器 · D.I.O","description":"5/10/15/25/45 分钟预设、环形进度、专注+休息循环，无需注册。","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/toolkit/visual-timer.html","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"D.I.O","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/index.html"}}</script>
+<!-- /dio:social -->
+  <script>try{if(localStorage.getItem("dio.dim")==="1")document.documentElement.classList.add("dim")}catch(e){}</script>
+  <link rel="stylesheet" href="../dimtheme.css?v=20261202A" />
+  <link rel="stylesheet" href="../common-pages.css?v=20261202C" />
+<link rel="stylesheet" href="../inner-theme.css?v=20261202A" />
+<link rel="stylesheet" href="../header-brand.css?v=20261202C" />
+  <link rel="stylesheet" href="../sitenav.css?v=20261202A" />
+  <link rel="stylesheet" href="../site-chrome.css?v=20261202E" />
+</head>
+<body class="tkbody toolbody inner-page">
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="dio-site-head" data-base="../">
+  <div class="dio-head-inner">
+    <div class="dio-head-branding"><a class="dio-header-brand" href="../index.html" aria-label="D.I.O 首页"><img class="logo-mark" src="../assets/dio-logo-mark.png" width="63" height="34" alt="" /><span class="dio-header-name">D.I.O Lab</span></a><span class="dio-head-title">视觉计时器 <span lang="en">· Visual Timer</span></span></div>
+    
+    <div class="dio-head-actions"><button type="button" id="dim-toggle" class="dim-toggle" aria-label="切换至暗色" title="切换至暗色"><span class="dim-toggle-ico" aria-hidden="true">☀</span></button></div>
+  </div>
+</header>
+
+<main id="main" class="pwrap toolwrap">
+
+  <nav class="crumb" aria-label="面包屑">
+    <a href="../index.html">首页</a><span class="crumb-sep" aria-hidden="true">/</span>
+    <a href="../toolkit.html">工具包</a><span class="crumb-sep" aria-hidden="true">/</span>
+    <span aria-current="page">视觉计时器</span>
+  </nav>
+
+  <p class="p-kicker">时间管理 · 深度工作</p>
+  <h1 class="p-h1">ADHD 视觉计时器</h1>
+  <p class="p-lead">把一段时间显示为逐渐收拢的圆环。先选一个时长，再按下开始；到点后，你可以决定休息、继续或重新设置。</p>
+
+  <section class="timer-panel" aria-label="计时器">
+    <div class="dial-wrap">
+      <svg class="dial" viewBox="0 0 260 260" aria-hidden="true">
+        <circle class="dial-track" cx="130" cy="130" r="112" />
+        <circle class="dial-fill" id="dial-fill" cx="130" cy="130" r="112" />
+      </svg>
+      <div class="dial-center">
+        <div class="dial-time" id="dial-time" role="timer" aria-live="off">25:00</div>
+        <div class="dial-phase" id="dial-phase">专注</div>
+      </div>
+    </div>
+
+    <div class="timer-controls">
+      <div class="preset-row" role="group" aria-label="选择时长">
+        <button class="preset" type="button" data-min="5">5 分钟</button>
+        <button class="preset" type="button" data-min="10">10 分钟</button>
+        <button class="preset" type="button" data-min="15">15 分钟</button>
+        <button class="preset is-on" type="button" data-min="25" aria-pressed="true">25 分钟</button>
+        <button class="preset" type="button" data-min="45">45 分钟</button>
+      </div>
+
+      <label class="cycle-toggle">
+        <input type="checkbox" id="cycle" checked />
+        <span>专注 + 休息循环（专注结束自动接 5 分钟休息）</span>
+      </label>
+
+      <div class="action-row">
+        <button class="btn btn-accent btn-lg" id="start" type="button">开始</button>
+        <button class="btn btn-secondary btn-lg" id="pause" type="button" disabled>暂停</button>
+        <button class="btn btn-ghost" id="reset" type="button">重置</button>
+      </div>
+      <p class="timer-hint" id="hint">计时基于时间戳，切到后台再回来也不会走偏。提示音需先点一次「开始」才会响。</p>
+    </div>
+  </section>
+
+  <p class="tool-note">这个计时器用于辅助你安排专注时段，不构成医学建议。想初步了解自己的注意力模式，可以参加 <a href="../quiz.html?from=timer">ADHD 测试</a>。</p>
+
+</main>
+
+<footer class="dio-site-foot">
+  <strong>这不是医疗建议</strong>
+  <p>D.I.O 提供 ADHD 科普、参考问卷和支持工具。问卷与小游戏结果不能用于诊断。有持续影响日常生活的困扰时，可以与具备资质的专业人员讨论。</p>
+  <nav aria-label="隐私和服务">
+    <a href="../privacy.html">隐私策略</a>
+    <a href="../terms.html">服务条款</a>
+    <a href="../contact.html">联系我们</a>
+  </nav>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../toolkit.js"></script>
+<script src="visual-timer.js"></script>
+  <script src="../site-chrome.js?v=20261203E"></script>
+  <script src="../dimtheme.js?v=20261202A"></script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+/* =========================================================
+   老年专区 · /zh/senior
+   规则：一个视图一个主色（天蓝）；纸面恒为纯白
+   无障碍收紧：默认正文 18px、辅助 15px、触控 48px、
+               行宽 ≤ 30em、不使用「需要精确拖动」的交互
+   结构：进场（双身份分叉）→ 本人线 / 子女线
+   说明：基础组件语言沿用 youth.css（yhead / ysec / yid / yjump），
+         本文件负责「主色收口到天蓝」+「大字号/大触控」+ 老年线专属组件。
+   ========================================================= */
+
+/* ---------------- 主色收口：天蓝 ----------------
+   youth.css 把常驻组件主色写死为薄荷，这里把三个变量重定向到天蓝三级色。
+   R1：浅色只做表面，文字一律用 deep 或墨色阶。 */
+body.sbody {
+  --senior-content-size: 18px;
+  --senior-content-heading: 20px;
+  --senior-content-control: 48px;
+  --accent:      var(--sky);
+  --accent-deep: var(--sky-deep);
+  --accent-tint: var(--sky-tint);
+
+  --mint:       var(--sky);
+  --mint-deep:  var(--sky-deep);
+  --mint-tint:  var(--sky-tint);
+
+  --zone-deep:  var(--sky-deep);
+}
+
+html.dio-large-text body.sbody {
+  --senior-content-size: 21px;
+  --senior-content-heading: 23px;
+  --senior-content-control: 52px;
+}
+html.dio-large-text .sbody .swhat { grid-template-columns: minmax(0, 1fr); }
+
+.yhead-title { color: var(--sky-deep); }
+.yenter-kicker { color: var(--sky-deep); }
+.yenter-kicker i { background: var(--sky); }
+.yenter h1 em { color: var(--sky-deep); }
+.yswitch:hover { background: var(--sky-tint); border-color: var(--sky); color: var(--sky-deep); }
+.ysec-kicker { color: var(--sky-deep); }
+.yid-chosen { background: var(--sky-tint); color: var(--sky-deep); }
+.yid-chosen button { color: var(--sky-deep); }
+.yid-chosen button:hover { background: rgba(26, 92, 121, .08); }
+
+/* 身份卡配色：本人（天蓝）/ 子女（薄荷） */
+.yid-self   { --accent: var(--sky);  --accent-deep: var(--sky-deep);  --accent-tint: var(--sky-tint); }
+.yid-family { --accent: var(--mint); --accent-deep: var(--mint-deep); --accent-tint: var(--mint-tint); }
+
+/* ---------------- 本页通用块 ---------------- */
+.slead-note {
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-4) var(--sp-5);
+  border-left: 4px solid var(--sky);
+  background: var(--paper-soft);
+  border-radius: 0 var(--r-card) var(--r-card) 0;
+  font-size: var(--senior-content-size);
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+.slead-note b { color: var(--text); }
+
+/* 大按钮 */
+.sbig {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+}
+.sbig .btn {
+  --btn-h: var(--senior-content-control);
+  font-size: var(--senior-content-size);
+  padding: 0 26px;
+  border-radius: var(--r-input);
+}
+
+/* ---------------- 本人线 1：这些事不是「老糊涂」 ---------------- */
+.swhat {
+  list-style: none;
+  margin: 0 0 var(--sp-6);
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+.swhat li {
+  position: relative;
+  padding: var(--sp-4) var(--sp-5) var(--sp-4) 52px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--paper);
+  font-size: var(--senior-content-size);
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+.swhat li::before {
+  content: "";
+  position: absolute;
+  left: 20px; top: 24px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--sky-tint);
+  border: 3px solid var(--sky);
+}
+
+/* ---------------- 本人线 2：和「正常变老」区别 ---------------- */
+.sdiff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+.sdiff-col {
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--paper);
+}
+.sdiff-col h3 {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--senior-content-size);
+  font-weight: 700;
+  color: var(--text);
+}
+.sdiff-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sdiff-col li {
+  position: relative;
+  padding-left: 26px;
+  font-size: var(--senior-content-size);
+  line-height: 1.72;
+  color: var(--text-secondary);
+}
+.sdiff-col li::before {
+  position: absolute; left: 0; top: 0;
+  font-weight: 700;
+}
+.sdiff-ok { background: var(--sky-tint); border-color: color-mix(in srgb, var(--sky) 42%, var(--line)); }
+.sdiff-ok li::before { content: "·"; color: var(--sky-deep); font-size: 22px; line-height: 1.35; }
+.sdiff-warn { background: var(--sun-tint); border-color: color-mix(in srgb, var(--sun) 45%, var(--line)); }
+.sdiff-warn li::before { content: "!"; color: var(--sun-deep); }
+
+/* ---------------- 本人线 3：今天就能做的三件事 ---------------- */
+.sshifts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-4);
+}
+.sshifts li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: var(--sp-4);
+  align-items: start;
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--paper);
+}
+.sshifts .sshift-n {
+  width: 52px; height: 52px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--sky-tint);
+  color: var(--sky-deep);
+  font-family: var(--font-mono);
+  font-size: var(--senior-content-size);
+  font-weight: 700;
+}
+.sshifts .sshift-t {
+  margin: 0 0 4px;
+  font-size: var(--senior-content-heading);
+  font-weight: 700;
+  color: var(--text);
+}
+.sshifts .sshift-d { margin: 0; font-size: var(--senior-content-size); line-height: 1.8; color: var(--text-secondary); }
+
+/* ---------------- 本人线 4：先不急着对号入座 ---------------- */
+.squiet {
+  padding: var(--sp-6);
+  border-radius: var(--r-panel);
+  background: var(--sky-tint);
+  border: 1px solid color-mix(in srgb, var(--sky) 40%, var(--line));
+}
+.squiet p { margin: 0 0 var(--sp-3); font-size: var(--senior-content-size); line-height: 1.85; color: var(--text); }
+.squiet p:last-child { margin-bottom: 0; }
+
+/* ---------------- 子女线 1：怎么开口 ---------------- */
+.stalks {
+  display: grid;
+  gap: var(--sp-4);
+}
+.stalk {
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--paper);
+}
+.stalk-h { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.stalk-t { margin: 0; font-size: var(--senior-content-size); font-weight: 700; color: var(--sky-deep); }
+.stalk-say {
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-4);
+  border-left: 4px solid var(--sky);
+  background: var(--paper-soft);
+  border-radius: 0 var(--r-card) var(--r-card) 0;
+  font-size: var(--senior-content-size);
+  line-height: 1.85;
+  color: var(--text);
+}
+.stalk-no { margin: 0; font-size: var(--senior-content-size); line-height: 1.7; color: var(--text-muted); }
+.stalk-no b { color: var(--sun-deep); }
+
+/* ---------------- 子女线 2：陪诊清单 ---------------- */
+.scl { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.scl li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--paper);
+  cursor: pointer;
+  font-size: var(--senior-content-size);
+  line-height: 1.75;
+  color: var(--text-secondary);
+  min-height: var(--senior-content-control);
+}
+.scl li:hover { border-color: var(--sky); }
+.scl input {
+  width: 26px; height: 26px;
+  margin: 2px 0 0;
+  accent-color: var(--sky-deep);
+  flex: 0 0 auto;
+}
+.scl li.is-core { border-color: color-mix(in srgb, var(--sky) 40%, var(--line)); background: var(--sky-tint); }
+.scl-count {
+  margin: var(--sp-4) 0 0;
+  font-size: var(--senior-content-size);
+  color: var(--text-muted);
+}
+
+/* ---------------- 子女线 3：一页纸（可打印/可复制） ---------------- */
+.ssheet {
+  padding: var(--sp-6);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-panel);
+  background: var(--paper);
+}
+.ssheet h3 { margin: 0 0 var(--sp-4); font-size: var(--senior-content-heading); color: var(--text); }
+.ssheet ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
+.ssheet li { font-size: var(--senior-content-size); line-height: 1.8; color: var(--text-secondary); }
+.ssheet .ssheet-foot { margin: var(--sp-5) 0 0; font-size: var(--senior-content-size); color: var(--text-muted); line-height: 1.75; }
+
+/* ---------------- 状态：身份 → 收卡开线（老人不得折叠） ---------------- */
+body[data-identity="self"] .yids,
+body[data-identity="family"] .yids { display: none; }
+
+body[data-identity="self"] .ychosen-row,
+body[data-identity="family"] .ychosen-row { display: flex; }
+
+body[data-identity="self"] .yid-chosen,
+body[data-identity="family"] .yid-chosen { display: inline-flex; flex: 0 0 auto; }
+
+body[data-identity="self"] .yjump-a[data-for="self"],
+body[data-identity="family"] .yjump-a[data-for="family"] { display: inline-flex; }
+
+body[data-identity="self"] .yjump-back,
+body[data-identity="family"] .yjump-back { display: inline-flex; }
+
+body[data-identity="self"] .yenter h1,
+body[data-identity="family"] .yenter h1,
+body[data-identity="self"] .yenter-kicker,
+body[data-identity="family"] .yenter-kicker,
+body[data-identity="self"] .yenter-sub,
+body[data-identity="family"] .yenter-sub,
+body[data-identity="self"] .yenter-foot,
+body[data-identity="family"] .yenter-foot { display: none; }
+
+body[data-identity="self"] .yenter,
+body[data-identity="family"] .yenter {
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+body[data-identity="self"] .yline-self,
+body[data-identity="family"] .yline-family { display: block; }
+
+body[data-identity="self"] .yline > .ysec:first-child,
+body[data-identity="family"] .yline > .ysec:first-child { padding-top: var(--sp-5); }
+
+/* ---------------- 断点 ---------------- */
+@media (max-width: 900px) {
+  .swhat, .sdiff { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .sbody .yenter { padding: var(--sp-7) 0 var(--sp-6); }
+  .sbody .yids { grid-template-columns: 1fr; gap: var(--sp-4); }
+  .sshifts li { grid-template-columns: 1fr; gap: var(--sp-3); }
+  .sbig .btn { width: 100%; justify-content: center; }
+  body[data-identity="self"] .ychosen-row,
+  body[data-identity="family"] .ychosen-row { padding: 8px 0; }
+}
+
+@media print {
+  .yhead, .yquiz, .yjump, .sbig, .yenter .yids, .yfoot, .stalk, .scl, .swhat, .sdiff, .sshifts, .squiet { display: none !important; }
+  .ysec { padding: 0 !important; border: 0 !important; background: #FFFFFF !important; }
+  .ssheet { border: 1px solid #8C8178; box-shadow: none; }
+  .yline { display: none !important; }
+  .yline-family { display: block !important; }
+}
+
+.sbody .logo-mark { height: 34px; width: auto; }

@@ -1,0 +1,60 @@
+/* One-line brand lockup shared by the site headers. */
+.dio-header-brand,
+.site-head .dio-header-brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.dio-header-brand > img,
+.dio-header-brand > .logo-mark,
+.site-head .dio-header-brand > .logo-mark {
+  display: block;
+  width: auto;
+  height: 34px;
+}
+
+.dio-header-name {
+  font: 700 18px/1.2 var(--font-display);
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .dio-header-brand,
+  .site-head .dio-header-brand {
+    gap: 8px;
+  }
+
+  .dio-header-brand > img,
+  .dio-header-brand > .logo-mark,
+  .site-head .dio-header-brand > .logo-mark {
+    height: 28px;
+  }
+
+  .dio-header-name {
+    font-size: 18px;
+  }
+
+}
+
+@media (max-width: 359px) {
+  .site-head .dio-header-name {
+    font-size: 18px;
+  }
+
+  .site-head .head-inner {
+    padding-inline: 12px;
+  }
+
+  .site-head .head-actions .btn {
+    padding-inline: 10px;
+  }
+
+  .site-head .head-actions .site-menu > summary {
+    padding-inline: 9px;
+  }
+}

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>D.I.O · 找到适合你的入口</title>
+<meta name="dio-release" content="v9.1-dio-20261130" />
+<meta name="description" content="面向幼儿家庭、青少年、成人及老年的 ADHD 支持入口，提供免费参考问卷和后续指引。" />
+<meta name="theme-color" content="#FFFFFF" />
+  <meta name="color-scheme" content="light only" />
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="assets/favicon-180.png" />
+<noscript><style>
+    /* 无 JS：装饰点退化为静态位置，抽屉不可用 */
+    .hero-heart{position:static !important;display:inline-block !important;width:32px !important;opacity:1 !important;margin-right:6px;vertical-align:top}
+    .hero-sun{display:none !important}
+    .quiz-panel{display:none !important}
+    .progress{display:none !important}
+  </style></noscript>
+<link rel="stylesheet" href="tokens.css?v=20261202C" />
+<link rel="stylesheet" href="style.css?v=20261203H" />
+  <link rel="stylesheet" href="sitenav.css?v=20261129B" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "这是明确的诊断吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。站内参考问卷仅用于整理体验或观察，不能判断是否患有 ADHD。诊断需要具备资质的专业人员进行完整评估。"}}, {"@type": "Question", "name": "需要多长时间？", "acceptedAnswer": {"@type": "Answer", "text": "各版本包含 12 项体验与观察，不限时。先选择年龄段和填写身份，再按对应的日常场景回答。"}}, {"@type": "Question", "name": "结果私密吗？", "acceptedAnswer": {"@type": "Answer", "text": "每次完成测试后，由你选择是否匿名上传答卷用于研究。选不上传时，只登记完成时间和「未上传」状态，逐题答案不会留存。可在同一浏览器的「我的答卷」查看测试记录。"}}, {"@type": "Question", "name": "做完应该做什么？", "acceptedAnswer": {"@type": "Answer", "text": "先查看回答摘要，整理反复出现的场景、持续时间和实际影响。如果困难持续影响日常，可以带着具体例子与专业人员讨论。"}}, {"@type": "Question", "name": "适合所有年龄吗？", "acceptedAnswer": {"@type": "Answer", "text": "入口分为幼儿 3–12 岁、青少年 13–17 岁、成人 18–59 岁和老年 60 岁及以上。幼儿内部再分学龄前 3–5 岁与学龄儿童 6–12 岁，由家长填写。"}}, {"@type": "Question", "name": "我 70 岁了，该做这个测试吗？", "acceptedAnswer": {"@type": "Answer", "text": "请选择老年观察表，由本人或熟悉情况的家属填写。它不是老年 ADHD 标准量表；近期新出现、逐渐加重或影响生活的变化，应与医疗人员讨论，不要仅用 ADHD 解释。"}}, {"@type": "Question", "name": "免费吗？", "acceptedAnswer": {"@type": "Answer", "text": "站内测试免费，无需注册。"}}, {"@type": "Question", "name": "基于什么标准？", "acceptedAnswer": {"@type": "Answer", "text": "题目主题沿用站内原有问卷，并按年龄和填写身份整理情境表达。适龄版本尚未经标准量表验证，不提供诊断分数、风险分档或患病概率。"}}, {"@type": "Question", "name": "谁可以测？", "acceptedAnswer": {"@type": "Answer", "text": "幼儿分区由家长或照护者填写；青少年可由本人或家长分别填写；成人和老年支持本人或熟悉情况的人填写。不清楚的情况可选“不确定”，不代替对方推测。"}}, {"@type": "Question", "name": "能重测吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。重新填写会开始新的一次。只有同意上传的答卷才会留下逐题答案。"}}]}</script>
+<!-- dio:social -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="D.I.O" />
+<meta property="og:title" content="D.I.O · 找到适合你的入口" />
+<meta property="og:description" content="面向幼儿家庭、青少年、成人及老年的 ADHD 支持入口，提供免费参考问卷和后续指引。" />
+<meta property="og:url" content="https://ssevn.online/workbench/dio-home-demo-v1.2/index.html" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="D.I.O · 找到适合你的入口" />
+<meta name="twitter:description" content="面向幼儿家庭、青少年、成人及老年的 ADHD 支持入口，提供免费参考问卷和后续指引。" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"D.I.O","alternateName":"ADHD 支持入口","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/index.html","description":"面向幼儿家庭、青少年、成人和老年的 ADHD 科普、参考问卷与支持工具。","inLanguage":"zh-CN"}</script>
+<!-- /dio:social -->
+  <script>try{if(localStorage.getItem("dio.dim")==="1")document.documentElement.classList.add("dim")}catch(e){}</script>
+  <link rel="stylesheet" href="dimtheme.css?v=20261202A" />
+  <link rel="stylesheet" href="mobile.css?v=20261202C" />
+<link rel="stylesheet" href="header-brand.css?v=20261202C" />
+  <link rel="stylesheet" href="site-chrome.css?v=20261202E" />
+  <link rel="stylesheet" href="card-art.css?v=20261202C" />
+  <link rel="stylesheet" href="	ext-measure.css?v=20261203A" />
+  <link rel="stylesheet" href="text-measure.css?v=20261203B" />
+  <link rel="stylesheet" href="hero-home.css?v=20261203B" />
+</head>
+<body class="dio-text-flow" data-dio-text-flow="">
+<a class="skip-link" href="#index">跳到模块索引</a>
+
+<!-- ========================= 导航 ========================= -->
+<header class="dio-site-head site-head" data-base="" id="site-head" data-state="top">
+  <div class="dio-head-inner head-inner">
+    <div class="dio-head-branding"><a class="dio-header-brand brand" href="#hero" aria-label="D.I.O 首页"><img class="logo-mark" src="assets/dio-logo-mark.png?v=4" height="30" alt="D.I.O" /><span class="dio-header-name">D.I.O Lab</span></a></div>
+    <nav class="nav" aria-label="主导航">
+      <span class="nav-fluid" aria-hidden="true"></span>
+      <a href="#m-young">幼儿</a>
+      <a href="#m-youth">青少年</a>
+      <a href="#m-adult">成人</a>
+      <a href="#m-senior">老年</a>
+    </nav>
+    <div class="dio-head-actions head-actions"><span class="pos-chip" id="pos-chip" aria-live="polite">01 / 04</span>
+      <a class="btn btn-primary btn-sm" href="quiz.html?from=home_test" data-track="quiz_cta_click" data-placement="nav">开始测试</a><button type="button" id="dim-toggle" class="dim-toggle" aria-label="切换至暗色" title="切换至暗色"><span class="dim-toggle-ico" aria-hidden="true">☀</span></button></div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ========================= Hero ========================= -->
+  <section class="hero hero-min" id="hero" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="blob blob-mint"></span>
+      <span class="blob blob-coral"></span>
+      <span class="blob blob-sky"></span>
+      <img class="hero-watermark" id="hero-mark"
+           src="assets/dio-wordmark.png?v=20261128X"
+           srcset="assets/dio-wordmark@2x.png?v=20261128X 2x"
+           width="546" height="289" alt="" decoding="async" fetchpriority="high" />
+      <svg class="hero-dash" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-40 470 C 220 400, 380 540, 620 460 S 980 340, 1260 420"
+              fill="none" stroke="url(#dashGrad)" stroke-width="2.5" stroke-dasharray="10 12" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="dashGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#4FBFA6"/>
+            <stop offset="35%" stop-color="#8FD2EE"/>
+            <stop offset="68%" stop-color="#FBD24B"/>
+            <stop offset="100%" stop-color="#E63A72"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="wrap hero-inner hero-split">
+
+      <div class="hero-top">
+        <div class="hero-intro">
+          <h1 class="hero-name" id="hero-title">D.I.O Lab<span class="hero-name-cn">发展 · 提升 · 优化</span></h1>
+          <p class="hero-desc">
+            D.I.O（Development, Improvement, Optimize）实验室，关注如何促进个体更优发展。
+            我们把从幼儿到老年的每个阶段讲清楚——看得懂的表现、用得上的方法，
+            以及什么时候该去找专业帮助。
+          </p>
+          <p class="hero-meta">免费 · 匿名 · 无需注册</p>
+        </div>
+      </div>
+
+      <ul class="hero-briefs">
+        <li>
+          <a class="brief brief-young" href="#index" data-brief="0">
+            <span class="dio-card-art" aria-hidden="true" data-art="young"></span>
+            <span class="brief-top"><span class="brief-num">01</span><span class="brief-name">幼儿</span></span>
+            <span class="brief-age">3–12 岁 · 家长观察</span>
+            <span class="brief-need">坐不住、情绪来得快，想早点看懂</span>
+          </a>
+        </li>
+        <li>
+          <a class="brief brief-youth" href="#index" data-brief="1">
+            <span class="dio-card-art" aria-hidden="true" data-art="youth"></span>
+            <span class="brief-top"><span class="brief-num">02</span><span class="brief-name">青少年</span></span>
+            <span class="brief-age">13–17 岁 · 学生与家长</span>
+            <span class="brief-need">学习与家里的摩擦，想有人讲清楚</span>
+          </a>
+        </li>
+        <li>
+          <a class="brief brief-adult" href="#index" data-brief="2">
+            <span class="dio-card-art" aria-hidden="true" data-art="adult"></span>
+            <span class="brief-top"><span class="brief-num">03</span><span class="brief-name">成人</span></span>
+            <span class="brief-age">18–59 岁 · 在职成人</span>
+            <span class="brief-need">拖延、走神、自我怀疑，想找可用的办法</span>
+          </a>
+        </li>
+        <li>
+          <a class="brief brief-senior" href="#index" data-brief="3">
+            <span class="dio-card-art" aria-hidden="true" data-art="senior"></span>
+            <span class="brief-top"><span class="brief-num">04</span><span class="brief-name">老年</span></span>
+            <span class="brief-age">60 岁及以上 · 本人与子女</span>
+            <span class="brief-need">记忆与节奏变慢，要字大、话少的说明</span>
+          </a>
+        </li>
+      </ul>
+
+      <p class="hero-hint">往下滑 · 选择年龄段 <span>↓</span></p>
+
+        </section>
+
+  <!-- ========================= 索引 · 四分区环形（M04 v2） ========================= -->
+  <section class="index ring-index" id="index" aria-labelledby="ring-title" data-zone="young">
+
+    <div class="ring-bg" aria-hidden="true">
+      <span class="ring-blob rb-1"></span>
+      <span class="ring-blob rb-2"></span>
+      <span class="ring-blob rb-3"></span>
+      <span class="ring-blob rb-4"></span>
+    </div>
+
+    <div class="wrap ring-wrap">
+      <div class="ring-grid">
+      <header class="ring-head">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>四个入口 · 按年龄了解与填写</p>
+        <h2 class="ring-title" id="ring-title">你现在是哪一段？</h2>
+        <p class="ring-lead">幼儿、青少年、成人、老年——四段各说各的语言。转一圈，找到自己。</p>
+      </header>
+
+        <!-- ---------- 环形选择器 ---------- -->
+        <div class="dial" id="dial" role="tablist" aria-label="按人群分区" aria-orientation="horizontal" data-zone="young">
+          <div class="dial-glass" aria-hidden="true"></div>
+
+          <svg class="dial-arcs" viewBox="0 0 640 640" aria-hidden="true" focusable="false">
+            <g transform="rotate(-135 320 320)">
+              <circle class="arc arc-young"  cx="320" cy="320" r="250" stroke-dasharray="370.7 1200.1" stroke-dashoffset="0" />
+              <circle class="arc arc-youth"  cx="320" cy="320" r="250" stroke-dasharray="370.7 1200.1" stroke-dashoffset="-392.7" />
+              <circle class="arc arc-adult"  cx="320" cy="320" r="250" stroke-dasharray="370.7 1200.1" stroke-dashoffset="-785.4" />
+              <circle class="arc arc-senior" cx="320" cy="320" r="250" stroke-dasharray="370.7 1200.1" stroke-dashoffset="-1178.1" />
+              <circle class="arc-spec" cx="320" cy="320" r="291.5" stroke-dasharray="370.7 1200.1" stroke-dashoffset="0" />
+              <circle class="arc-spec" cx="320" cy="320" r="291.5" stroke-dasharray="370.7 1200.1" stroke-dashoffset="-392.7" />
+              <circle class="arc-spec" cx="320" cy="320" r="291.5" stroke-dasharray="370.7 1200.1" stroke-dashoffset="-785.4" />
+              <circle class="arc-spec" cx="320" cy="320" r="291.5" stroke-dasharray="370.7 1200.1" stroke-dashoffset="-1178.1" />
+              <circle class="arc-spec arc-spec-in" cx="320" cy="320" r="208.5" stroke-dasharray="370.7 1200.1" stroke-dashoffset="0" />
+              <circle class="arc-spec arc-spec-in" cx="320" cy="320" r="208.5" stroke-dasharray="370.7 1200.1" stroke-dashoffset="-392.7" />
+              <circle class="arc-spec arc-spec-in" cx="320" cy="320" r="208.5" stroke-dasharray="370.7 1200.1" stroke-dashoffset="-785.4" />
+              <circle class="arc-spec arc-spec-in" cx="320" cy="320" r="208.5" stroke-dasharray="370.7 1200.1" stroke-dashoffset="-1178.1" />
+            </g>
+          </svg>
+
+          <div class="dial-sheen" aria-hidden="true"></div>
+
+          <div class="dial-liquid" aria-hidden="true"></div>
+
+          <div class="dial-hub" aria-hidden="true">
+            <img class="hub-mark" src="assets/dio-wordmark.png?v=20261128X" alt="" />
+            <span class="hub-idx" id="hub-idx">01<span>/ 04</span></span>
+            <span class="hub-name" id="hub-name">幼儿</span>
+            <span class="hub-age" id="hub-age">3–12 岁</span>
+          </div>
+
+          <button type="button" class="dial-tab is-on" id="m-young" role="tab" aria-selected="true"
+                  aria-controls="panel-young" data-zone="young" data-idx="0" data-name="幼儿" data-age="3–12 岁" tabindex="0">
+            <span class="tab-num">01</span><span class="tab-cn">幼儿</span><span class="tab-age">3–12</span>
+          </button>
+          <button type="button" class="dial-tab" id="m-youth" role="tab" aria-selected="false"
+                  aria-controls="panel-youth" data-zone="youth" data-idx="1" data-name="青少年" data-age="13–17 岁" tabindex="-1">
+            <span class="tab-num">02</span><span class="tab-cn">青少年</span><span class="tab-age">13–17</span>
+          </button>
+          <button type="button" class="dial-tab" id="m-adult" role="tab" aria-selected="false"
+                  aria-controls="panel-adult" data-zone="adult" data-idx="2" data-name="成人" data-age="18–59 岁" tabindex="-1">
+            <span class="tab-num">03</span><span class="tab-cn">成人</span><span class="tab-age">18–59</span>
+          </button>
+          <button type="button" class="dial-tab" id="m-senior" role="tab" aria-selected="false"
+                  aria-controls="panel-senior" data-zone="senior" data-idx="3" data-name="老年" data-age="60 岁及以上" tabindex="-1">
+            <span class="tab-num">04</span><span class="tab-cn">老年</span><span class="tab-age">60+</span>
+          </button>
+        </div>
+
+        <!-- ---------- 分区面板 ---------- -->
+        <div class="zone-panels">
+
+          <article class="zone-panel is-on" id="panel-young" role="tabpanel" aria-labelledby="m-young" data-zone="young" data-module="young" data-pos="1">
+            <div class="zone-top">
+              <span class="zone-num">01 <i>/ 04</i></span>
+              <span class="zone-ribbon" data-remember>上次你去了这里</span>
+              <span class="zone-tag">3–12 岁</span>
+            </div>
+            <h3 class="zone-title"><span class="zt-cn">幼儿</span><span class="zt-en">Early Years</span></h3>
+            <p class="zone-sub">学龄前与学龄儿童 · 家长陪伴</p>
+            <blockquote class="zone-quote">
+              坐不住、话听一半、玩三分钟就换——是活泼，还是该多看一眼？
+            </blockquote>
+            <ul class="zone-points">
+              <li>学龄前 3–5 岁与学龄儿童 6–12 岁</li>
+              <li>按年龄了解日常表现与家长观察</li>
+              <li>专注力互动与家庭支持</li>
+              <li>评估准备与更多帮助</li>
+            </ul>
+            <div class="zone-actions">
+              <a class="btn btn-accent" href="young.html?from=ring" data-goto="young" data-track="module_click" data-module="young">进入幼儿专区 <span aria-hidden="true">→</span></a>
+              <button class="copy-btn" type="button" data-copy-path="young.html" aria-label="复制幼儿入口链接">
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V12M11 4h5v5M16 4l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                复制链接
+              </button>
+            </div>
+          </article>
+
+          <article class="zone-panel" id="panel-youth" role="tabpanel" aria-labelledby="m-youth" data-zone="youth" data-module="youth" data-pos="2" hidden>
+            <div class="zone-top">
+              <span class="zone-num">02 <i>/ 04</i></span>
+              <span class="zone-ribbon" data-remember>上次你去了这里</span>
+              <span class="zone-tag">13–17 岁</span>
+            </div>
+            <h3 class="zone-title"><span class="zt-cn">青少年</span><span class="zt-en">Youth</span></h3>
+            <p class="zone-sub">学生与家长</p>
+            <blockquote class="zone-quote">
+              上课走神、作业拖到半夜，是不是 ADHD？这里有给学生的测试，也有给家长的沟通与就医指南。
+            </blockquote>
+            <ul class="zone-points">
+              <li>免费青少年 ADHD 测试</li>
+              <li>家长如何与孩子谈</li>
+              <li>与学校、老师沟通的话术</li>
+              <li>何时该去看医生</li>
+            </ul>
+            <div class="zone-actions">
+              <a class="btn btn-accent btn-lg" href="youth.html?from=home_index" data-goto="youth" data-track="module_click" id="goto-youth-index">
+                进入青少年专区
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <button class="copy-btn" type="button" data-copy-path="youth.html" aria-label="复制青少年专区链接">
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V12M11 4h5v5M16 4l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                复制链接
+              </button>
+            </div>
+          </article>
+
+          <article class="zone-panel" id="panel-adult" role="tabpanel" aria-labelledby="m-adult" data-zone="adult" data-module="adult" data-pos="3" hidden>
+            <div class="zone-top">
+              <span class="zone-num">03 <i>/ 04</i></span>
+              <span class="zone-ribbon" data-remember>上次你去了这里</span>
+              <span class="zone-tag">18–59 岁</span>
+            </div>
+            <h3 class="zone-title"><span class="zt-cn">成人</span><span class="zt-en">Adult</span></h3>
+            <p class="zone-sub">在职成人</p>
+            <blockquote class="zone-quote">
+              总是拖延、会议走神、做事没头尾，也常常在深夜怀疑自己“是不是天生就不行”。
+            </blockquote>
+            <ul class="zone-points">
+              <li>成人 ADHD 测试与结果解读</li>
+              <li>工作与时间管理的实际调整</li>
+              <li>就医流程、挂号与话说清楚</li>
+              <li>不花钱的自我支持方法</li>
+            </ul>
+            <div class="zone-actions">
+              <a class="btn btn-accent btn-lg" href="adult.html?from=home_index" data-goto="adult" data-track="module_click" id="goto-adult-index">
+                进入成人专区
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <button class="copy-btn" type="button" data-copy-path="adult.html" aria-label="复制成人专区链接">
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V12M11 4h5v5M16 4l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                复制链接
+              </button>
+            </div>
+          </article>
+
+          <article class="zone-panel" id="panel-senior" role="tabpanel" aria-labelledby="m-senior" data-zone="senior" data-module="senior" data-pos="4" hidden>
+            <div class="zone-top">
+              <span class="zone-num">04 <i>/ 04</i></span>
+              <span class="zone-ribbon" data-remember>上次你去了这里</span>
+              <span class="zone-tag">60 岁及以上</span>
+            </div>
+            <h3 class="zone-title"><span class="zt-cn">老年</span><span class="zt-en">Senior</span></h3>
+            <p class="zone-sub">本人与子女</p>
+            <blockquote class="zone-quote">
+              记不住事、坐不住、话说一半走了神，可能不只是“老了”——也不是“老糊涂了”。
+            </blockquote>
+            <ul class="zone-points">
+              <li>晚年注意力变化的识别</li>
+              <li>与“正常衰老”怎么区分</li>
+              <li>子女如何陪着去看诊</li>
+              <li>字号更大、更少的说明页</li>
+            </ul>
+            <div class="zone-actions">
+              <a class="btn btn-accent btn-lg" href="senior.html?from=home_index" data-goto="senior" data-track="module_click" id="goto-senior-index">
+                进入老年专区
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <button class="copy-btn" type="button" data-copy-path="senior.html" aria-label="复制老年专区链接">
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V12M11 4h5v5M16 4l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                复制链接
+              </button>
+            </div>
+          </article>
+
+        </div>
+
+        <p class="ring-hint">← → 或点击圆环切换 · 四个分区共用同一套免责口径</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ========================= FAQ ========================= -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="faq-bg" aria-hidden="true">
+      <img src="assets/dio-wordmark.png?v=20261128X" alt="" aria-hidden="true" />
+    </div>
+    <div class="wrap faq-wrap">
+      <h2 class="faq-title" id="faq-title">常见问题</h2>
+      <p class="faq-lead">了解测试的边界、时长与隐私。</p>
+
+      <details class="faq-group">
+        <summary class="faq-toggle">
+          <span class="faq-expand">展开问题</span>
+          <span class="faq-collapse">收起问题</span>
+        </summary>
+        <div class="faq-list">
+        <details class="faq-item">
+          <summary>这是明确的诊断吗？</summary>
+          <div class="faq-a">不是。站内参考问卷仅用于整理体验或观察，不能判断是否患有 ADHD。诊断需要具备资质的专业人员进行完整评估。</div>
+        </details>
+        <details class="faq-item">
+          <summary>需要多长时间？</summary>
+          <div class="faq-a">各版本包含 12 项体验与观察，不限时。先选择年龄段和填写身份，再按对应的日常场景回答。</div>
+        </details>
+        <details class="faq-item">
+          <summary>结果私密吗？</summary>
+          <div class="faq-a">每次完成测试后，由你选择是否匿名上传答卷用于研究。选不上传时，只登记完成时间和「未上传」状态，逐题答案不会留存。可在同一浏览器的「我的答卷」查看测试记录。</div>
+        </details>
+        <details class="faq-item">
+          <summary>做完应该做什么？</summary>
+          <div class="faq-a">先查看回答摘要，整理反复出现的场景、持续时间和实际影响。如果困难持续影响日常，可以带着具体例子与专业人员讨论。</div>
+        </details>
+        <details class="faq-item">
+          <summary>适合所有年龄吗？</summary>
+          <div class="faq-a">入口分为幼儿 3–12 岁、青少年 13–17 岁、成人 18–59 岁和老年 60 岁及以上。幼儿内部再分学龄前 3–5 岁与学龄儿童 6–12 岁，由家长填写。</div>
+        </details>
+        <details class="faq-item">
+          <summary>我 70 岁了，该做这个测试吗？</summary>
+          <div class="faq-a">请选择老年观察表，由本人或熟悉情况的家属填写。它不是老年 ADHD 标准量表；近期新出现、逐渐加重或影响生活的变化，应与医疗人员讨论，不要仅用 ADHD 解释。</div>
+        </details>
+        <details class="faq-item">
+          <summary>免费吗？</summary>
+          <div class="faq-a">站内测试免费，无需注册。</div>
+        </details>
+        <details class="faq-item">
+          <summary>基于什么标准？</summary>
+          <div class="faq-a">题目主题沿用站内原有问卷，并按年龄和填写身份整理情境表达。适龄版本尚未经标准量表验证，不提供诊断分数、风险分档或患病概率。</div>
+        </details>
+        <details class="faq-item">
+          <summary>谁可以测？</summary>
+          <div class="faq-a">幼儿分区由家长或照护者填写；青少年可由本人或家长分别填写；成人和老年支持本人或熟悉情况的人填写。不清楚的情况可选“不确定”，不代替对方推测。</div>
+        </details>
+        <details class="faq-item">
+          <summary>能重测吗？</summary>
+          <div class="faq-a">可以。重新填写会开始新的一次。只有同意上传的答卷才会留下逐题答案。</div>
+        </details>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========================= 进度指示 ========================= -->
+  <nav class="progress" id="progress" aria-label="页面进度">
+    <span class="p-rail" aria-hidden="true"><span class="p-rail-fill" id="rail-fill"></span></span>
+    <button type="button" class="pg-dot is-active" data-page="0" aria-label="第 1 页：首屏" aria-current="true"><span class="p-num">01</span></button>
+    <button type="button" class="pg-dot" data-page="1" aria-label="第 2 页：选择年龄段"><span class="p-num">02</span></button>
+    <button type="button" class="pg-dot" data-page="2" aria-label="第 3 页：常见问题"><span class="p-num">03</span></button>
+  </nav>
+</main>
+
+<!-- ========================= 页脚 · 免责声明与站点导航 ========================= -->
+<footer class="foot foot-home">
+  <div class="wrap">
+    <div class="disclaimer" id="disclaimer">
+      <span class="disclaimer-icon" aria-hidden="true">i</span>
+      <div>
+        <p class="disclaimer-t">这不是医疗建议</p>
+        <p class="disclaimer-b">
+          本站提供自我筛查与科普信息，不能用于诊断 ADHD。诊断需要由具备资质的专业人员在完整评估后作出。
+          测试答卷只有在你逐份同意后才会匿名上传用于研究；选择不上传时不保留逐题答案。数据处理与删除方式见
+          <a href="privacy.html">隐私策略</a>。如果你或家人正在被困扰，请优先寻求专业帮助。
+        </p>
+      </div>
+    </div>
+
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <span class="brand-name">D.I.O</span>
+        <p>让探索更轻松，让生活更丰富。</p>
+      </div>
+      <div class="foot-col">
+        <h3>年龄段</h3>
+        <a href="young.html?from=footer">幼儿</a>
+        <a href="youth.html?from=footer">青少年</a>
+        <a href="adult.html?from=footer">成人</a>
+        <a href="senior.html?from=footer">老年</a>
+      </div>
+      <div class="foot-col">
+        <h3>站点</h3>
+        <a href="about.html">关于 D.I.O</a>
+        <a href="quiz.html?from=home_test">测试</a>
+        <a href="resources.html">资源中心</a>
+        <a href="toolkit.html">工具包</a>
+      </div>
+      <div class="foot-col">
+        <h3>法律</h3>
+        <a href="privacy.html">隐私策略</a>
+        <a href="terms.html">服务条款</a>
+        <a href="contact.html">联系我们</a>
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <span>© 2026 D.I.O · 保留所有权利</span>
+      <span class="foot-meta">D.I.O Lab</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="logo-fly" id="logo-fly" aria-hidden="true">
+  <img src="assets/dio-wordmark.png?v=20261128X" alt="" />
+</div>
+
+<div class="faq-mark" id="faq-mark" aria-hidden="true">
+  <img src="assets/dio-wordmark.png?v=20261128X" alt="" />
+</div>
+
+  <script src="app.js?v=20261203A"></script>
+  <script src="site-chrome.js?v=20261203E"></script>
+  <script src="dimtheme.js?v=20261202A"></script>
+</body>
+</html>

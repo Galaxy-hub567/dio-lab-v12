@@ -1,0 +1,159 @@
+/* D.I.O home. Readable mobile cards, a stacked age selector and native touch scrolling. */
+@media (max-width: 767px) {
+  html { scroll-padding-top: 84px; }
+  .site-head {
+    background: var(--paper);
+    border-bottom-color: var(--line);
+  }
+  .head-inner { height: 68px; gap: 8px; }
+  .site-head .brand { gap: 8px; min-width: 0; }
+  .site-head .brand .logo-mark { height: 24px; width: auto; }
+  .site-head .brand-name { display: block; font-size: 14px; }
+  .site-head .brand-role { display: none; }
+  .head-actions { gap: 8px; flex-shrink: 0; }
+  .head-actions .btn { --btn-h: 44px; padding-inline: 14px; font-size: 14px; }
+  .site-menu > summary { padding-inline: 12px; }
+
+  .hero-min { padding: 100px 0 0; min-height: 0; }
+  .hero-min .hero-inner { min-height: 0; padding-bottom: 40px; }
+  .hero-split.wrap { padding-inline: var(--gutter); }
+  .hero-top { padding-top: 0; gap: 24px; align-items: stretch; }
+  .hero-split .hero-logo { align-self: center; width: auto; margin: 0; }
+  .hero-split .hero-logo-img { width: min(220px, 60vw); }
+  .hero-intro { margin: 0; }
+  .hero-name { font-size: 22px; line-height: 1.45; margin-bottom: 14px; }
+  .hero-name-cn {
+    display: inline-block;
+    margin: 0 0 0 10px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: .02em;
+    vertical-align: 2px;
+  }
+  .hero-desc { font-size: 15px; line-height: 1.85; }
+  .hero-meta { margin-top: 16px; font-family: var(--font-sans); font-size: 13px; letter-spacing: 0; }
+  .hero-briefs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .hero-briefs > li { min-width: 0; }
+  .brief {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    height: 100%;
+    min-height: 0;
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .brief::before { width: 28px; margin-bottom: 4px; }
+  .brief-top { gap: 8px; }
+  .brief-name { font-size: 17px; line-height: 1.5; }
+  .brief-num { font-size: var(--fs-caption); }
+  .brief-age {
+    align-self: auto;
+    padding: 0;
+    font: 12px/1.6 var(--font-sans);
+    letter-spacing: 0;
+    white-space: normal;
+  }
+  .brief-need {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 0;
+  }
+  .hero-split .hero-hint {
+    margin-top: 24px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: .02em;
+    opacity: 1;
+  }
+
+  .ring-index { min-height: 0; padding: 48px 0; }
+  .ring-wrap { min-height: 0; padding-block: 0; }
+  .ring-head { max-width: none; text-align: left; margin: 0 0 40px; opacity: 1; }
+  .ring-index .eyebrow { font-size: 12px; letter-spacing: 0; }
+  .ring-title { font-size: 28px; line-height: 1.4; margin-block: 12px; }
+  .ring-lead { font-size: 15px; line-height: 1.8; }
+  .ring-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-bottom: 0; }
+  .ring-grid > .dial { margin-top: 0; }
+  .dial { width: min(100%, 300px); max-width: calc(100% - 24px); }
+  .dial-tab { min-height: 44px; padding: 10px 12px; align-items: center; font-size: 14px; gap: 6px; }
+  .tab-num { font-size: var(--fs-caption); }
+  .tab-age { display: none; }
+  .zone-panels { min-height: 0; margin-top: 0; padding-bottom: 0; opacity: 1; }
+  .zone-panel { width: 100%; max-width: none; padding: 24px; border-radius: 24px; box-shadow: var(--shadow-2); }
+  .zone-top { gap: 8px; margin-bottom: 16px; }
+  .zone-tag { margin-left: auto; }
+  .zone-title { align-items: center; gap: 12px; margin-bottom: 8px; }
+  .zt-cn { font-size: 30px; line-height: 1.3; }
+  .zt-en { font-size: var(--fs-caption); letter-spacing: .08em; }
+  .zone-sub { font-size: 15px; line-height: 1.6; }
+  .zone-quote { font-size: 15px; line-height: 1.8; max-width: none; margin-bottom: 20px; }
+  .zone-quote br { display: none; }
+  .zone-points { gap: 12px; margin-bottom: 24px; }
+  .zone-points li { font-size: 15px; line-height: 1.7; }
+  .zone-actions { flex-direction: column; align-items: stretch; gap: 10px; }
+  .zone-actions .btn { width: 100%; min-height: 48px; padding-inline: 16px; font-size: 15px; }
+  .zone-actions .copy-btn, .zone-soon { justify-content: center; width: 100%; min-height: 44px; }
+  .ring-hint {
+    max-width: 100%;
+    margin-top: 24px;
+    padding: 10px 16px;
+    font: 12px/1.7 var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .faq { min-height: 0; padding: 48px 0; }
+  .faq-title { font-size: 26px; line-height: 1.5; }
+  .faq-lead { font-size: 15px; line-height: 1.8; margin-bottom: 24px; }
+  .faq-item summary { min-height: 60px; padding: 16px 0; font-size: 16px; line-height: 1.6; }
+  .faq-a { padding: 0 0 20px; font-size: 15px; }
+  .faq-bg img { opacity: .04; }
+  html.dim .faq-bg img { opacity: .06; }
+
+  .foot { padding: 40px 0 calc(80px + env(safe-area-inset-bottom)); }
+  .disclaimer { gap: 12px; padding: 20px; margin-bottom: 32px; }
+  .disclaimer-icon { width: 22px; height: 22px; }
+  .disclaimer-b { font-size: 14px; line-height: 1.85; }
+  .foot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 12px; }
+  .foot .brand-name { display: block; font-size: 20px; }
+  .foot-brand { grid-column: 1 / -1; }
+  .foot-brand p { font-size: 14px; }
+  .foot-col a { min-height: 44px; display: flex; align-items: center; font-size: 14px; margin: 0; }
+  .foot-base { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 32px; font-size: 12px; }
+  .dim-toggle {
+    left: auto;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .dim-toggle-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .logo-fly, .faq-mark { display: none; }
+}
+@media (max-width: 359px) {
+  .site-head .brand-name { display: none; }
+  .hero-name-cn { display: block; margin: 4px 0 0; }
+  .brief { padding: 12px; }
+  .zone-panel { padding: 20px; }
+}
+
+@media (max-width: 767px) {
+  .hero-top { align-items: stretch; gap: var(--sp-5); padding-top: 0; }
+  .hero-min .hero-inner { min-height: 0; padding-bottom: 36px; }
+  .hero-briefs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ring-title { font-size: var(--fs-display); line-height: var(--lh-display); }
+  .ring-lead { font-size: var(--fs-body); line-height: var(--lh-body); }
+}
+@media (max-width: 440px) {
+  .hero-briefs { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,37 @@
+:root{--background:#f5f6f2;--foreground:#2a2422;--card:#fff;--card-foreground:#2a2422;--primary:#136a5a;--primary-foreground:#fff;--muted:#ecefe9;--muted-foreground:#68716b;--border:#dce1d9;--ring:#136a5a;--focus-button:#f08b7e;--focus-button-text:#2a2422}
+:root[data-age=young]{--primary:#6e4c00;--ring:#6e4c00}
+:root[data-age=adult]{--primary:#a63c2e;--ring:#a63c2e}
+:root[data-age=senior]{--primary:#1a5c79;--ring:#1a5c79}
+html.dark{--background:#242220;--foreground:#f4efea;--card:#1a1918;--card-foreground:#f4efea;--primary:#90d3bd;--primary-foreground:#1a1918;--muted:#302d29;--muted-foreground:#b2a79d;--border:#3e3833;--ring:#90d3bd}
+html.dark[data-age=young]{--primary:#e9d69a;--ring:#e9d69a}
+html.dark[data-age=adult]{--primary:#f2ad9f;--ring:#f2ad9f}
+html.dark[data-age=senior]{--primary:#a4d6eb;--ring:#a4d6eb}
+html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:var(--font-sans)}
+button{font-family:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offset:3px}button:disabled{cursor:default}
+.focus-wrap{padding:2px 0 16px;line-height:1.75}
+.focus-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.focus-meta p{margin:0;font-size:13px;color:var(--muted-foreground)}
+.focus-big{border:1px solid var(--border);border-radius:99px;background:var(--card);padding:7px 13px;font-size:12px}
+.focus-big[aria-pressed=true]{border-color:var(--primary);color:var(--primary)}
+.focus-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px}
+.focus-choice{border:1px solid var(--border);border-radius:18px;background:var(--card);padding:16px 10px;color:var(--foreground);text-align:center;line-height:1.5}
+.focus-choice[aria-pressed=true]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.focus-choice span{display:block;font-size:15px;font-weight:650}.focus-choice .focus-emoji{font-size:25px;margin-bottom:7px}.focus-choice small{display:block;color:var(--muted-foreground);font-size:var(--fs-caption);margin-top:5px}
+.focus-play{border:1px solid var(--border);background:var(--card);border-radius:22px;padding:24px;min-width:0}
+.focus-play h2{font-size:22px;font-weight:750;margin:0 0 8px;line-height:1.4}.focus-params{font-size:12px;color:var(--primary);margin:0 0 12px}.focus-how{font-size:14px;color:var(--muted-foreground);margin:0 0 24px;line-height:1.75}
+.focus-note{font-size:12px;color:var(--muted-foreground);margin:18px 0 0;line-height:1.8}
+.focus-play [class*="bg-primary"]:is(button){color:var(--primary-foreground)}
+.focus-play :is(.text-7xl){font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.focus-inactive{padding:24px;text-align:center;color:var(--muted-foreground);font-size:14px}
+.focus-completed{display:flex;gap:6px;align-items:center;justify-content:center;font-size:var(--fs-caption);color:var(--primary);margin-top:5px}
+.focus-play.is-big{font-size:18px}.is-big .text-xs{font-size:13px}.is-big .text-sm{font-size:16px}
+@media(max-width:767px){.focus-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.focus-choice{padding:13px 8px;border-radius:14px}.focus-play{padding:19px 12px;border-radius:17px}.focus-play h2{font-size:21px}.focus-play .grid-cols-3{gap:6px}.focus-play .grid-cols-3>div{padding:9px 5px}.focus-play .text-xl{font-size:18px}.focus-play .size-56{width:12rem;height:12rem}.focus-play .size-36{width:8rem;height:8rem}.focus-play .size-64{width:13rem;height:13rem}.focus-play .text-5xl{font-size:34px}.focus-play .text-4xl{font-size:30px}.focus-play .h-16{height:52px}.focus-play .min-w-11{min-width:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}.focus-play .rounded-full{transition-duration:.01ms!important}}
+
+.dio-game-layout { box-sizing: border-box; max-width: var(--w-interactive); margin-inline: auto; padding: 28px var(--gutter) 0; }
+.dio-game-layout > h1 { font: 750 var(--fs-h1)/var(--lh-h1) var(--font-display); margin: 0 0 var(--sp-4); }
+.dio-game-embedded .dio-game-layout { max-width: none; margin: 0; padding: 0; }
+.dio-game-embedded .dio-game-layout > h1 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.focus-games { gap: 12px; }
+.focus-wrap :is(.focus-big, .focus-play button) { min-height: var(--hit-target); }
+html.dio-large-text[data-age="senior"] .focus-wrap :is(.focus-big, .focus-play button) { min-height: 52px; }

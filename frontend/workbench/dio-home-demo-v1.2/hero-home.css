@@ -1,0 +1,123 @@
+/* Home hero: full-width editorial text with the wordmark as a quiet watermark. */
+.hero-min {
+  position: relative;
+  isolation: isolate;
+}
+.hero-min .hero-bg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-min .hero-bg > :not(.hero-watermark) { display: none !important; }
+.hero-watermark {
+  --hero-mark-opacity: .12;
+  position: absolute;
+  top: 50%;
+  right: clamp(24px, calc((100vw - var(--w-display)) / 2 + 24px), 160px);
+  display: block;
+  width: clamp(300px, 42vw, 560px);
+  height: auto;
+  opacity: var(--hero-mark-opacity);
+  transform: translateY(-50%) rotate(-8deg);
+  filter: grayscale(.35) saturate(.82);
+  transition: none;
+}
+.hero-min .hero-inner {
+  position: relative;
+  z-index: 1;
+}
+.hero-min .hero-top {
+  display: block;
+  width: 100%;
+  padding-top: clamp(24px, 8vh, 88px);
+}
+.hero-min .hero-intro {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.hero-min .hero-name {
+  margin: 0 0 20px;
+  font-size: clamp(34px, 4.2vw, 54px);
+  line-height: 1.18;
+}
+.hero-min .hero-name-cn {
+  margin-left: 18px;
+  font-size: clamp(14px, 1.4vw, 17px);
+  letter-spacing: .1em;
+  vertical-align: .16em;
+}
+.hero-min .hero-desc {
+  width: 85.7142857%;
+  max-width: none;
+  margin: 0;
+  font-size: clamp(18px, 1.7vw, 22px);
+  line-height: 1.75;
+}
+.hero-min .hero-meta {
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+@media (max-width: 1023px) {
+  .hero-min .hero-top { padding-top: clamp(20px, 5vh, 48px); }
+  .hero-watermark {
+    top: 42%;
+    right: -50px;
+    width: clamp(280px, 48vw, 440px);
+    opacity: .09;
+  }
+  .hero-min .hero-name { font-size: clamp(32px, 5vw, 42px); }
+}
+@media (max-width: 767px) {
+  .hero-min .hero-top { padding-top: 12px; }
+  .hero-watermark {
+    top: 20%;
+    right: -76px;
+    width: min(340px, 78vw);
+    opacity: .07;
+    transform: translateY(-50%) rotate(-8deg);
+  }
+  .hero-min .hero-name {
+    width: 75%;
+    margin-bottom: 16px;
+    font-size: clamp(30px, 8vw, 38px);
+  }
+  .hero-min .hero-name-cn {
+    display: block;
+    margin: 6px 0 0;
+    font-size: 14px;
+    letter-spacing: .06em;
+    vertical-align: 0;
+  }
+  .hero-min .hero-desc {
+    width: 85.7142857%;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .hero-min .hero-meta { margin-top: 14px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-watermark { transition: none; }
+}
+
+/* Third homepage station: keep the watermark clear of the fixed header. */
+.faq-bg img {
+  opacity: calc(.10 * var(--faq-k, 1));
+  transform: translateY(calc(4% + clamp(20px, 3vh, 32px)));
+}
+html.dim .faq-bg img { opacity: calc(.12 * var(--faq-k, 1)); }
+#faq .faq-lead { line-height: 1.9; }
+#faq .faq-item summary { line-height: 1.7; }
+#faq .faq-a { line-height: 1.9; }
+
+@media (max-width: 1023px) {
+  .faq-bg img {
+    opacity: .065;
+    transform: translateY(calc(4% + 16px));
+  }
+  html.dim .faq-bg img { opacity: .08; }
+}

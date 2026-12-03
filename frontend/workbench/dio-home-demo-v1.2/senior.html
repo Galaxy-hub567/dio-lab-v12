@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>老年 · 60 岁及以上本人与子女 | D.I.O</title>
+<meta name="description" content="面向 60 岁及以上本人与子女的 ADHD 支持入口：注意力与记性的变化怎么看、和正常变老怎么区分、子女如何开口与陪诊。" />
+<meta name="theme-color" content="#FFFFFF" />
+<meta name="color-scheme" content="light only" />
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png" />
+<link rel="stylesheet" href="tokens.css?v=20261202C" />
+<link rel="stylesheet" href="style.css?v=20261202D" />
+<link rel="stylesheet" href="youth.css?v=20261202C" />
+  <link rel="stylesheet" href="senior.css?v=20261202C" />
+  <link rel="stylesheet" href="patterns.css?v=20261202C" />
+  <link rel="stylesheet" href="accent-theme.css" />
+  <link rel="stylesheet" href="sitenav.css" />
+  <link rel="stylesheet" href="floatnav.css?v=3" />
+<!-- dio:social -->
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="D.I.O" />
+<meta property="og:title" content="老年 ADHD 专区（60 岁及以上）· D.I.O" />
+<meta property="og:description" content="60 岁及以上：这些事不是老糊涂、和正常变老怎么区分、今天能做的三件事、怎么跟爸妈开口、陪诊清单。这里不设测试。" />
+<meta property="og:url" content="https://ssevn.online/workbench/dio-home-demo-v1.2/senior.html" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="老年 ADHD 专区（60 岁及以上）· D.I.O" />
+<meta name="twitter:description" content="60 岁及以上：这些事不是老糊涂、和正常变老怎么区分、今天能做的三件事、怎么跟爸妈开口、陪诊清单。这里不设测试。" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MedicalWebPage","name":"老年 ADHD 专区（60 岁及以上）","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/senior.html","inLanguage":"zh-CN","audience":{"@type":"PeopleAudience","suggestedMinAge":60},"isPartOf":{"@type":"WebSite","name":"D.I.O","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/index.html"},"about":{"@type":"MedicalCondition","name":"注意缺陷多动障碍"}}</script>
+<!-- /dio:social -->
+  <script>try{if(localStorage.getItem("dio.dim")==="1")document.documentElement.classList.add("dim")}catch(e){}</script>
+  <link rel="stylesheet" href="dimtheme.css?v=20261202A" />
+<link rel="stylesheet" href="age-sections.css?v=20261202D" />
+<link rel="stylesheet" href="inner-theme.css?v=20261202A" />
+<link rel="stylesheet" href="senior-type.css?v=20261202C" />
+<link rel="stylesheet" href="header-brand.css?v=20261202C" />
+  <link rel="stylesheet" href="site-chrome.css?v=20261202E" />
+</head>
+<body class="ybody sbody inner-page" data-identity="">
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<!-- ========================= 顶部 ========================= -->
+<header class="dio-site-head" data-base="">
+  <div class="dio-head-inner">
+    <div class="dio-head-branding"><a class="dio-header-brand" href="index.html" aria-label="D.I.O 首页"><img class="logo-mark" src="assets/dio-logo-mark.png" width="63" height="34" alt="" /><span class="dio-header-name">D.I.O Lab</span></a><span class="dio-head-title">老年 <span lang="en">· Senior</span></span><button type="button" class="dio-senior-size" data-senior-size aria-pressed="false">大字模式</button></div>
+    
+    <div class="dio-head-actions"><button type="button" id="dim-toggle" class="dim-toggle" aria-label="切换至暗色" title="切换至暗色"><span class="dim-toggle-ico" aria-hidden="true">☀</span></button></div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ========================= 进场：身份分叉 ========================= -->
+  <section class="yenter" id="enter" hidden aria-labelledby="enter-title">
+    <div class="ywrap">
+      <p class="yenter-kicker"><i aria-hidden="true"></i>老年 · 60 岁及以上</p>
+      <h1 id="enter-title"><span class="enter-h">先选一个，</span><em>内容会按你的身份排好顺序。</em></h1>
+      <p class="yenter-sub">
+        这个页面给两种人：想弄明白自己这几年变化的本人，和替父母来查的子女。
+        选完之后，下面只会显示与你相关的那一部分，随时可以换。
+      </p>
+
+      <!-- 已选身份后的细带 + 身份内锚点导航 -->
+      <div class="ychosen-row">
+        <div class="yid-chosen" role="status">
+          <span id="chosen-text">已选：我自己</span>
+          <button type="button" id="chosen-change">改</button>
+        </div>
+        <nav class="yjump" aria-label="本页小节">
+          <a class="yjump-a" href="#j-self-1" data-jump data-for="self">这些事不是老糊涂</a>
+          <a class="yjump-a" href="#j-self-2" data-jump data-for="self">和正常变老怎么分</a>
+          <a class="yjump-a" href="#j-self-3" data-jump data-for="self">今天能做的三件事</a>
+          <a class="yjump-a" href="#j-self-4" data-jump data-for="self">先不用急着下结论</a>
+          <a class="yjump-a" href="#j-family-1" data-jump data-for="family">怎么跟爸妈开口</a>
+          <a class="yjump-a" href="#j-family-2" data-jump data-for="family">陪诊要带什么</a>
+          <a class="yjump-a" href="#j-family-3" data-jump data-for="family">给医生的一页纸</a>
+          <a class="yjump-a" href="#practice" data-jump>随时玩一局</a>
+          <a class="yjump-back" href="#" id="jump-top" aria-label="回到本页开头">↑ 回到开头</a>
+        </nav>
+      </div>
+
+      <div class="yids">
+        <button class="yid yid-self" type="button" data-identity="self">
+          <span class="yid-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19.5c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span class="yid-t">我自己</span>
+          <p class="yid-d">这几年总觉得记性、专注不如从前，想知道这是不是有什么原因。</p>
+          <ul class="yid-list">
+            <li>哪些变化值得留意</li>
+            <li>和「正常变老」怎么区分</li>
+            <li>今天就能做的三件事</li>
+          </ul>
+          <span class="yid-go" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+
+        <button class="yid yid-family" type="button" data-identity="family">
+          <span class="yid-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="8.5" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 19c.5-3 2.6-4.8 5.5-4.8S13.5 16 14 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="17" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 14.6c2-.5 4.3.8 4.8 3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span class="yid-t">我是子女</span>
+          <p class="yid-d">爸妈最近总是忘事、话说到一半就走神，我想知道该不该管、怎么管。</p>
+          <ul class="yid-list">
+            <li>三段可以照着说的话</li>
+            <li>陪诊要带的清单</li>
+            <li>给医生的一页纸</li>
+          </ul>
+          <span class="yid-go" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="yenter-foot">
+        <span>这不是医疗建议</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>诊断需由有资质的医生在完整评估后作出</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>不需要注册 · 不需要填任何个人信息</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= 本人线 ========================= -->
+  <div class="yline yline-self" id="line-self" hidden>
+
+    <!-- 1. 这些事不是老糊涂 -->
+    <section class="ysec" id="j-self-1" aria-labelledby="s1-t">
+      <div class="ywrap">
+        <p class="ysec-kicker">先说清楚一件事</p>
+        <h2 id="s1-t">出现记忆或注意力变化时，<em>先别急着归因于年龄。</em></h2>
+        <p class="ysec-lead">
+          偶尔一时想不起名字，和反复影响吃药、做饭、出行或安排日常，是不同的经历。
+          下面列的是生活中可能遇到的具体变化，并不专属于 ADHD，也不能单凭这些例子判断原因。
+        </p>
+
+        <ul class="swhat">
+          <li>刚说过或刚问过的话，很快又重复一遍；聊天中常忘记原本要说什么。</li>
+          <li>看报纸、听说明或跟随一段较长的指引时，容易漏掉内容或需要别人重复。</li>
+          <li>钥匙、眼镜、手机经常放错地方；找熟悉物品时很难按刚才的步骤回想。</li>
+          <li>记错约定时间，或漏掉吃药、缴费、回电话等原本熟悉的日常安排。</li>
+          <li>做饭时容易漏看步骤，或处理多件家务时忘了做到哪一步。</li>
+          <li>在熟悉的路线中迷路，或对日期、地点和接下来要做的事更难把握。</li>
+          <li>想做的事情迟迟难以开始，或在长时间坐着、等待时感到坐立不安。</li>
+        </ul>
+
+        <p class="slead-note">
+          偶尔忘事并不能说明问题；若这些变化<strong>近期新出现、逐渐加重、反复发生或影响日常生活</strong>，可把具体例子记下来并咨询医疗人员。不要只按 ADHD 自行解释。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 和正常变老怎么分 -->
+    <section class="ysec ysec-tint" id="j-self-2" aria-labelledby="s2-t">
+      <div class="ywrap">
+        <p class="ysec-kicker">第二步</p>
+        <h2 id="s2-t">了解变化时，<em>把频率与生活影响一起看。</em></h2>
+        <p class="ysec-lead">不需要记住标准，只看两件事：<strong>发生得多不多</strong>，<strong>有没有影响到日常生活</strong>。</p>
+
+        <div class="sdiff">
+          <div class="sdiff-col sdiff-ok">
+            <h3>这多半是正常的老化</h3>
+            <ul>
+              <li>偶尔想不起名字，过一会儿又想起来</li>
+              <li>放下东西忘了放哪，找一找能找到</li>
+              <li>学新东西比年轻时慢一点</li>
+              <li>一次要同时记好几件事时吃力</li>
+            </ul>
+          </div>
+          <div class="sdiff-col sdiff-warn">
+            <h3>这些值得找人看看</h3>
+            <ul>
+              <li>同一天里反复忘同样的事</li>
+              <li>影响到吃药、做饭、交水电这些日常</li>
+              <li>出门容易迷路，或者忘了自己在哪</li>
+              <li>脾气变化很大，家人觉得「不像他了」</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="slead-note">
+          <b>重要：</b>记忆或注意力变化可能有多种原因，不能据此自行判断 ADHD 或其他状况。
+          若近期变化明显、持续或影响安全与日常安排，请联系医疗人员讨论合适的评估。
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. 今天能做的三件事 -->
+    <section class="ysec" id="j-self-3" aria-labelledby="s3-t">
+      <div class="ywrap">
+        <p class="ysec-kicker">第三步</p>
+        <h2 id="s3-t">从日常里，<em>挑一项容易坚持的支持。</em></h2>
+        <p class="ysec-lead">不用花钱，也不用一次全做。挑一件顺手的开始就行。</p>
+
+        <ul class="sshifts">
+          <li>
+            <span class="sshift-n" aria-hidden="true">01</span>
+            <div>
+              <p class="sshift-t">把要记的事写在纸上，放在看得见的地方</p>
+              <p class="sshift-d">不是靠脑子记，是靠纸条记。暖气片上、冰箱上、电话旁边各放一张，比记在手机里更方便。</p>
+            </div>
+          </li>
+          <li>
+            <span class="sshift-n" aria-hidden="true">02</span>
+            <div>
+              <p class="sshift-t">一次只做一件事，做完再换</p>
+              <p class="sshift-d">烧水的时候不看电视，看报纸的时候把手机放远一点。事情做少了，反而记得更清楚。</p>
+            </div>
+          </li>
+          <li>
+            <span class="sshift-n" aria-hidden="true">03</span>
+            <div>
+              <p class="sshift-t">每天在同一时间出门走一走</p>
+              <p class="sshift-d">固定时间、固定路线。走一走，睡觉也更踏实，第二天脑子更清楚。</p>
+            </div>
+          </li>
+        </ul>
+
+        <div class="sbig">
+          <a class="btn btn-secondary" href="#j-self-2">回头看看「怎么区分」</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 先不用急着下结论 -->
+    <section class="ysec ysec-tint" id="j-self-4" aria-labelledby="s4-t">
+      <div class="ywrap">
+        <p class="ysec-kicker">最后一句</p>
+        <h2 id="s4-t">先不用急着<em>给自己下结论。</em></h2>
+        <div class="squiet">
+          <p>记忆或注意力有变化时，不必独自猜原因。把具体情况和担心的地方写下来，可以让沟通更清楚。</p>
+          <p>不需要自己判断是不是 ADHD。可以和家人一起讨论是否联系医疗人员，了解适合的检查与支持。</p>
+          <p>是否需要进一步评估，由医疗人员结合个人情况判断；陪伴者可以帮忙记录和说明变化。</p>
+        </div>
+        <div class="sbig">
+          <a class="btn btn-secondary" href="#j-family-2">看看陪诊要带什么</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================= 子女线 ========================= -->
+  <div class="yline yline-family" id="line-family" hidden>
+
+    <!-- 1. 怎么跟爸妈开口 -->
+    <section class="ysec" id="j-family-1" aria-labelledby="f1-t">
+      <div class="ywrap">
+        <p class="ysec-kicker">第一步</p>
+        <h2 id="f1-t">怎样和家里人谈起，<em>最近注意到的变化。</em></h2>
+        <p class="ysec-lead">
+          避免先替对方下判断。可以从一件具体的小事和自己的担心说起，再询问对方是否愿意一起了解情况。
+        </p>
+
+        <div class="stalks">
+          <div class="stalk">
+            <div class="stalk-h">
+              <p class="stalk-t">① 从一件具体的小事说起</p>
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-talk="1">复制</button>
+            </div>
+            <p class="stalk-say">「妈，上次吃药的时间好像有点乱，我有些担心。你愿意的话，我们可以一起问问医生，我陪你去。」</p>
+            <p class="stalk-no"><b>可以留意：</b>用具体事情表达关心，给对方选择是否继续谈的空间。</p>
+          </div>
+
+          <div class="stalk">
+            <div class="stalk-h">
+              <p class="stalk-t">② 说成「一起」而不是「您」</p>
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-talk="2">复制</button>
+            </div>
+            <p class="stalk-say">「我最近也有些事情想确认，要不我们一起约个时间问问医生？」</p>
+            <p class="stalk-no"><b>可以留意：</b>避免把检查说成针对某个年龄或某种判断，重点放在双方愿意了解的具体问题上。</p>
+          </div>
+
+          <div class="stalk">
+            <div class="stalk-h">
+              <p class="stalk-t">③ 先说时间，再说事</p>
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-talk="3">复制</button>
+            </div>
+            <p class="stalk-say">「下周三上午我请了假，咱们九点出门，十点半就能回来，不耽误吃午饭。」</p>
+            <p class="stalk-no"><b>别说：</b>「有空我带您去一下。」——「有空」对老人来说往往等于「再也不去」，具体到哪一天才真的会去。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 陪诊要带什么 -->
+    <section class="ysec ysec-tint" id="j-family-2" aria-labelledby="f2-t">
+      <div class="ywrap">
+        <p class="ysec-kicker">第二步</p>
+        <h2 id="f2-t">陪诊前的<em>准备清单。</em></h2>
+        <p class="ysec-lead">勾一下，看看还缺什么。清单只在本机记着，关掉页面就没有了。</p>
+
+        <ul class="scl" id="scl">
+          <li class="is-core"><input type="checkbox" data-cl="1" /><span>正在吃的所有药（含保健品，最好直接带药盒）</span></li>
+          <li class="is-core"><input type="checkbox" data-cl="2" /><span>最近半年的体检报告、化验单</span></li>
+          <li class="is-core"><input type="checkbox" data-cl="3" /><span>写下来的三件具体的事（什么时候、什么场合、影响到什么）</span></li>
+          <li><input type="checkbox" data-cl="4" /><span>既往病史与近期身体状况（如已有检查或诊断记录）</span></li>
+          <li><input type="checkbox" data-cl="5" /><span>有没有做过手术、住过院</span></li>
+          <li><input type="checkbox" data-cl="6" /><span>身份证、医保卡</span></li>
+          <li><input type="checkbox" data-cl="7" /><span>老人的眼镜、助听器</span></li>
+          <li><input type="checkbox" data-cl="8" /><span>提前问清楚要不要空腹</span></li>
+        </ul>
+        <p class="scl-count" id="scl-count" role="status">已勾选 0 / 8</p>
+      </div>
+    </section>
+
+    <!-- 3. 给医生的一页纸 -->
+    <section class="ysec" id="j-family-3" aria-labelledby="f3-t">
+      <div class="ywrap">
+        <p class="ysec-kicker">第三步</p>
+        <h2 id="f3-t">给医生的<em>一页纸。</em></h2>
+        <p class="ysec-lead">医生时间很紧。把要说的事先写成一页，看诊的时候照着念，会比临场回忆清楚得多。</p>
+
+        <div class="ssheet" id="ssheet">
+          <h3>就诊情况说明（家属填写）</h3>
+          <ol>
+            <li>老人今年 ____ 岁，我们注意到这些变化大约从 ____ 年 ____ 月前后开始。</li>
+            <li>最明显的三件事是：① __________ ② __________ ③ __________，一般发生在 __________ 的时候。</li>
+            <li>这些情况已经影响到：吃药 / 做饭 / 出门 / 与人交流（请圈出）。</li>
+            <li>既往病史与正在服用的药：__________。</li>
+            <li>家族里有没有类似的情况：有 / 没有 / 不清楚。</li>
+            <li>我们最想弄清楚的是：这些变化是正常老化，还是需要进一步检查。</li>
+          </ol>
+          <p class="ssheet-foot">这不是诊断，只是一份方便医生快速了解的说明。具体判断请以医生诊查结果为准。</p>
+        </div>
+
+        <div class="sbig">
+          <button class="btn btn-accent" type="button" id="sheet-print">打印这一页</button>
+          <button class="btn btn-secondary" type="button" id="sheet-copy">复制成文字</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <noscript><p>请启用 JavaScript 浏览专区，或<a href="index.html">返回首页</a>。</p></noscript>
+
+</main>
+
+<footer class="dio-site-foot">
+  <strong>这不是医疗建议</strong>
+  <p>D.I.O 提供 ADHD 科普、参考问卷和支持工具。问卷与小游戏结果不能用于诊断。有持续影响日常生活的困扰时，可以与具备资质的专业人员讨论。</p>
+  <nav aria-label="隐私和服务">
+    <a href="privacy.html">隐私策略</a>
+    <a href="terms.html">服务条款</a>
+    <a href="contact.html">联系我们</a>
+  </nav>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="senior.js?v=20261202A"></script>
+<script src="age-sections.js?v=20261203D"></script>
+  <script src="site-chrome.js?v=20261203E"></script>
+  <script src="dimtheme.js?v=20261202A"></script>
+</body>
+</html>

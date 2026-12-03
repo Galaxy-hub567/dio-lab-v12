@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ADHD 布朗噪音播放器 | D.I.O 工具包</title>
+<meta name="description" content="9 种布朗噪音预设，真实音频、可调音量、免注册。盖住突发干扰，帮你进入专注或睡眠。" />
+<meta name="theme-color" content="#FFFFFF" />
+<meta name="color-scheme" content="light only" />
+<link rel="icon" href="../assets/favicon-64.png" sizes="64x64" type="image/png" />
+<link rel="stylesheet" href="../tokens.css?v=20261202C" />
+<link rel="stylesheet" href="../patterns.css?v=20261202C" />
+<link rel="stylesheet" href="tool.css?v=20261202D" />
+<!-- dio:social -->
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="D.I.O" />
+<meta property="og:title" content="布朗噪音播放器 · D.I.O" />
+<meta property="og:description" content="9 种布朗噪音预设，真实音频，无需下载、无需注册。" />
+<meta property="og:url" content="https://ssevn.online/workbench/dio-home-demo-v1.2/toolkit/brown-noise.html" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="布朗噪音播放器 · D.I.O" />
+<meta name="twitter:description" content="9 种布朗噪音预设，真实音频，无需下载、无需注册。" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"布朗噪音播放器 · D.I.O","description":"9 种布朗噪音预设，真实音频，无需下载、无需注册。","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/toolkit/brown-noise.html","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"D.I.O","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/index.html"}}</script>
+<!-- /dio:social -->
+  <script>try{if(localStorage.getItem("dio.dim")==="1")document.documentElement.classList.add("dim")}catch(e){}</script>
+  <link rel="stylesheet" href="../dimtheme.css?v=20261202A" />
+  <link rel="stylesheet" href="../common-pages.css?v=20261202C" />
+<link rel="stylesheet" href="../inner-theme.css?v=20261202A" />
+<link rel="stylesheet" href="../header-brand.css?v=20261202C" />
+  <link rel="stylesheet" href="../sitenav.css?v=20261202A" />
+  <link rel="stylesheet" href="../site-chrome.css?v=20261202E" />
+</head>
+<body class="tkbody toolbody inner-page">
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="dio-site-head" data-base="../">
+  <div class="dio-head-inner">
+    <div class="dio-head-branding"><a class="dio-header-brand" href="../index.html" aria-label="D.I.O 首页"><img class="logo-mark" src="../assets/dio-logo-mark.png" width="63" height="34" alt="" /><span class="dio-header-name">D.I.O Lab</span></a><span class="dio-head-title">布朗噪音 <span lang="en">· Brown Noise</span></span></div>
+    
+    <div class="dio-head-actions"><button type="button" id="dim-toggle" class="dim-toggle" aria-label="切换至暗色" title="切换至暗色"><span class="dim-toggle-ico" aria-hidden="true">☀</span></button></div>
+  </div>
+</header>
+
+<main id="main" class="pwrap toolwrap">
+
+  <nav class="crumb" aria-label="面包屑">
+    <a href="../index.html">首页</a><span class="crumb-sep" aria-hidden="true">/</span>
+    <a href="../toolkit.html">工具包</a><span class="crumb-sep" aria-hidden="true">/</span>
+    <span aria-current="page">布朗噪音</span>
+  </nav>
+
+  <p class="p-kicker">屏蔽干扰 · 感官调节</p>
+  <h1 class="p-h1">ADHD 布朗噪音播放器</h1>
+  <p class="p-lead">选择一个布朗噪音音频预设，试着用稳定背景声遮住突发环境音。是否舒适、是否有帮助因人而异；请从低音量开始，随时可以暂停。</p>
+
+  <section class="noise-panel" aria-label="布朗噪音播放器">
+    <div class="noise-display">
+    <div class="noise-visual" aria-hidden="true">
+      <svg viewBox="0 0 600 120" preserveAspectRatio="none" width="100%" height="100%">
+        <path id="wave" d="M0 60 Q150 30 300 60 T600 60" fill="none" stroke="var(--zone-deep)" stroke-width="2.5" opacity=".85"/>
+        <path d="M0 62 Q150 92 300 62 T600 62" fill="none" stroke="var(--zone)" stroke-width="2" opacity=".6"/>
+      </svg>
+    </div>
+
+    <div class="noise-main">
+      <button class="noise-btn" id="play" type="button" aria-label="播放">▶</button>
+      <div class="noise-state">
+        <b id="noise-state">未播放</b>
+        <span id="noise-preset-name">平静水流</span>
+      </div>
+    </div>
+
+    </div>
+    <div class="noise-controls">
+    <div class="noise-presets" role="group" aria-label="选择声音预设">
+      <button class="noise-preset" type="button" data-preset="0" aria-pressed="true">平静水流 <span class="tick">✓</span></button>
+      <button class="noise-preset" type="button" data-preset="1" aria-pressed="false">恒定状态 Brown <span class="tick">✓</span></button>
+      <button class="noise-preset" type="button" data-preset="2" aria-pressed="false">深海洋流 <span class="tick">✓</span></button>
+      <button class="noise-preset" type="button" data-preset="3" aria-pressed="false">梦境无人机 Brown <span class="tick">✓</span></button>
+      <button class="noise-preset" type="button" data-preset="4" aria-pressed="false">原始隆隆声 <span class="tick">✓</span></button>
+      <button class="noise-preset" type="button" data-preset="5" aria-pressed="false">奔腾瀑布 Brown <span class="tick">✓</span></button>
+      <button class="noise-preset" type="button" data-preset="6" aria-pressed="false">感官锚 Brown <span class="tick">✓</span></button>
+      <button class="noise-preset" type="button" data-preset="7" aria-pressed="false">声音缓冲 Brown <span class="tick">✓</span></button>
+      <button class="noise-preset" type="button" data-preset="8" aria-pressed="false">虚空共振 <span class="tick">✓</span></button>
+    </div>
+
+    <p class="noise-desc" id="noise-desc">带有水流感的低频背景声。先试听一小段，再决定是否继续。</p>
+
+    <div class="volume-row">
+      <label for="volume">音量</label>
+      <input type="range" id="volume" min="0" max="100" value="45" />
+      <span class="volume-val" id="volume-val">45%</span>
+    </div>
+    <p class="timer-hint" style="margin-top:var(--sp-4)">第一次需要点「播放」才会出声——这是浏览器的规定。切到后台声音会继续，回到页面可以调音量或暂停。</p>
+    </div>
+    <audio id="noise-audio" preload="none" loop playsinline></audio>
+  </section>
+
+  <section class="noise-info">
+    <h2 class="p-h2">这个播放器能做什么</h2>
+    <ul>
+      <li>提供九种可切换的音频预设，并可调节音量、暂停和继续播放。</li>
+      <li>稳定的背景声可能遮住部分突发环境音；每个人对声音的感受不同。</li>
+      <li>可以在工作、学习或休息时尝试，无需注册或安装应用。</li>
+    </ul>
+    <h2 class="p-h2">怎样试听更舒适</h2>
+    <ol>
+      <li>先选择一个预设，试听约半分钟，留意是否觉得舒适。</li>
+      <li>从低音量开始，避免为了盖住噪声而不断调高音量。</li>
+      <li>如果感到烦躁或疲劳，立即暂停；也可以换成安静的环境。</li>
+    </ol>
+  </section>
+
+  <p class="tool-note">Brown Noise（布朗噪音）对 ADHD 患者的益处各不相同；使用感觉可持续的音量和预设。此工具支持日常调节，不能替代专业诊断或治疗。想初步了解自己的注意力模式，可以参加 <a href="../quiz.html?from=noise">ADHD 测试</a>。</p>
+
+</main>
+
+<footer class="dio-site-foot">
+  <strong>这不是医疗建议</strong>
+  <p>D.I.O 提供 ADHD 科普、参考问卷和支持工具。问卷与小游戏结果不能用于诊断。有持续影响日常生活的困扰时，可以与具备资质的专业人员讨论。</p>
+  <nav aria-label="隐私和服务">
+    <a href="../privacy.html">隐私策略</a>
+    <a href="../terms.html">服务条款</a>
+    <a href="../contact.html">联系我们</a>
+  </nav>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../toolkit.js"></script>
+<script src="brown-noise.js?v=2"></script>
+  <script src="../site-chrome.js?v=20261203E"></script>
+  <script src="../dimtheme.js?v=20261202A"></script>
+</body>
+</html>
