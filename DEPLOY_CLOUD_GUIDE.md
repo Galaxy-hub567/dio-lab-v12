@@ -14,7 +14,7 @@
 
 1. 打开浏览器登录你的 GitHub（`Galaxy-hub567`），访问新建仓库页：https://github.com/new
 2. **Repository name** 填：`dio-lab-v12`（可选 Public 或 Private，**不要**勾选 Add a README file），点击绿色 **Create repository**。
-3. 复制页面上那行 `https://github.com/Galaxy-hub567/dio-lab-v12.git`，在电脑 PowerShell 打开 `D:\AntigravityProjects\dio-v1.2-fullstack` 运行以下两行命令（本地仓库我已经帮你 `git init` 并 `git commit` 好了！）：
+3. 复制页面上那行 `https://github.com/Galaxy-hub567/dio-lab-v12.git`，在项目根目录运行以下两行命令：
    ```powershell
    git remote add origin https://github.com/Galaxy-hub567/dio-lab-v12.git
    git push -u origin main
