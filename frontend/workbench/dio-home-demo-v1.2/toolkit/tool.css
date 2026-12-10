@@ -152,8 +152,9 @@ body.toolbody .p-h1, body.toolbody .p-h2, body.toolbody .p-h3 { font-family: var
 .dial-wrap { width: min(100%, 320px); height: auto; aspect-ratio: 1; }
 .noise-controls { min-width: 0; }
 .noise-main { flex-wrap: wrap; }
-.noise-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.noise-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .noise-preset .tick { flex: none; }
+.toolwrap .noise-preset { padding: 10px 11px; gap: 4px; }
 .toolwrap :is(.preset, .noise-preset) { font-size: var(--fs-small); min-height: var(--hit-target); }
 .toolwrap :is(.volume-row, .cycle-toggle, .action-row .btn) { min-height: var(--hit-target); }
 .noise-info h2 { font-size: 20px; }
@@ -166,3 +167,107 @@ body.toolbody .p-h1, body.toolbody .p-h2, body.toolbody .p-h3 { font-family: var
   .noise-main { margin-bottom: 0; }
   .volume-row input[type=range] { min-width: 0; }
 }
+
+@media (max-width: 767px) {
+  .noise-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .noise-preset:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Prompt 4: 视觉计时器完成提示与可折叠环境音控制条 */
+.timer-complete-banner {
+  margin-top: var(--sp-4);
+  padding: 12px 16px;
+  border-radius: var(--r-control);
+  border: 1px solid color-mix(in srgb, var(--zone-deep) 28%, var(--line));
+  background: var(--zone-tint);
+}
+.timer-complete-banner[hidden] { display: none; }
+.timer-complete-banner p {
+  margin: 0 0 10px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--zone-deep);
+}
+.timer-complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.timer-ambient {
+  margin-top: var(--sp-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--paper-soft);
+  padding: 2px 14px;
+}
+.timer-ambient summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: var(--fs-small);
+  font-weight: 650;
+  color: var(--text);
+}
+.timer-ambient summary::-webkit-details-marker { display: none; }
+.timer-ambient-status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.timer-ambient-status.is-playing {
+  background: var(--zone-tint);
+  border-color: var(--zone-deep);
+  color: var(--zone-deep);
+}
+.timer-ambient-body { padding: 4px 0 14px; }
+.timer-ambient-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.ambient-pill {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--text-secondary);
+  font: 600 13px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.ambient-pill[aria-pressed="true"] {
+  background: var(--zone-tint);
+  border-color: var(--zone-deep);
+  color: var(--zone-deep);
+  font-weight: 700;
+}
+.timer-ambient-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.timer-ambient-vol-label { font-size: 13px; color: var(--text-secondary); }
+.timer-ambient-bar input[type="range"] {
+  flex: 1 1 110px;
+  min-width: 90px;
+  accent-color: var(--zone-deep);
+}
+.timer-ambient-more {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--zone-deep);
+  text-decoration: none;
+}
+.timer-ambient-more:hover { text-decoration: underline; }

@@ -123,23 +123,43 @@
 @media (max-width: 767px) {
   :root { --dio-head-height: 64px; }
   .dio-head-inner { gap: 8px; }
-  .dio-head-branding, .dio-head-actions { gap: 7px; }
+  .dio-head-branding, .dio-head-actions { gap: 6px; }
   .dio-head-title { font-size: 15px; padding-left: 8px; }
   .dio-head-title span { display: none; }
   .dio-site-head .site-menu-list { position: fixed; inset: var(--dio-head-height) 12px auto; }
-  .dio-site-head .dio-senior-size { padding-inline: 8px; }
+  .dio-site-head .dio-senior-size { padding-inline: 9px; font-size: 13px; }
+  .dio-site-head .site-menu > summary { padding-inline: 10px; font-size: 13px; min-height: 40px; }
+  .site-head.dio-site-head .head-actions .btn-sm { min-height: 40px; padding-inline: 10px; font-size: 13px; }
   .dio-site-head .dim-toggle { position: relative; }
   .dio-site-head .dim-toggle::after { content: ""; position: absolute; inset: -2px; }
   .dio-site-foot { padding-inline: var(--gutter); }
 }
 @media (max-width: 440px) {
-  .dio-head-title { max-width: 7em; white-space: normal; line-height: 1.2; }
-  .dio-head-inner:has(.dio-senior-size:not([hidden])) .dio-header-name { display: none; }
+  .dio-head-inner { padding-inline: 12px; gap: 6px; }
+  .dio-head-branding { flex: 1 1 auto; gap: 6px; }
+  .dio-header-brand,
+  .site-head .dio-header-brand { gap: 6px; }
+  .dio-header-brand > img,
+  .dio-header-brand > .logo-mark,
+  .site-head .dio-header-brand > .logo-mark { height: 24px; }
+  .dio-header-name { font-size: 15px; }
+  .dio-site-head .dio-head-title {
+    display: block;
+    align-content: center;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    padding-left: 6px;
+  }
+  .dio-site-head .dio-senior-size { font-size: 12.5px; padding-inline: 8px; }
+  .dio-site-head .site-menu > summary { padding-inline: 9px; font-size: 12.5px; }
+  .site-head.dio-site-head .head-actions .btn-sm { padding-inline: 9px; font-size: 12.5px; }
 }
-@media (max-width: 375px) {
-  .site-head.dio-site-head .dio-header-name { display: none; }
-}
-@media (max-width: 350px) {
+@media (max-width: 360px) {
+  .site-head.dio-site-head .dio-header-name,
+  .dio-head-inner:has(.dio-senior-size:not([hidden])) .dio-header-name,
   .dio-head-branding:has(.dio-head-title) .dio-header-name { display: none; }
 }
 @media print {
@@ -148,4 +168,17 @@
 
 @media (max-width: 767px) {
   :is(.dio-site-head, main) .btn { min-height: var(--hit-target); }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

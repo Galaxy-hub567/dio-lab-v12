@@ -203,3 +203,35 @@ def test_csv_formula_injection_sanitization_and_password_policy(sec_client: Test
     sec_stat = sec_client.get("/api/dio-data/admin/security-status", headers=auth_hdrs)
     assert sec_stat.status_code == 200
     assert len(sec_stat.json()["layers"]) == 6
+
+
+def test_csp_media_allowlist_for_brown_noise_and_telemetry_origin_guard(sec_client: TestClient):
+    """验证视觉计时器与布朗噪音页 CSP 精准放行回退音频源，且遥测接口严格防跨站盗刷"""
+    hdrs = {"User-Agent": BROWSER_UA, "X-Forwarded-For": "10.0.7.1"}
+    vt = sec_client.get("/workbench/dio-home-demo-v1.2/toolkit/visual-timer.html", headers=hdrs)
+    assert vt.status_code == 200
+    csp = vt.headers.get("Content-Security-Policy", "")
+    assert "media-src 'self' blob: https://image.raads-r.net" in csp
+    assert "script-src 'self' 'unsafe-inline';" in csp  # 严格禁止外部脚本
+
+    # 验证遥测接口拦截非法第三方 Origin
+    r_csrf = sec_client.post(
+        "/api/dio-data/telemetry",
+        json={
+            "anonymousId": "csrf-tele-01",
+            "appVersion": "v1.2",
+            "events": [{"eventName": "tool_start", "pageCode": "visual-timer"}],
+        },
+        headers={
+            "User-Agent": BROWSER_UA,
+            "Origin": "https://malicious-site.example",
+            "Host": "dio-lab-v12.onrender.com",
+            "X-Forwarded-For": "10.0.7.2",
+        },
+    )
+    assert r_csrf.status_code == 403
+
+    # 验证 API 返回耗时观测头 X-Process-Time-Ms
+    h = sec_client.get("/api/dio-data/health", headers=hdrs)
+    assert h.status_code == 200
+    assert "X-Process-Time-Ms" in h.headers

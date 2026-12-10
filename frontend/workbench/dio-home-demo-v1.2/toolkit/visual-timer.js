@@ -13,6 +13,9 @@
   var pauseBtn = document.getElementById('pause');
   var resetBtn = document.getElementById('reset');
   var cycleBox = document.getElementById('cycle');
+  var completeBanner = document.getElementById('timer-complete-banner');
+  var completeText = document.getElementById('timer-complete-text');
+  var restartRoundBtn = document.getElementById('timer-restart-round');
   var presets = Array.prototype.slice.call(document.querySelectorAll('.preset'));
   if (fill) fill.style.strokeDasharray = CIRC;
 
@@ -54,6 +57,7 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     try { localStorage.setItem(KEY, String(m)); } catch (e) {}
+    if (completeBanner) completeBanner.hidden = true;
     render();
   }
   presets.forEach(function (b) {
@@ -93,10 +97,18 @@
       remainMs = 5 * 60000;
       endTime = Date.now() + remainMs;
       render();
+      if (completeBanner && completeText) {
+        completeText.textContent = '专注时段已完成，已自动切入 5 分钟休息。';
+        completeBanner.hidden = false;
+      }
       if (window.dioToast) window.dioToast('专注结束，休息 5 分钟');
     } else {
       stop();
       render();
+      if (completeBanner && completeText) {
+        completeText.textContent = prev === 'rest' ? '休息结束，状态不错的话可以再开一轮专注。' : '计时已完成，可以喘口气或再开一轮。';
+        completeBanner.hidden = false;
+      }
       if (window.dioToast) window.dioToast('计时结束');
     }
   }
@@ -109,6 +121,7 @@
   }
   function start() {
     if (running) return;
+    if (completeBanner) completeBanner.hidden = true;
     running = true;
     endTime = Date.now() + remainMs;
     startBtn.disabled = true; pauseBtn.disabled = false;
@@ -131,14 +144,103 @@
   }
   function reset() {
     stop();
+    if (completeBanner) completeBanner.hidden = true;
     phase = 'focus'; remainMs = minutes * 60000;
     startBtn.textContent = '开始';
     render();
+  }
+  if (restartRoundBtn) {
+    restartRoundBtn.addEventListener('click', function () {
+      reset();
+      start();
+    });
   }
   startBtn.addEventListener('click', start);
   pauseBtn.addEventListener('click', pause);
   resetBtn.addEventListener('click', reset);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && running) loop(); });
+
+  // 轻量嵌入式布朗噪音控制条
+  var AMBIENT = [
+    { name: '平静水流', file: 'Calm-Waters-Brown' },
+    { name: '恒定状态', file: 'Constant-State-Brown' },
+    { name: '深海洋流', file: 'Deep-Sea-Current' },
+    { name: '梦境低鸣', file: 'Dreamscape-Drone-Brown' },
+    { name: '感官锚', file: 'Sensory-Anchor-Brown' }
+  ];
+  var ambientAudio = document.getElementById('timer-ambient-audio');
+  var ambientToggle = document.getElementById('timer-ambient-toggle');
+  var ambientStatus = document.getElementById('timer-ambient-status');
+  var ambientVol = document.getElementById('timer-ambient-vol');
+  var ambientVolVal = document.getElementById('timer-ambient-vol-val');
+  var ambientPills = Array.prototype.slice.call(document.querySelectorAll('.ambient-pill'));
+  var ambientIdx = 0;
+  var ambientFallback = false;
+
+  function syncAmbientUI() {
+    var playing = ambientAudio && !ambientAudio.paused;
+    if (ambientToggle) {
+      ambientToggle.textContent = playing ? '❚❚ 暂停环境音' : '▶ 播放环境音';
+      ambientToggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    }
+    if (ambientStatus) {
+      ambientStatus.textContent = playing ? ('播放中 · ' + AMBIENT[ambientIdx].name) : '未开启';
+      ambientStatus.classList.toggle('is-playing', playing);
+    }
+    ambientPills.forEach(function (pill, i) {
+      pill.setAttribute('aria-pressed', String(i === ambientIdx));
+    });
+  }
+  function loadAmbient(autoplay) {
+    if (!ambientAudio) return;
+    ambientFallback = false;
+    var item = AMBIENT[ambientIdx];
+    ambientAudio.src = '../assets/noise/' + item.file + '.mp3';
+    ambientAudio.load();
+    if (autoplay) {
+      var pr = ambientAudio.play();
+      if (pr && pr.catch) pr.catch(function () { syncAmbientUI(); });
+    }
+    syncAmbientUI();
+  }
+  if (ambientAudio) {
+    ambientAudio.volume = (ambientVol ? parseInt(ambientVol.value, 10) : 40) / 100;
+    ambientAudio.addEventListener('error', function () {
+      if (ambientFallback) return;
+      ambientFallback = true;
+      var f = AMBIENT[ambientIdx].file;
+      ambientAudio.src = 'https://image.raads-r.net/brown-noise-edited/' + f + '/' + f + '.mp3';
+      ambientAudio.load();
+    });
+    ambientAudio.addEventListener('play', syncAmbientUI);
+    ambientAudio.addEventListener('pause', syncAmbientUI);
+    ambientPills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        var nextIdx = parseInt(pill.dataset.ambient, 10) || 0;
+        var wasPlaying = !ambientAudio.paused;
+        ambientIdx = nextIdx;
+        loadAmbient(wasPlaying);
+      });
+    });
+    if (ambientToggle) {
+      ambientToggle.addEventListener('click', function () {
+        if (!ambientAudio.getAttribute('src')) loadAmbient(false);
+        if (ambientAudio.paused) {
+          var pr = ambientAudio.play();
+          if (pr && pr.catch) pr.catch(function () { syncAmbientUI(); });
+        } else {
+          ambientAudio.pause();
+        }
+      });
+    }
+    if (ambientVol) {
+      ambientVol.addEventListener('input', function () {
+        ambientAudio.volume = parseInt(ambientVol.value, 10) / 100;
+        if (ambientVolVal) ambientVolVal.textContent = ambientVol.value + '%';
+      });
+    }
+    syncAmbientUI();
+  }
 
   track('tool_page_view', { tool: 'timer' });
 })();

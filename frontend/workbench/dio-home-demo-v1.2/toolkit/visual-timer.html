@@ -10,7 +10,7 @@
 <link rel="icon" href="../assets/favicon-64.png" sizes="64x64" type="image/png" />
 <link rel="stylesheet" href="../tokens.css?v=20261202C" />
 <link rel="stylesheet" href="../patterns.css?v=20261202C" />
-<link rel="stylesheet" href="tool.css?v=20261202D" />
+<link rel="stylesheet" href="tool.css?v=20261207B" />
 <!-- dio:social -->
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="D.I.O" />
@@ -29,9 +29,10 @@
 <link rel="stylesheet" href="../inner-theme.css?v=20261202A" />
 <link rel="stylesheet" href="../header-brand.css?v=20261202C" />
   <link rel="stylesheet" href="../sitenav.css?v=20261202A" />
-  <link rel="stylesheet" href="../site-chrome.css?v=20261202E" />
+  <link rel="stylesheet" href="../site-chrome.css?v=20261207H" />
+  <link rel="stylesheet" href="../text-measure.css?v=20261203B" />
 </head>
-<body class="tkbody toolbody inner-page">
+<body class="tkbody toolbody inner-page dio-text-flow" data-dio-text-flow="">
 
 <a class="skip-link" href="#main">跳到主要内容</a>
 <header class="dio-site-head" data-base="../">
@@ -54,7 +55,8 @@
   <h1 class="p-h1">ADHD 视觉计时器</h1>
   <p class="p-lead">把一段时间显示为逐渐收拢的圆环。先选一个时长，再按下开始；到点后，你可以决定休息、继续或重新设置。</p>
 
-  <section class="timer-panel" aria-label="计时器">
+  <section class="timer-panel" aria-labelledby="timer-panel-heading">
+    <h2 id="timer-panel-heading" class="sr-only">计时器控制面板</h2>
     <div class="dial-wrap">
       <svg class="dial" viewBox="0 0 260 260" aria-hidden="true">
         <circle class="dial-track" cx="130" cy="130" r="112" />
@@ -85,7 +87,38 @@
         <button class="btn btn-secondary btn-lg" id="pause" type="button" disabled>暂停</button>
         <button class="btn btn-ghost" id="reset" type="button">重置</button>
       </div>
+      <div class="timer-complete-banner" id="timer-complete-banner" hidden>
+        <p id="timer-complete-text">这一轮已经结束，可以喝口水或再开一轮。</p>
+        <div class="timer-complete-actions">
+          <button class="btn btn-secondary btn-sm" id="timer-restart-round" type="button">再开一轮</button>
+          <a class="timer-ambient-more" href="brown-noise.html?v=2">去布朗噪音完整版 →</a>
+        </div>
+      </div>
       <p class="timer-hint" id="hint">计时基于时间戳，切到后台再回来也不会走偏。提示音需先点一次「开始」才会响。</p>
+
+      <details class="timer-ambient" id="timer-ambient">
+        <summary>
+          <span>搭配环境音（布朗噪音）</span>
+          <span class="timer-ambient-status" id="timer-ambient-status">未开启</span>
+        </summary>
+        <div class="timer-ambient-body">
+          <div class="timer-ambient-presets" role="group" aria-label="选择背景环境音">
+            <button type="button" class="ambient-pill" data-ambient="0" aria-pressed="true">平静水流</button>
+            <button type="button" class="ambient-pill" data-ambient="1" aria-pressed="false">恒定状态</button>
+            <button type="button" class="ambient-pill" data-ambient="2" aria-pressed="false">深海洋流</button>
+            <button type="button" class="ambient-pill" data-ambient="3" aria-pressed="false">梦境低鸣</button>
+            <button type="button" class="ambient-pill" data-ambient="4" aria-pressed="false">感官锚</button>
+          </div>
+          <div class="timer-ambient-bar">
+            <button type="button" class="btn btn-secondary btn-sm" id="timer-ambient-toggle" aria-pressed="false">▶ 播放环境音</button>
+            <label for="timer-ambient-vol" class="timer-ambient-vol-label">音量</label>
+            <input type="range" id="timer-ambient-vol" min="0" max="100" value="40" />
+            <span class="volume-val" id="timer-ambient-vol-val">40%</span>
+            <a class="timer-ambient-more" href="brown-noise.html?v=2">全部 9 种 →</a>
+          </div>
+          <audio id="timer-ambient-audio" preload="none" loop playsinline></audio>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -105,7 +138,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../toolkit.js"></script>
-<script src="visual-timer.js"></script>
+<script src="visual-timer.js?v=20261207B"></script>
   <script src="../site-chrome.js?v=20261203E"></script>
   <script src="../dimtheme.js?v=20261202A"></script>
 </body>

@@ -125,3 +125,17 @@ html.dio-large-text .sbody.test-page .test-actions {
     height: 9rem;
   }
 }
+
+html.dio-large-text .sbody.age-page .age-tldr {
+  font-size: var(--age-body-size);
+  line-height: 1.85;
+  padding: 14px 18px;
+}
+html.dio-large-text .sbody.age-page .age-detail-fold summary {
+  min-height: 52px;
+  font-size: 16px;
+}
+:root[data-age="senior"].dio-large-text .focus-tag {
+  font-size: 14px;
+  padding: 4px 10px;
+}

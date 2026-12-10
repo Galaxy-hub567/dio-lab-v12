@@ -9,21 +9,25 @@ body.bdbody {
 .bmain { padding-top: var(--sp-6); padding-bottom: var(--sp-9); }
 .bmain .p-lead { max-width: 62ch; margin-bottom: var(--sp-5); }
 .blog-page-status { margin: 0 0 var(--sp-4); color: var(--text-secondary); font-size: 14px; }
+.blog-catalog-page .blog-age-filter { margin-top: 20px; }
 .blog-catalog-page .blog-source-card { min-height: 420px; }
+.blog-return-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: var(--sp-4); }
+.blog-return-actions .guide-back { margin-top: 0; }
 .blog-article-page { padding-bottom: var(--sp-9); }
 .blog-article #blog-article-meta { color: var(--text-muted); font-size: 14px; line-height: 1.6; }
-.pwrap.dio-guide.blog-article-page { max-width: var(--w-display); }
+.pwrap.dio-guide.blog-article-page { max-width: 1080px; }
 .dio-guide article.blog-article { max-width: none; margin-inline: 0; }
-.blog-article-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 250px); grid-template-areas: "header toc" "content toc"; gap: 0 clamp(28px, 5vw, 64px); align-items: start; margin-top: var(--sp-5); }
+.blog-article-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 268px); grid-template-areas: "header toc" "content toc"; gap: 0 clamp(24px, 3.2vw, 40px); align-items: start; margin-top: var(--sp-5); }
 .blog-article-header { grid-area: header; min-width: 0; }
 .blog-article-main { grid-area: content; min-width: 0; }
 .blog-article-content { margin-top: 0; }
 .blog-article-content h2:first-child { margin-top: 0; }
-.blog-article-toc { grid-area: toc; position: sticky; top: calc(var(--dio-head-height, 72px) + 20px); padding: 20px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--paper-soft); }
+.blog-article-toc { grid-area: toc; position: sticky; top: calc(var(--dio-head-height, 72px) + 20px); max-height: calc(100vh - var(--dio-head-height, 72px) - 40px); overflow-y: auto; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--paper-soft); }
 .blog-article-toc h2 { margin: 0 0 10px; color: var(--text); font-size: 18px; }
 .blog-article-toc nav { display: grid; gap: 4px; }
-.blog-article-toc a { display: block; min-height: 40px; padding: 8px 10px; border-radius: 8px; color: var(--text-secondary); font-size: 14px; line-height: 1.5; text-decoration: none; }
+.blog-article-toc a { display: block; min-height: 40px; padding: 8px 12px; border-radius: 8px; color: var(--text-secondary); font-size: 14px; line-height: 1.5; text-decoration: none; transition: background 140ms ease, color 140ms ease; }
 .blog-article-toc a:hover, .blog-article-toc a:focus-visible { background: var(--zone-tint); color: var(--zone-deep); }
+.blog-article-toc a.is-active { background: var(--zone-tint); color: var(--zone-deep); font-weight: 700; box-shadow: inset 3px 0 0 var(--zone-deep); }
 .blog-article-toc a:focus-visible { outline: 2px solid var(--zone-deep); outline-offset: 1px; }
 .blog-article-sources { border-top: 1px solid var(--line); margin-top: var(--sp-5); padding-top: var(--sp-4); color: var(--text-secondary); font-size: var(--fs-small); line-height: 1.7; }
 .blog-article-sources h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
@@ -88,7 +92,7 @@ body.bdbody {
 .brelated b { color: var(--text); font-size: 15px; line-height: 1.5; }
 .bpost-foot .bquiz { align-self: center; }
 
-.bpager { display: flex; gap: var(--sp-2); justify-content: center; margin: var(--sp-7) 0 var(--sp-6); }
+.bpager { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: center; margin: var(--sp-7) 0 var(--sp-6); }
 .bpager-cur, .bpager-x {
   min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text-secondary);
@@ -156,3 +160,87 @@ body.bdbody {
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 .bpost-share.is-done { border-color: var(--zone-deep); color: var(--zone-deep); }
+
+/* 搬迁全文排版增强：内联插图、表格、引用块、分割线与待办勾选框 */
+.blog-article-content h3 { font-size: 18px; line-height: 1.5; margin: 22px 0 10px; color: var(--text); font-weight: 700; }
+.blog-article-content .blog-inline-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 20px 0;
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+}
+.blog-article-content blockquote {
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--zone-deep);
+  border-radius: 0 12px 12px 0;
+  background: var(--zone-tint);
+  color: var(--text);
+}
+.blog-article-content blockquote p:last-child { margin-bottom: 0; }
+.blog-article-content table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 1.65;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  display: block;
+  overflow-x: auto;
+}
+.blog-article-content th,
+.blog-article-content td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.blog-article-content th {
+  background: var(--paper-soft);
+  color: var(--text);
+  font-weight: 700;
+}
+.blog-article-content hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 26px 0;
+}
+.blog-article-content code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--paper-soft);
+  border: 1px solid var(--line);
+  font-size: 0.9em;
+}
+.blog-article-content input[type="checkbox"] {
+  margin-right: 8px;
+  accent-color: var(--zone-deep);
+}
+.blog-article-content a { color: var(--zone-deep); font-weight: 600; }
+.blog-article-readmeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--zone-tint);
+  color: var(--zone-deep);
+  font-size: 13px;
+  font-weight: 650;
+}
+body.dio-text-flow[data-dio-text-flow] .blog-article-page :where(h1, h2, h3, p, ul, ol, li, blockquote, .dio-guide-deck),
+.blog-article-page .dio-guide-body :where(p, ul, ol) {
+  width: auto;
+  max-width: 100%;
+}
+body.dio-text-flow[data-dio-text-flow] .blog-article-header h1 {
+  max-width: 24ch;
+  text-wrap: balance;
+}

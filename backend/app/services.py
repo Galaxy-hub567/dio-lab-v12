@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import inspect as sa_inspect
 from sqlmodel import Session, delete, func, select
 
+from .catalog import get_catalog_summary
 from .database import get_db_dialect_name, measure_db_latency_ms
 from .middleware_security import security_tracker
 from .models import (
@@ -26,6 +27,7 @@ from .models import (
     AuditLog,
     FeedbackMessage,
     GameRecord,
+    InteractionEvent,
     TestSubmission,
     utc_now,
 )
@@ -83,6 +85,7 @@ TABLE_META = [
     ("test_submissions", "分年龄自测答卷表", "UK: submission_id · FK: subject_hash", TestSubmission),
     ("game_records", "五款专注小游戏成绩表", "UK: submission_id · FK: subject_hash", GameRecord),
     ("feedback_messages", "站内反馈与工单表", "FK: subject_hash · 状态机 pending/reviewed/resolved", FeedbackMessage),
+    ("interaction_events", "匿名工具包与交互遥测表", "FK: subject_hash · 计时器/噪音/资源/阅读 180 天清理", InteractionEvent),
     ("admin_users", "管理员账号表", "UK: username · PBKDF2-HMAC-SHA256 200k 轮", AdminUser),
     ("admin_sessions", "管理员安全会话表", "PK: token_hash (SHA-256) · 12h 自动过期", AdminSession),
     ("audit_logs", "高敏操作审计日志表", "不可变审计轨迹（登录/导出/删除/清理/改密）", AuditLog),
@@ -323,6 +326,57 @@ def ensure_demo_seed_if_enabled(session: Session) -> None:
             ),
         ]
     )
+    session.add_all(
+        [
+            InteractionEvent(
+                subject_hash=s1,
+                app_version="v1.2",
+                event_name="tool_complete",
+                page_code="visual-timer",
+                age_group="adult",
+                scene="daily",
+                target_id="25m",
+                duration_sec=1500,
+                meta_json=json.dumps({"ambientTrack": "Calm-Waters-Brown", "restCycle": True}, ensure_ascii=False),
+                created_at=now - timedelta(days=1),
+            ),
+            InteractionEvent(
+                subject_hash=s1,
+                app_version="v1.2",
+                event_name="tool_preset",
+                page_code="brown-noise",
+                age_group="adult",
+                scene="daily",
+                target_id="Dreamscape-Drone-Brown",
+                duration_sec=600,
+                meta_json=json.dumps({"label": "梦境低鸣 Brown"}, ensure_ascii=False),
+                created_at=now - timedelta(hours=18),
+            ),
+            InteractionEvent(
+                subject_hash=s2,
+                app_version="v1.2",
+                event_name="blog_read",
+                page_code="blog-article",
+                age_group="young",
+                scene="eval",
+                target_id="adhd-assessment-for-children-a-parents-guide-to-tools-forms-and-next-steps",
+                duration_sec=420,
+                meta_json="{}",
+                created_at=now - timedelta(hours=10),
+            ),
+            InteractionEvent(
+                subject_hash=s4,
+                app_version="v1.2",
+                event_name="resource_out",
+                page_code="resources",
+                age_group="youth",
+                scene="support",
+                target_id="forest",
+                meta_json="{}",
+                created_at=now - timedelta(hours=5),
+            ),
+        ]
+    )
     session.commit()
 
 
@@ -334,6 +388,7 @@ def purge_expired_records(session: Session, retention_days: int | None = None, d
     expired_tests = session.exec(select(TestSubmission).where(TestSubmission.created_at < cutoff)).all()
     expired_games = session.exec(select(GameRecord).where(GameRecord.created_at < cutoff)).all()
     expired_feedbacks = session.exec(select(FeedbackMessage).where(FeedbackMessage.created_at < cutoff)).all()
+    expired_events = session.exec(select(InteractionEvent).where(InteractionEvent.created_at < cutoff)).all()
     expired_sessions = session.exec(select(AdminSession).where(AdminSession.expires_at < now)).all()
 
     summary = {
@@ -341,6 +396,7 @@ def purge_expired_records(session: Session, retention_days: int | None = None, d
         "expired_tests": len(expired_tests),
         "expired_games": len(expired_games),
         "expired_feedbacks": len(expired_feedbacks),
+        "expired_events": len(expired_events),
         "expired_admin_sessions": len(expired_sessions),
     }
     if dry_run:
@@ -352,6 +408,8 @@ def purge_expired_records(session: Session, retention_days: int | None = None, d
         session.exec(delete(GameRecord).where(GameRecord.created_at < cutoff))
     if expired_feedbacks:
         session.exec(delete(FeedbackMessage).where(FeedbackMessage.created_at < cutoff))
+    if expired_events:
+        session.exec(delete(InteractionEvent).where(InteractionEvent.created_at < cutoff))
     if expired_sessions:
         session.exec(delete(AdminSession).where(AdminSession.expires_at < now))
 
@@ -420,6 +478,24 @@ def serialize_feedback_record(row: FeedbackMessage) -> Dict[str, Any]:
     }
 
 
+def serialize_telemetry_event(row: InteractionEvent) -> Dict[str, Any]:
+    return {
+        "id": row.id,
+        "subject": row.subject_hash,
+        "type": "telemetry",
+        "age": row.age_group,
+        "createdAt": _iso_utc(row.created_at),
+        "payload": {
+            "eventName": row.event_name,
+            "pageCode": row.page_code,
+            "scene": row.scene,
+            "targetId": row.target_id,
+            "durationSec": row.duration_sec,
+            "meta": json.loads(row.meta_json or "{}"),
+        },
+    }
+
+
 def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Dict[str, Any]:
     latency_ms = measure_db_latency_ms(session)
     retention_days = int(os.getenv("DIO_RETENTION_DAYS", "180"))
@@ -427,11 +503,17 @@ def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Di
     tests = session.exec(select(TestSubmission).where(TestSubmission.app_version == app_version)).all()
     games = session.exec(select(GameRecord).where(GameRecord.app_version == app_version)).all()
     feedbacks = session.exec(select(FeedbackMessage).where(FeedbackMessage.app_version == app_version)).all()
+    events = session.exec(select(InteractionEvent).where(InteractionEvent.app_version == app_version)).all()
     active_sessions = session.exec(
         select(func.count()).select_from(AdminSession).where(AdminSession.expires_at > utc_now())
     ).one()
 
-    unique_subjects = {r.subject_hash for r in tests} | {r.subject_hash for r in games} | {r.subject_hash for r in feedbacks}
+    unique_subjects = (
+        {r.subject_hash for r in tests}
+        | {r.subject_hash for r in games}
+        | {r.subject_hash for r in feedbacks}
+        | {r.subject_hash for r in events}
+    )
     uploaded_tests = [t for t in tests if t.research_consent and t.upload_status != "not_uploaded"]
     consent_rate = round((len(uploaded_tests) / len(tests)) * 100, 1) if tests else 0.0
     pending_fb = sum(1 for f in feedbacks if (f.status or "pending") == "pending")
@@ -492,11 +574,11 @@ def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Di
 
     game_perf = []
     game_labels = {
-        "schulte": ("舒尔特方格", "注意力广度"),
+        "schulte": ("舒尔特方格", "视觉搜索"),
         "gonogo": ("红绿灯反应", "冲动抑制"),
         "memory": ("记忆翻牌", "工作记忆"),
-        "stroop": ("颜色干扰", "抗干扰控制"),
-        "breath": ("呼吸气泡", "情绪调节"),
+        "stroop": ("颜色干扰", "抗干扰力"),
+        "breath": ("呼吸气泡", "情绪节律"),
     }
     for code, (cn_name, skill) in game_labels.items():
         items = game_groups.get(code, [])
@@ -548,6 +630,29 @@ def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Di
         st = f.status if f.status in fb_by_status else "pending"
         fb_by_status[st] += 1
 
+    # 汇总工具包与站内交互遥测洞察
+    ev_by_name: Dict[str, int] = defaultdict(int)
+    ev_by_scene: Dict[str, int] = {"intro": 0, "eval": 0, "daily": 0, "support": 0}
+    ev_targets: Dict[str, int] = defaultdict(int)
+    toolkit_focus_sec = 0
+    toolkit_completions = 0
+    for ev in events:
+        ev_by_name[ev.event_name] += 1
+        if ev.scene in ev_by_scene:
+            ev_by_scene[ev.scene] += 1
+        if ev.target_id:
+            ev_targets[ev.target_id] += 1
+        if ev.page_code in ("visual-timer", "brown-noise") and ev.duration_sec:
+            toolkit_focus_sec += ev.duration_sec
+        if ev.event_name == "tool_complete":
+            toolkit_completions += 1
+
+    top_targets = [
+        {"targetId": k, "count": v}
+        for k, v in sorted(ev_targets.items(), key=lambda x: (-x[1], x[0]))[:8]
+    ]
+    catalog_summary = get_catalog_summary()
+
     bind = session.get_bind()
     insp = sa_inspect(bind)
     tables_info = []
@@ -577,6 +682,7 @@ def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Di
             "totalGames": len(games),
             "totalFeedbacks": len(feedbacks),
             "pendingFeedbacks": pending_fb,
+            "totalEvents": len(events),
             "activeAdminSessions": active_sessions,
             "retentionDays": retention_days,
         },
@@ -585,6 +691,15 @@ def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Di
         "gamePerformance": game_perf,
         "feedbackByTopic": fb_by_topic,
         "feedbackByStatus": fb_by_status,
+        "contentCatalog": catalog_summary["counts"],
+        "telemetryInsights": {
+            "totalEvents": len(events),
+            "toolkitCompletions": toolkit_completions,
+            "toolkitFocusMinutes": round(toolkit_focus_sec / 60.0, 1),
+            "byEventName": dict(ev_by_name),
+            "byScene": ev_by_scene,
+            "topTargets": top_targets,
+        },
         "databaseInspector": {
             "dialect": get_db_dialect_name(bind),
             "latencyMs": latency_ms,
@@ -673,6 +788,26 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
                     r.topic,
                     r.status or "pending",
                     sanitize_csv_cell(r.message),
+                    sanitize_csv_cell(json.dumps(ser["payload"], ensure_ascii=False)),
+                ]
+            )
+
+    if scope == "telemetry":
+        for r in session.exec(
+            select(InteractionEvent).where(InteractionEvent.app_version == app_version).order_by(InteractionEvent.created_at.desc())
+        ).all():
+            ser = serialize_telemetry_event(r)
+            writer.writerow(
+                [
+                    "telemetry",
+                    r.id,
+                    r.app_version,
+                    r.subject_hash[:12],
+                    ser["createdAt"],
+                    r.age_group or "",
+                    f"{r.page_code}/{r.event_name}",
+                    r.scene or "",
+                    sanitize_csv_cell(f"{r.target_id or ''} ({r.duration_sec or 0}s)"),
                     sanitize_csv_cell(json.dumps(ser["payload"], ensure_ascii=False)),
                 ]
             )

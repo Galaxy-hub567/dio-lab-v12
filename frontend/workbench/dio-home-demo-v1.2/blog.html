@@ -8,17 +8,18 @@
   <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png" />
   <link rel="stylesheet" href="tokens.css?v=20261202C" />
   <link rel="stylesheet" href="patterns.css?v=20261202C" />
-  <link rel="stylesheet" href="resources.css?v=20261203B" />
-  <link rel="stylesheet" href="blog.css?v=20261203D" />
+  <link rel="stylesheet" href="resources.css?v=20261207G" />
+  <link rel="stylesheet" href="blog.css?v=20261207G" />
   <link rel="stylesheet" href="common-pages.css?v=20261203A" />
   <link rel="stylesheet" href="inner-theme.css?v=20261202A" />
   <link rel="stylesheet" href="header-brand.css?v=20261202C" />
-  <link rel="stylesheet" href="site-chrome.css?v=20261202E" />
+  <link rel="stylesheet" href="site-chrome.css?v=20261207H" />
   <link rel="stylesheet" href="sitenav.css?v=20261203B" />
   <link rel="stylesheet" href="dimtheme.css?v=20261203A" />
   <script>try{if(localStorage.getItem('dio.dim')==='1')document.documentElement.classList.add('dim')}catch(e){}</script>
+  <link rel="stylesheet" href="text-measure.css?v=20261203B" />
 </head>
-<body class="rdbody bdbody inner-page">
+<body class="rdbody bdbody inner-page dio-text-flow" data-dio-text-flow="">
   <a class="skip-link" href="#main">跳到主要内容</a>
   <header class="dio-site-head" data-base="">
     <div class="dio-head-inner">
@@ -39,7 +40,28 @@
 
     <h1 class="p-h1">博客文章</h1>
     <p class="p-lead">从评估流程到日常支持，按主题阅读 D.I.O 整理的 ADHD 文章。</p>
-    <section id="blog-catalog" aria-label="博客文章目录">
+    <section id="blog-catalog" aria-labelledby="blog-catalog-heading">
+      <h2 id="blog-catalog-heading" class="sr-only">文章列表</h2>
+      <div class="resource-age-filter blog-age-filter" role="group" aria-label="按年龄段筛选">
+        <span class="resource-nav-fluid" aria-hidden="true"></span>
+        <button type="button" data-blog-age="all" aria-pressed="true">全部</button>
+        <button type="button" data-blog-age="young" aria-pressed="false">幼儿</button>
+        <button type="button" data-blog-age="youth" aria-pressed="false">青少年</button>
+        <button type="button" data-blog-age="adult" aria-pressed="false">成人</button>
+        <button type="button" data-blog-age="senior" aria-pressed="false">老年</button>
+      </div>
+      <div class="resource-filter-tools blog-filter-bar" id="blog-filter-bar">
+        <div class="resource-scene-filter" role="group" aria-label="按阅读场景筛选">
+          <button type="button" data-blog-scene="all" aria-pressed="true">全部主题</button>
+          <button type="button" data-blog-scene="intro" aria-pressed="false">入门科普</button>
+          <button type="button" data-blog-scene="eval" aria-pressed="false">评估与准备</button>
+          <button type="button" data-blog-scene="daily" aria-pressed="false">日常策略</button>
+          <button type="button" data-blog-scene="support" aria-pressed="false">筛查与支持</button>
+        </div>
+        <div class="resource-search-wrap">
+          <input type="search" id="blog-search" class="resource-search" placeholder="搜索文章标题或关键词…" aria-label="搜索博客文章" />
+        </div>
+      </div>
       <p class="blog-page-status" id="blog-page-status" role="status" aria-live="polite"></p>
       <div class="rgrid" id="blog-catalog-grid"></div>
       <nav class="bpager" id="blog-pagination" aria-label="博客目录分页"></nav>
@@ -51,7 +73,7 @@
     <p>D.I.O 提供 ADHD 科普、参考问卷和支持工具。问卷与小游戏结果不能用于诊断。有持续影响日常生活的困扰时，可以与具备资质的专业人员讨论。</p>
     <nav aria-label="隐私和服务"><a href="privacy.html">隐私策略</a><a href="terms.html">服务条款</a><a href="contact.html">联系我们</a></nav>
   </footer>
-  <script src="resources/blog-index.js?v=20261203D"></script>
+  <script src="resources/blog-index.js?v=20261207G"></script>
   <script src="site-chrome.js?v=20261203E"></script>
   <script src="dimtheme.js?v=20261203A"></script>
 </body>

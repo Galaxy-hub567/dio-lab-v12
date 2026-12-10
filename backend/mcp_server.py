@@ -1,17 +1,19 @@
 """
 D.I.O Lab v1.2 数据管理 MCP Server（落地 Stanford CS146S Week 2 Agent 工程规范）
-提供 4 个强类型、裁剪输出、自带 dry_run 安全刹车的 MCP 工具：
-1. get_collection_overview —— 多维科研统计概览
-2. list_feedback_inbox     —— 按分类/工单状态查看站内反馈
-3. list_audit_trail        —— 查看管理员高敏操作审计日志
-4. cleanup_expired_records —— 180 天留存清理（默认 dry_run=True 安全预演）
+提供 5 个强类型、裁剪输出、自带 dry_run 安全刹车的 MCP 工具：
+1. get_collection_overview   —— 多维科研统计与科普资产概览
+2. list_feedback_inbox       —— 按分类/工单状态查看站内反馈
+3. list_audit_trail          —— 查看管理员高敏操作审计日志
+4. search_dio_knowledge_base —— 全文检索 39 篇中文 ADHD 长文与 20 项精选资源
+5. cleanup_expired_records   —— 180 天留存清理（默认 dry_run=True 安全预演）
 """
 from typing import Any, Dict, Literal
 from fastmcp import FastMCP
 from sqlmodel import Session, func, select
 
 import app.database as db
-from app.models import AnonymousSubject, AuditLog, FeedbackMessage, GameRecord, TestSubmission
+from app.catalog import get_catalog_summary, search_catalog
+from app.models import AnonymousSubject, AuditLog, FeedbackMessage, GameRecord, InteractionEvent, TestSubmission
 from app.services import ensure_default_admin, purge_expired_records
 
 mcp = FastMCP(
@@ -58,6 +60,10 @@ def get_collection_overview(app_version: str = "v1.2") -> Dict[str, Any]:
             .select_from(FeedbackMessage)
             .where(FeedbackMessage.app_version == app_version, FeedbackMessage.status == "pending")
         ).one()
+        events = s.exec(
+            select(func.count()).select_from(InteractionEvent).where(InteractionEvent.app_version == app_version)
+        ).one()
+        catalog_counts = get_catalog_summary()["counts"]
         return {
             "app_version": app_version,
             "anonymous_subjects": subjects,
@@ -66,6 +72,13 @@ def get_collection_overview(app_version: str = "v1.2") -> Dict[str, Any]:
             "completed_games": games,
             "feedback_messages": feedbacks,
             "pending_feedbacks": pending_fb,
+            "interaction_events": events,
+            "knowledge_base": {
+                "articles": catalog_counts["articles"],
+                "total_article_chars": catalog_counts["totalArticleChars"],
+                "resources": catalog_counts["resources"],
+                "soundscapes": catalog_counts["soundscapes"],
+            },
         }
 
 
@@ -122,6 +135,18 @@ def list_audit_trail(limit: int = 20) -> Dict[str, Any]:
                 for r in rows
             ],
         }
+
+
+@mcp.tool(annotations={"readOnlyHint": True})
+def search_dio_knowledge_base(
+    query: str = "",
+    age: Literal["all", "young", "youth", "adult", "senior"] = "all",
+    scene: Literal["all", "intro", "eval", "daily", "support"] = "all",
+    limit: int = 8,
+) -> Dict[str, Any]:
+    """全文检索 D.I.O Lab 39 篇中文 ADHD 科普长文与 20 项精选外部资源（自动裁剪输出片段）。"""
+    capped = max(1, min(limit, 20))
+    return search_catalog(q=query, age=age, scene=scene, item_type="all", limit=capped)
 
 
 @mcp.tool

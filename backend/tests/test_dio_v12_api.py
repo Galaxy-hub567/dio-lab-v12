@@ -269,7 +269,7 @@ def test_analytics_feedback_triage_export_batch_delete_audit_and_docs(client: Te
     assert ref_res.status_code == 200
     assert "Scalar" in ref_res.text
 
-    # 2. 登录并校验多维分析聚合 + 7 张表实时 Schema 探针
+    # 2. 登录并校验多维分析聚合 + 8 张表实时 Schema 探针 + 知识库资产与交互遥测
     token = client.post("/api/dio-data/admin/login", json={"username": "admin", "password": "test-pass-2026"}).json()["token"]
     headers = {"Authorization": f"Bearer {token}"}
 
@@ -280,9 +280,13 @@ def test_analytics_feedback_triage_export_batch_delete_audit_and_docs(client: Te
     assert an["kpi"]["totalTests"] == 4
     assert an["kpi"]["totalGames"] == 5
     assert an["kpi"]["totalFeedbacks"] == 2
+    assert an["kpi"]["totalEvents"] == 4
     assert len(an["dailyTrend"]) == 14
     assert len(an["gamePerformance"]) == 5
-    assert len(an["databaseInspector"]["tables"]) == 7
+    assert len(an["databaseInspector"]["tables"]) == 8
+    assert an["contentCatalog"]["articles"] == 39
+    assert an["telemetryInsights"]["toolkitCompletions"] == 1
+    assert an["telemetryInsights"]["toolkitFocusMinutes"] == 35.0
 
     # 3. 反馈工单状态流转（pending -> resolved + 备注）
     records = client.get("/api/dio-data/admin?appVersion=v1.2", headers=headers).json()["items"]
@@ -305,6 +309,11 @@ def test_analytics_feedback_triage_export_batch_delete_audit_and_docs(client: Te
     json_res = client.get("/api/dio-data/admin/export?appVersion=v1.2&format=json&scope=game", headers=headers)
     assert json_res.status_code == 200
     assert json_res.json()["counts"]["games"] == 5
+
+    tele_csv = client.get("/api/dio-data/admin/export?appVersion=v1.2&format=csv&scope=telemetry", headers=headers)
+    assert tele_csv.status_code == 200
+    assert tele_csv.text.startswith("\ufeff")
+    assert "visual-timer/tool_complete" in tele_csv.text
 
     # 5. 批量删除与 180 天 Dry-Run 预演
     game_items = [x for x in records if x["type"] == "game"][:2]
@@ -373,3 +382,151 @@ def test_idempotent_schema_migration_on_legacy_feedback_table(tmp_path: Path):
         row = conn.execute(text("SELECT status, message FROM feedback_messages WHERE id = 1")).first()
         assert row == ("pending", "存量旧数据")
     eng.dispose()
+
+
+def test_catalog_summary_fulltext_search_article_detail_and_mcp(client: TestClient):
+    """验证 39 篇长文（13 万+ 字）、20 项外部资源、9 轨音景与 32 张水彩卡片的服务端检索与 MCP 查询"""
+    summary = client.get("/api/dio-data/catalog/summary")
+    assert summary.status_code == 200
+    sc = summary.json()["counts"]
+    assert sc["articles"] == 39
+    assert sc["totalArticleChars"] >= 100000
+    assert sc["resources"] == 20
+    assert sc["soundscapes"] == 9
+    assert sc["visualTimerEmbeddedTracks"] == 5
+    assert sc["watercolorCards"] >= 32
+    assert sc["blogIllustrations"] >= 100
+
+    # 全文检索：命中文章正文与外部 Discord 社区
+    sr = client.get("/api/dio-data/catalog/search?q=多巴胺&limit=10")
+    assert sr.status_code == 200
+    sdata = sr.json()
+    assert sdata["total"] >= 2
+    types_hit = {it["itemType"] for it in sdata["items"]}
+    assert {"blog", "resource"}.issubset(types_hit)
+
+    # 组合过滤：按年龄段与场景筛选
+    sr_young = client.get("/api/dio-data/catalog/search?age=young&scene=eval&type=blog")
+    assert sr_young.status_code == 200
+    assert sr_young.json()["total"] >= 1
+    assert all("young" in it["ages"] and "eval" in it["scenes"] for it in sr_young.json()["items"])
+
+    # 单篇长文结构化详情 + 404 防护
+    slug = "adult-adhd-self-report-scale-asrs-v1-1-scoring-and-interpretation-guide"
+    art = client.get(f"/api/dio-data/catalog/articles/{slug}")
+    assert art.status_code == 200
+    ad = art.json()
+    assert ad["charCount"] > 1500
+    assert ad["readingMinutes"] >= 4
+    assert len(ad["headings"]) >= 3
+    assert len(ad["references"]) >= 1
+    assert len(ad["relatedArticles"]) >= 1
+
+    assert client.get("/api/dio-data/catalog/articles/not-a-real-slug").status_code == 404
+
+    # 验证新增第 5 个 MCP 工具 search_dio_knowledge_base
+    from mcp_server import search_dio_knowledge_base
+    mcp_res = search_dio_knowledge_base(query="ASRS", age="adult", limit=5)
+    assert mcp_res["total"] >= 1
+
+
+def test_telemetry_ingestion_privacy_erasure_and_retention(client: TestClient):
+    """验证交互遥测批量写入、隐私一键物理擦除与 180 天超期自动清理"""
+    from datetime import timedelta
+    from app.models import AnonymousSubject, InteractionEvent, utc_now
+    from app.services import purge_expired_records
+
+    anon_id = "tele-browser-uuid-9901"
+    r = client.post(
+        "/api/dio-data/telemetry",
+        json={
+            "anonymousId": anon_id,
+            "appVersion": "v1.2",
+            "events": [
+                {
+                    "eventName": "tool_complete",
+                    "pageCode": "visual-timer",
+                    "age": "adult",
+                    "scene": "daily",
+                    "targetId": "25m",
+                    "durationSec": 1500,
+                    "meta": {"ambientTrack": "Calm-Waters-Brown"},
+                },
+                {
+                    "eventName": "tool_preset",
+                    "pageCode": "brown-noise",
+                    "age": "adult",
+                    "scene": "daily",
+                    "targetId": "Dreamscape-Drone-Brown",
+                    "durationSec": 300,
+                },
+            ],
+        },
+    )
+    assert r.status_code == 201
+    assert r.json()["ingested"] == 2
+
+    health = client.get("/api/dio-data/health").json()
+    assert health["database"]["tableCount"] == 8
+    assert health["counts"]["interactionEvents"] == 2
+
+    # 撤回同意并物理擦除：interaction_events 与 anonymous_subjects 必须彻底清空
+    erase = client.request("DELETE", "/api/dio-data/own", json={"anonymousId": anon_id, "appVersion": "v1.2"})
+    assert erase.status_code == 200
+    with Session(db_module.engine) as s:
+        assert s.exec(select(InteractionEvent)).all() == []
+        assert s.exec(select(AnonymousSubject)).all() == []
+
+    # 测试 180 天超期交互事件清理（Dry-Run 与真实删除）
+    client.post(
+        "/api/dio-data/telemetry",
+        json={
+            "anonymousId": "tele-old-user-01",
+            "appVersion": "v1.2",
+            "events": [{"eventName": "blog_read", "pageCode": "blog-article", "targetId": "demo-slug", "durationSec": 120}],
+        },
+    )
+    with Session(db_module.engine) as s:
+        ev = s.exec(select(InteractionEvent)).first()
+        ev.created_at = utc_now() - timedelta(days=190)
+        s.add(ev)
+        s.commit()
+
+        dry = purge_expired_records(s, retention_days=180, dry_run=True)
+        assert dry["expired_events"] == 1
+        real = purge_expired_records(s, retention_days=180, dry_run=False)
+        assert real["expired_events"] == 1
+        assert s.exec(select(InteractionEvent)).all() == []
+
+
+def test_synced_dec7_frontend_watercolor_assets_and_gzip(client: TestClient):
+    """验证同步后的 12/7 前端页面、水彩卡片 WebP、动态博客封面与 GZip 大文件压缩"""
+    for path in (
+        "/workbench/dio-home-demo-v1.2/index.html",
+        "/workbench/dio-home-demo-v1.2/resources.html",
+        "/workbench/dio-home-demo-v1.2/blog.html",
+        "/workbench/dio-home-demo-v1.2/toolkit/visual-timer.html",
+        "/workbench/dio-home-demo-v1.2/toolkit/brown-noise.html",
+        "/workbench/dio-home-demo-v1.2/collect.html",
+    ):
+        res = client.get(path)
+        assert res.status_code == 200
+
+    # 验证新增水彩插画与动态博客封面 WebP 返回 200 且带有长效浏览器缓存头
+    for img in (
+        "/workbench/dio-home-demo-v1.2/assets/card-art/items/adult.webp",
+        "/workbench/dio-home-demo-v1.2/assets/card-art/items/visual-timer.webp",
+        "/workbench/dio-home-demo-v1.2/assets/card-art/items/blog-intro.webp",
+    ):
+        r_img = client.get(img)
+        assert r_img.status_code == 200
+        assert "max-age=86400" in r_img.headers.get("Cache-Control", "")
+
+    # 验证 478KB 的 blog-posts.js 启用 GZip 压缩传输
+    r_js = client.get(
+        "/workbench/dio-home-demo-v1.2/resources/blog-posts.js?v=20261207C",
+        headers={"Accept-Encoding": "gzip"},
+    )
+    assert r_js.status_code == 200
+    assert r_js.headers.get("content-encoding") == "gzip"
+    assert "max-age=86400" in r_js.headers.get("Cache-Control", "")

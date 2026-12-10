@@ -21,11 +21,11 @@
 
 | 入口名称 | 公网 HTTPS 地址 | 核心看点 |
 | --- | --- | --- |
-| **匿名科研数据工作台（`/collect`）** | https://dio-lab-v12.onrender.com/collect | **全新旗舰工作台**：KPI 总览大屏、14 天趋势与年龄分布纯 SVG 交互图表、滑出式 12 题答卷抽屉、反馈工单流、7 表实时 Schema 探针、Excel CSV/JSON 导出、Dry-Run 180 天清理、操作审计日志与明暗模式（测试账号：`admin` / `dio2026admin`） |
-| **品牌化 Swagger 调试台（`/docs`）** | https://dio-lab-v12.onrender.com/docs | D.I.O Lab 视觉定制版 OpenAPI 3.1 调试中心，按 4 大业务域分组，内置全部请求示例与持久化 `Authorize` 令牌支持 |
+| **匿名科研数据工作台（`/collect`）** | https://dio-lab-v12.onrender.com/collect | **全新旗舰工作台**：KPI 总览大屏、14 天趋势与年龄分布纯 SVG 交互图表、滑出式 12 题答卷抽屉、反馈工单流、**科普知识库全文检索试验台与工具包交互遥测**、8 表实时 Schema 探针、Excel CSV/JSON 导出、Dry-Run 180 天清理、操作审计日志与明暗模式（测试账号：`admin` / `dio2026admin`） |
+| **品牌化 Swagger 调试台（`/docs`）** | https://dio-lab-v12.onrender.com/docs | D.I.O Lab 视觉定制版 OpenAPI 3.1 调试中心，按 5 大业务域分组，内置全部请求示例与持久化 `Authorize` 令牌支持 |
 | **Scalar 现代三栏文档（`/reference`）** | https://dio-lab-v12.onrender.com/reference | 现代化开发者 API 参考文档，自动生成 `curl` / `Python httpx` / `JavaScript` 调用代码 |
-| **D.I.O Lab v1.2 网站前台** | https://dio-lab-v12.onrender.com/ | 含四年龄分区、12 题参考问卷、五款专注力小游戏、视觉计时器、棕色噪音与 39 篇科普文章 |
-| **数据库实时健康探针** | https://dio-lab-v12.onrender.com/api/dio-data/health | 实时返回 PostgreSQL 连接延迟（ms）、7 张表统计计数与 180 天留存策略配置 |
+| **D.I.O Lab v1.2 网站前台** | https://dio-lab-v12.onrender.com/ | 含四年龄分区（TL;DR 折叠导读）、32 张水彩插画卡片、12 题参考问卷、五款专注小游戏、内置布朗噪音的视觉计时器与 39 篇 13 万+ 字完整科普长文 |
+| **数据库实时健康探针** | https://dio-lab-v12.onrender.com/api/dio-data/health | 实时返回 PostgreSQL 连接延迟（ms）、8 张表统计计数、知识库资产清单与 180 天留存策略配置 |
 
 > **免费实例唤醒提示**：线上 Web 实例托管在 Render Free 计划（数据库采用永久免费的 Neon Serverless PostgreSQL），若连续 15 分钟无访问会自动休眠，首次访问约需 30 秒唤醒，唤醒后全站秒开且数据永久保存。
 
@@ -33,7 +33,10 @@
 
 ## 二、核心工程亮点
 
-- **7 张规范化关系型数据表 + 线上无损迁移**：涵盖匿名主体、分年龄答卷、五款专注小游戏、反馈工单、管理员账号、安全会话与不可变审计日志；应用启动时自动探测存量 PostgreSQL / SQLite 列结构并安全增量迁移（详见 [`docs/DATABASE_DESIGN.md`](./docs/DATABASE_DESIGN.md)）。
+- **8 张规范化关系型数据表 + 线上无损迁移**：涵盖匿名主体、分年龄答卷、五款专注小游戏、反馈工单、**工具包与站内交互遥测（`interaction_events`）**、管理员账号、安全会话与不可变审计日志；应用启动时自动探测存量 PostgreSQL / SQLite 列结构并安全增量迁移（详见 [`docs/DATABASE_DESIGN.md`](./docs/DATABASE_DESIGN.md)）。
+- **科普知识库全文检索引擎 + GZip / 缓存加速（[`catalog.py`](./backend/app/catalog.py)）**：
+  - 自动解析并索引同步后的 39 篇中文 ADHD 完整长文（13 万+ 字）、20 项精选外部资源、9 轨布朗噪音与 32 张水彩 WebP 卡片，提供毫秒级服务端全文检索与结构化章节/参考文献 API；
+  - 启用 `GZipMiddleware`（将 478 KB 的 `blog-posts.js` 压缩约 75%）、长效静态缓存头与精准的音频回退源 CSP 放行。
 - **7 层企业级主动安全与反爬虫防护（[`middleware_security.py`](./backend/app/middleware_security.py)）**：
   - **应用层 WAF 与反爬虫**：自动拦截 `/.env`、`/.git`、`/wp-login.php`、`../` 路径穿越（触发 10 分钟 IP 封禁）与 `sqlmap`/`nikto`/`Scrapy`/`GPTBot`/`CCBot`/裸脚本抓取，配合 `/robots.txt` 与 `X-Robots-Tag: noindex`；
   - **多级滑动窗口限流 & 防爆破锁定**：登录 5 次失败自动锁定 15 分钟并写入 `audit_logs`，常量时间校验防账号枚举，按路由分级限流防刷库与 DDoS；
@@ -52,13 +55,14 @@
 
 ---
 
-## 三、关系型数据库 ER 架构（7 张核心表）
+## 三、关系型数据库 ER 架构（8 张核心表）
 
 ```mermaid
 erDiagram
     ANONYMOUS_SUBJECTS ||--o{ TEST_SUBMISSIONS : "subject_hash"
     ANONYMOUS_SUBJECTS ||--o{ GAME_RECORDS : "subject_hash"
     ANONYMOUS_SUBJECTS ||--o{ FEEDBACK_MESSAGES : "subject_hash"
+    ANONYMOUS_SUBJECTS ||--o{ INTERACTION_EVENTS : "subject_hash"
     ADMIN_USERS ||--o{ ADMIN_SESSIONS : "admin_id"
 
     ANONYMOUS_SUBJECTS {
@@ -98,6 +102,16 @@ erDiagram
         text admin_note
         datetime created_at
     }
+    INTERACTION_EVENTS {
+        int id PK
+        varchar subject_hash FK
+        varchar event_name "tool_complete | tool_preset | resource_out | blog_read"
+        varchar page_code "visual-timer | brown-noise | resources | blog-article"
+        varchar scene "intro | eval | daily | support"
+        varchar target_id
+        int duration_sec
+        datetime created_at
+    }
     ADMIN_USERS {
         int id PK
         varchar username UK
@@ -121,24 +135,26 @@ erDiagram
 
 ---
 
-## 四、全部 14 个 REST API 接口矩阵
+## 四、全部 18 个 REST API 接口矩阵
 
 | 业务域 | 方法与路径 | 功能说明 | 鉴权 |
 | --- | --- | --- | --- |
-| **系统观测** | `GET /api/dio-data/health` | 返回数据库方言、实时延迟（ms）与 7 表统计 | 公开 |
+| **系统观测** | `GET /api/dio-data/health` | 返回数据库方言、实时延迟（ms）、8 表统计与知识库资产计数 | 公开 |
 | **客户端采集** | `POST /api/dio-data/submit` | 统一提交匿名答卷、五款游戏成绩（自动计算派生指标）与反馈 | 公开 |
+| **交互遥测** | `POST /api/dio-data/telemetry` | 批量上报视觉计时器、布朗噪音、资源筛选与长文阅读匿名事件（受隐私擦除与 180 天清理约束） | 公开 |
+| **知识库检索** | `GET /api/dio-data/catalog/summary` · `.../search` · `.../articles/{slug}` | 资产清单、39 篇长文（13 万+ 字）与 20 项资源服务端全文检索、单篇结构化详情与参考文献 | 公开 |
 | **用户隐私权** | `POST /api/dio-data/own/tests` | 自测页「我的答卷」按匿名 ID 查询历史记录 | `anonymousId` |
-| **用户隐私权** | `DELETE /api/dio-data/own` | 隐私政策页一键物理擦除该浏览器全部云端记录 | `anonymousId` |
+| **用户隐私权** | `DELETE /api/dio-data/own` | 隐私政策页一键物理擦除该浏览器全部云端记录（含答卷/游戏/反馈/遥测） | `anonymousId` |
 | **管理员认证** | `POST /api/dio-data/admin/login` | 校验 PBKDF2 密码哈希并签发 12 小时 Bearer Token | 账号密码 |
 | **管理员认证** | `POST /api/dio-data/admin/logout` | 主动退出并吊销当前 Bearer 令牌 | Bearer |
 | **管理员认证** | `POST /api/dio-data/admin/change-password` | 校验旧密码安全轮换新密码并吊销其他设备会话 | Bearer |
 | **数据管理** | `GET /api/dio-data/admin` | 拉取全站匿名归档记录（支持 `search` 检索与自动 180 天清理） | Bearer |
-| **分析洞察** | `GET /api/dio-data/admin/analytics` | 返回 KPI、14 天趋势、年龄分布、游戏均值与 7 表实时 Schema 探针 | Bearer |
+| **分析洞察** | `GET /api/dio-data/admin/analytics` | 返回 KPI、14 天趋势、年龄分布、游戏均值、知识库与工具包遥测及 8 表 Schema 探针 | Bearer |
 | **工单治理** | `PATCH /api/dio-data/admin/feedback/{id}` | 更新反馈工单状态（待处理 / 已阅 / 已解决）与内部备注 | Bearer |
 | **记录删除** | `DELETE /api/dio-data/admin/record` | 精确删除单条指定记录并记录审计日志 | Bearer |
 | **批量治理** | `POST /api/dio-data/admin/records/batch-delete` | 事务级批量删除多条选中记录 | Bearer |
-| **科研导出** | `GET /api/dio-data/admin/export` | 一键导出 Excel UTF-8 BOM CSV 或结构化 JSON 匿名数据集 | Bearer |
-| **留存与审计** | `POST /api/dio-data/admin/retention-cleanup` · `GET .../audit-logs` | 180 天留存策略 `dry_run` 安全预演/清理与不可变审计日志查询 | Bearer |
+| **科研导出** | `GET /api/dio-data/admin/export` | 一键导出 Excel UTF-8 BOM CSV 或结构化 JSON（支持 `all/test/game/feedback/telemetry`） | Bearer |
+| **留存与审计** | `POST /api/dio-data/admin/retention-cleanup` · `GET .../audit-logs` · `GET .../security-status` | 180 天留存 `dry_run` 预演/清理、不可变审计日志与 7 层 WAF 实时安全态势 | Bearer |
 
 ---
 

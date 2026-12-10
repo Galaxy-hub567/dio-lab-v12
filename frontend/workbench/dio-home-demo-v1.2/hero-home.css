@@ -28,11 +28,15 @@
 .hero-min .hero-inner {
   position: relative;
   z-index: 1;
+  padding-block: 16px 24px;
+}
+.hero-split.wrap {
+  max-width: 1280px;
 }
 .hero-min .hero-top {
   display: block;
   width: 100%;
-  padding-top: clamp(24px, 8vh, 88px);
+  padding-top: clamp(8px, 3vh, 32px);
 }
 .hero-min .hero-intro {
   width: 100%;
@@ -40,30 +44,74 @@
   margin: 0;
 }
 .hero-min .hero-name {
-  margin: 0 0 20px;
-  font-size: clamp(34px, 4.2vw, 54px);
+  margin: 0 0 14px;
+  font-size: clamp(32px, 3.8vw, 48px);
   line-height: 1.18;
 }
 .hero-min .hero-name-cn {
-  margin-left: 18px;
-  font-size: clamp(14px, 1.4vw, 17px);
+  margin-left: 16px;
+  font-size: clamp(14px, 1.35vw, 16px);
   letter-spacing: .1em;
   vertical-align: .16em;
 }
 .hero-min .hero-desc {
-  width: 85.7142857%;
-  max-width: none;
+  width: auto;
+  max-width: 66ch;
   margin: 0;
-  font-size: clamp(18px, 1.7vw, 22px);
-  line-height: 1.75;
+  font-size: clamp(16px, 1.45vw, 19px);
+  line-height: 1.72;
 }
 .hero-min .hero-meta {
-  margin-top: 20px;
+  margin-top: 14px;
   font-size: 14px;
+}
+.hero-min .hero-briefs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: clamp(22px, 3.5vh, 36px);
+}
+.hero-min .hero-briefs > li {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+.hero-min .hero-briefs .brief {
+  width: 100%;
+  padding: 18px 18px 20px;
+  border-radius: 24px;
+  gap: 6px;
+}
+.hero-min .hero-briefs .brief .dio-card-art {
+  aspect-ratio: 16 / 10.5;
+  margin-bottom: 8px;
+  border-radius: 14px;
+}
+.hero-min .hero-briefs .brief-top {
+  gap: 8px;
+}
+.hero-min .hero-briefs .brief-num {
+  font-size: 12.5px;
+}
+.hero-min .hero-briefs .brief-name {
+  font-size: 19px;
+  line-height: 1.35;
+}
+.hero-min .hero-briefs .brief-age {
+  font-size: 13px;
+}
+.hero-min .hero-briefs .brief-need {
+  margin-top: 4px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.hero-min .hero-split .hero-hint,
+.hero-min .hero-hint {
+  margin-top: 20px;
 }
 
 @media (max-width: 1023px) {
-  .hero-min .hero-top { padding-top: clamp(20px, 5vh, 48px); }
+  .hero-min .hero-top { padding-top: clamp(16px, 4vh, 36px); }
+  .hero-min .hero-briefs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .hero-watermark {
     top: 42%;
     right: -50px;
@@ -74,6 +122,11 @@
 }
 @media (max-width: 767px) {
   .hero-min .hero-top { padding-top: 12px; }
+  .hero-min .hero-briefs { gap: 12px; }
+  .hero-min .hero-briefs .brief { padding: 14px; border-radius: 18px; }
+  .hero-min .hero-briefs .brief-name { font-size: 17px; }
+  .hero-min .hero-briefs .brief-age { font-size: 12px; }
+  .hero-min .hero-briefs .brief-need { font-size: 13.5px; }
   .hero-watermark {
     top: 20%;
     right: -76px;
@@ -82,7 +135,7 @@
     transform: translateY(-50%) rotate(-8deg);
   }
   .hero-min .hero-name {
-    width: 75%;
+    width: 100%;
     margin-bottom: 16px;
     font-size: clamp(30px, 8vw, 38px);
   }
@@ -94,11 +147,14 @@
     vertical-align: 0;
   }
   .hero-min .hero-desc {
-    width: 85.7142857%;
+    width: 100%;
     font-size: 16px;
     line-height: 1.75;
   }
   .hero-min .hero-meta { margin-top: 14px; font-size: 13px; }
+}
+@media (max-width: 440px) {
+  .hero-min .hero-briefs { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-watermark { transition: none; }

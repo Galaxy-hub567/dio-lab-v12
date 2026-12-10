@@ -91,6 +91,8 @@
     var st = pageStations();
     var y = window.scrollY || 0;
     var vh = window.innerHeight || 1;
+    var maxScroll = document.documentElement.scrollHeight - vh;
+    if (Number.isFinite(st[2]) && maxScroll > 0 && y >= maxScroll - 2) return 2;
     if (y < st[1] * 0.5) return 0;
     if (y < st[2] - vh * 0.5) return 1;
     return 2;

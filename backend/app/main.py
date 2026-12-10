@@ -15,12 +15,14 @@ from dotenv import load_dotenv
 from fastapi import Body, Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, delete, func, select
 
 from . import database as db
+from .catalog import get_article_detail, get_catalog_summary, search_catalog
 from .database import get_db_dialect_name, get_session, init_db, measure_db_latency_ms
 from .docs_ui import render_branded_swagger_html, render_scalar_reference_html
 from .middleware_security import (
@@ -41,9 +43,11 @@ from .models import (
     AuditLog,
     FeedbackMessage,
     GameRecord,
+    InteractionEvent,
     OwnDataRequest,
     RecordType,
     SubmitRecordRequest,
+    TelemetryBatchRequest,
     TestSubmission,
     utc_now,
 )
@@ -67,6 +71,7 @@ from .services import (
     record_audit_log,
     serialize_feedback_record,
     serialize_game_record,
+    serialize_telemetry_event,
     serialize_test_record,
     upsert_subject,
 )
@@ -89,6 +94,10 @@ OPENAPI_TAGS = [
     {
         "name": "4. 数据分析、导出与治理后台",
         "description": "支撑 `/collect` 交互式数据管理台：实时多维科研分析、筛选检索、反馈工单处理、UTF-8 BOM CSV/JSON 导出、批量删除、180 天清理与审计日志。",
+    },
+    {
+        "name": "5. 科普知识库与全文检索（Content Catalog）",
+        "description": "实时索引 39 篇中文 ADHD 完整长文（13 万+ 字）、20 项精选外部资源、9 轨布朗噪音与全站水彩插画资产，提供服务端毫秒级全文检索与结构化文章大纲接口。",
     },
 ]
 
@@ -170,18 +179,22 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="D.I.O Lab v1.2 Backend & Research Data Platform API",
-    version="1.2.1",
+    version="1.2.2",
     description=(
-        "D.I.O Lab（Development, Improvement, Optimize）中文 ADHD 自我筛查与专注训练平台后端接口服务。\n\n"
+        "D.I.O Lab（Development, Improvement, Optimize）中文 ADHD 自我筛查、科普知识检索与专注训练平台后端接口服务。\n\n"
         "- **隐私优先架构**：所有匿名主体经 `HMAC-SHA256` 单向加盐脱敏，不收集手机号、邮箱或任何 PII。\n"
-        "- **数据生命周期治理**：支持用户自助一键擦除与服务端 180 天超期记录自动清理。\n"
-        "- **管理台与导出**：内置 SQL 聚合分析、反馈工单流、Excel UTF-8 BOM CSV/JSON 导出与审计日志。"
+        "- **知识库全文检索与压缩分发**：服务端索引 39 篇全文长文（13 万+ 字）与 20 项精选资源，启用 GZip 与静态缓存加速。\n"
+        "- **数据生命周期治理**：8 张规范化核心表，支持用户自助一键擦除与服务端 180 天超期记录自动清理。\n"
+        "- **管理台与导出**：内置 SQL 聚合分析、工具包使用洞察、反馈工单流、Excel UTF-8 BOM CSV/JSON 导出与审计日志。"
     ),
     openapi_tags=OPENAPI_TAGS,
     docs_url=None,
     redoc_url=None,
     lifespan=lifespan,
 )
+
+# 启用 GZip 传输压缩（将 478KB blog-posts.js 与 JSON 响应压缩约 75%，显著提升公网加载速度）
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 _extra_origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "").split(",") if x.strip()]
 app.add_middleware(
@@ -285,25 +298,29 @@ def health_check(session: Session = Depends(get_session)):
     tests = session.exec(select(func.count()).select_from(TestSubmission)).one()
     games = session.exec(select(func.count()).select_from(GameRecord)).one()
     feedbacks = session.exec(select(func.count()).select_from(FeedbackMessage)).one()
+    events = session.exec(select(func.count()).select_from(InteractionEvent)).one()
     audit_count = session.exec(select(func.count()).select_from(AuditLog)).one()
+    catalog_counts = get_catalog_summary()["counts"]
     return {
         "ok": True,
         "service": "dio-v1.2-backend",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "appVersion": "v1.2",
         "database": {
             "dialect": get_db_dialect_name(session.get_bind()),
             "latencyMs": latency_ms,
             "retentionDays": int(os.getenv("DIO_RETENTION_DAYS", "180")),
-            "tableCount": 7,
+            "tableCount": 8,
         },
         "counts": {
             "subjects": subjects,
             "tests": tests,
             "games": games,
             "feedbacks": feedbacks,
+            "interactionEvents": events,
             "auditLogs": audit_count,
         },
+        "catalog": catalog_counts,
         "serverTimeUtc": utc_now().isoformat().replace("+00:00", "Z"),
     }
 
@@ -444,6 +461,42 @@ def submit_record(
 
 
 @app.post(
+    "/api/dio-data/telemetry",
+    status_code=201,
+    tags=["2. 客户端匿名采集与隐私权"],
+    summary="上报匿名工具包与内容交互行为（视觉计时器 / 布朗噪音 / 资源检索 / 长文阅读）",
+    description="将视觉计时器专注完成、布朗噪音音轨偏好、场景筛选与文章阅读事件以 HMAC-SHA256 匿名脱敏写入 `interaction_events` 表，严格零 PII 且受 180 天自动清理与用户一键擦除约束。",
+)
+def submit_telemetry(payload: TelemetryBatchRequest, session: Session = Depends(get_session)):
+    subject_hash = hash_anonymous_id(payload.anonymousId)
+    upsert_subject(session, subject_hash, payload.appVersion)
+    valid_scenes = {"intro", "eval", "daily", "support", "all"}
+    inserted_ids = []
+    for ev in payload.events:
+        scene = ev.scene if ev.scene in valid_scenes else None
+        target = sanitize_text_input(ev.targetId or "")[:128] or None
+        meta_raw = json.dumps(ev.meta or {}, ensure_ascii=False)
+        if len(meta_raw) > 2048:
+            raise DioApiError(400, "单条遥测事件的扩展属性超过 2KB 上限")
+        row = InteractionEvent(
+            subject_hash=subject_hash,
+            app_version=payload.appVersion,
+            event_name=ev.eventName,
+            page_code=ev.pageCode,
+            age_group=ev.age.value if ev.age else None,
+            scene=scene,
+            target_id=target,
+            duration_sec=ev.durationSec,
+            meta_json=meta_raw,
+        )
+        session.add(row)
+        session.flush()
+        inserted_ids.append(row.id)
+    session.commit()
+    return {"ok": True, "ingested": len(inserted_ids), "ids": inserted_ids}
+
+
+@app.post(
     "/api/dio-data/own/tests",
     tags=["2. 客户端匿名采集与隐私权"],
     summary="查询当前浏览器的历史测试答卷（「我的答卷」）",
@@ -488,11 +541,18 @@ def delete_own_records(payload: OwnDataRequest, session: Session = Depends(get_s
             FeedbackMessage.app_version == payload.appVersion,
         )
     )
+    session.exec(
+        delete(InteractionEvent).where(
+            InteractionEvent.subject_hash == subject_hash,
+            InteractionEvent.app_version == payload.appVersion,
+        )
+    )
 
     rem_t = session.exec(select(func.count()).select_from(TestSubmission).where(TestSubmission.subject_hash == subject_hash)).one()
     rem_g = session.exec(select(func.count()).select_from(GameRecord).where(GameRecord.subject_hash == subject_hash)).one()
     rem_f = session.exec(select(func.count()).select_from(FeedbackMessage).where(FeedbackMessage.subject_hash == subject_hash)).one()
-    if rem_t + rem_g + rem_f == 0:
+    rem_e = session.exec(select(func.count()).select_from(InteractionEvent).where(InteractionEvent.subject_hash == subject_hash)).one()
+    if rem_t + rem_g + rem_f + rem_e == 0:
         subj = session.get(AnonymousSubject, subject_hash)
         if subj:
             session.delete(subj)
@@ -769,7 +829,7 @@ def admin_export_dataset(
     request: Request,
     appVersion: str = Query(default="v1.2", max_length=16),
     format: Literal["csv", "json"] = Query(default="csv"),
-    scope: Literal["all", "test", "game", "feedback"] = Query(default="all"),
+    scope: Literal["all", "test", "game", "feedback", "telemetry"] = Query(default="all"),
     admin: AdminUser = Depends(require_admin_user),
     session: Session = Depends(get_session),
 ):
@@ -786,15 +846,17 @@ def admin_export_dataset(
     tests = session.exec(select(TestSubmission).where(TestSubmission.app_version == appVersion)).all() if scope in ("all", "test") else []
     games = session.exec(select(GameRecord).where(GameRecord.app_version == appVersion)).all() if scope in ("all", "game") else []
     feedbacks = session.exec(select(FeedbackMessage).where(FeedbackMessage.app_version == appVersion)).all() if scope in ("all", "feedback") else []
+    events = session.exec(select(InteractionEvent).where(InteractionEvent.app_version == appVersion)).all() if scope == "telemetry" else []
     bundle = {
         "exportedAt": utc_now().isoformat().replace("+00:00", "Z"),
         "appVersion": appVersion,
         "scope": scope,
-        "counts": {"tests": len(tests), "games": len(games), "feedbacks": len(feedbacks)},
+        "counts": {"tests": len(tests), "games": len(games), "feedbacks": len(feedbacks), "telemetryEvents": len(events)},
         "items": (
             [serialize_test_record(r) for r in tests]
             + [serialize_game_record(r) for r in games]
             + [serialize_feedback_record(r) for r in feedbacks]
+            + [serialize_telemetry_event(r) for r in events]
         ),
     }
     record_audit_log(session, admin.username, "export_json", f"导出 JSON 数据集（version={appVersion}, scope={scope}）", _client_ip(request))
@@ -823,7 +885,7 @@ def admin_retention_cleanup(
             session,
             admin.username,
             "retention_cleanup",
-            f"执行 {retention_days} 天超期清理（答卷 {summary['expired_tests']} / 游戏 {summary['expired_games']} / 反馈 {summary['expired_feedbacks']}）",
+            f"执行 {retention_days} 天超期清理（答卷 {summary['expired_tests']} / 游戏 {summary['expired_games']} / 反馈 {summary['expired_feedbacks']} / 交互事件 {summary['expired_events']}）",
             _client_ip(request),
         )
     return {"ok": True, "dryRun": dry_run, **summary}
@@ -869,7 +931,48 @@ def admin_list_audit_logs(
 
 
 # =====================================================================
-# 5. 前端静态资源托管（/ 跳转至 v1.2 首页，/collect 跳转至管理后台）
+# 5. 科普知识库与服务端全文检索（同步 39 篇长文 / 20 项资源 / 9 轨音景 / 32 张水彩插画）
+# =====================================================================
+
+@app.get(
+    "/api/dio-data/catalog/summary",
+    tags=["5. 科普知识库与全文检索（Content Catalog）"],
+    summary="获取全站科普长文、精选资源、布朗噪音与水彩插画实时资产清单",
+)
+def catalog_summary():
+    return get_catalog_summary()
+
+
+@app.get(
+    "/api/dio-data/catalog/search",
+    tags=["5. 科普知识库与全文检索（Content Catalog）"],
+    summary="服务端全文检索 39 篇 ADHD 长文正文与 20 项精选外部资源",
+    description="支持按关键词 `q`（检索标题、摘要、章节标题及 13 万+ 字完整正文）、年龄段 `age`、阅读场景 `scene` 与媒介类型 `type` 联合筛选，按相关度排序并返回上下文摘录。",
+)
+def catalog_search(
+    q: str = Query(default="", max_length=100, description="检索关键词（支持多词空格分隔）"),
+    age: Literal["all", "young", "youth", "adult", "senior"] = Query(default="all"),
+    scene: Literal["all", "intro", "eval", "daily", "support"] = Query(default="all"),
+    type: Literal["all", "blog", "resource", "video", "podcast", "community", "app", "book"] = Query(default="all"),
+    limit: int = Query(default=20, ge=1, le=100),
+):
+    return search_catalog(q=q, age=age, scene=scene, item_type=type, limit=limit)
+
+
+@app.get(
+    "/api/dio-data/catalog/articles/{slug}",
+    tags=["5. 科普知识库与全文检索（Content Catalog）"],
+    summary="获取单篇科普文章的结构化详情、章节目录、阅读时长与权威参考文献",
+)
+def catalog_article_detail(slug: str):
+    art = get_article_detail(slug)
+    if not art:
+        raise DioApiError(404, f"未找到科普文章：{slug}")
+    return art
+
+
+# =====================================================================
+# 6. 前端静态资源托管（/ 跳转至 v1.2 首页，/collect 跳转至管理后台）
 # =====================================================================
 
 FRONTEND_ROOT = Path(__file__).resolve().parent.parent.parent / "frontend"

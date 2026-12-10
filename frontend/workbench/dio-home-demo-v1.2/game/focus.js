@@ -6,6 +6,13 @@ const params = new URLSearchParams(location.search);
 const pageAge = params.get('age');
 const ageMap = { young: 'child', youth: 'teen', adult: 'adult', senior: 'senior' };
 const ageLabels = { young: '学龄儿童 6–12 岁', youth: '青少年 13–17 岁', adult: '成人 18–59 岁', senior: '老年 60 岁及以上' };
+const gameTags = {
+  schulte: '视觉搜索 · 1–2 分钟',
+  gonogo: '冲动抑制 · 1–2 分钟',
+  memory: '工作记忆 · 2 分钟',
+  stroop: '抗干扰力 · 1 分钟',
+  breath: '情绪节律 · 1–2 分钟'
+};
 const sourceAge = ageMap[pageAge];
 const embedded = parent !== window;
 const permitted = Boolean(sourceAge) && !(pageAge === 'young' && params.get('range') !== 'school');
@@ -63,9 +70,10 @@ function App() {
     h('nav', { className: 'focus-games', 'aria-label': '选择小游戏' }, Meta.map(item =>
       h('button', { type: 'button', key: item.id, className: 'focus-choice', 'aria-pressed': game === item.id, onClick: () => choose(item.id) },
         h('span', { className: 'focus-emoji', 'aria-hidden': true }, item.emoji), h('span', null, item.name),
+        h('span', { className: 'focus-tag' }, gameTags[item.id] || ''),
         h('small', null, parameters(item.id)), h('small', null, '本年龄最佳：' + Best(item.id, sourceAge))))),
     h('section', { className: 'focus-play' + (big ? ' is-big' : ''), 'aria-labelledby': 'focus-game-title' },
-      h('h2', { id: 'focus-game-title' }, meta.name), h('p', { className: 'focus-params' }, parameters(game)),
+      h('div', { className: 'focus-play-head' }, h('h2', { id: 'focus-game-title' }, meta.name), h('span', { className: 'focus-tag' }, gameTags[game] || '')), h('p', { className: 'focus-params' }, parameters(game)),
       h('p', { className: 'focus-how' }, meta.how),
       visible ? h(Games[game], { key: game + sourceAge, age: sourceAge, big, onDone: complete }) : h('p', { className: 'focus-inactive' }, '离开游戏栏目后，本轮已停止。返回栏目即可重新开始。')),
     h('p', { className: 'focus-note' }, '每款游戏使用当前年龄段的难度。最佳成绩保存在本机。同意收集后，游戏完成且产生有效成绩时会保存本轮的难度与结果。成绩仅用于了解游戏表现。')

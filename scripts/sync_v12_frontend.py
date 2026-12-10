@@ -1,7 +1,11 @@
 """
-拉取 https://ssevn.online/workbench/dio-home-demo-v1.2/ 的全部静态前端资源到本地 frontend/ 目录，
-支持识别带 ?v=... 版本查询参数的脚本、样式、图片与子页面资源，确保本地零依赖完整联调。
+拉取并同步 https://ssevn.online/workbench/dio-home-demo-v1.2/ 的全部最新静态前端资源到本地 frontend/ 目录：
+- 支持 --force 强制刷新已存在文件（跟进上游最新 HTML/CSS/JS 与水彩插画更新）
+- 默认严格保护本地增强版旗舰后台文件（collect.html / collect.css / collect.js），避免被上游旧版覆盖
+- 自动识别带 ?v=... 版本查询参数的脚本、样式、WebP/PNG/SVG 图片、字体与音频资源
 """
+import argparse
+import hashlib
 import re
 import time
 import urllib.parse
@@ -12,6 +16,13 @@ import httpx
 BASE_ORIGIN = "https://ssevn.online"
 V12_PREFIX = "/workbench/dio-home-demo-v1.2/"
 ROOT_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+# 本地已升级为全功能旗舰科研工作台的定制文件，同步上游时默认跳过覆盖
+PROTECTED_LOCAL_PATHS = {
+    f"{V12_PREFIX}collect.html",
+    f"{V12_PREFIX}collect.css",
+    f"{V12_PREFIX}collect.js",
+}
 
 SEED_PATHS = [
     f"{V12_PREFIX}index.html",
@@ -30,10 +41,16 @@ SEED_PATHS = [
     f"{V12_PREFIX}contact.html",
     f"{V12_PREFIX}privacy.html",
     f"{V12_PREFIX}terms.html",
-    f"{V12_PREFIX}collect.html",
     f"{V12_PREFIX}game/focus.html",
     f"{V12_PREFIX}game/focus-source/vendor.js",
     f"{V12_PREFIX}game/focus-source/vendor.css",
+    f"{V12_PREFIX}assets/dio-wordmark-dim.png",
+    f"{V12_PREFIX}assets/card-art/items/blog-intro.webp",
+    f"{V12_PREFIX}assets/card-art/items/blog-daily.webp",
+    f"{V12_PREFIX}assets/card-art/items/blog-family.webp",
+    f"{V12_PREFIX}assets/card-art/items/blog-teen.webp",
+    f"{V12_PREFIX}assets/card-art/items/blog-clarity.webp",
+    f"{V12_PREFIX}assets/card-art/items/blog-eval.webp",
 ]
 
 ASSET_EXTS = {
@@ -46,7 +63,11 @@ ATTR_RE = re.compile(r'''(?:href|src|srcset)=["']([^"']+)["']''', re.IGNORECASE)
 CSS_URL_RE = re.compile(r'''url\(["']?([^"')]+)["']?\)''', re.IGNORECASE)
 IMPORT_RE = re.compile(r'''import\s+(?:[^'"]+from\s+)?["']([^"']+)["']''')
 QUOTED_ASSET_RE = re.compile(
-    r'''["']([^"'\s]+\.(?:html|css|js|mjs|svg|png|jpg|jpeg|webp|ico|json)(?:\?[^"'\s]*)?)["']'''
+    r'''["']([^"'\s]+\.(?:html|css|js|mjs|svg|png|jpg|jpeg|webp|ico|json|mp3|wav|ogg|woff2?)(?:\?[^"'\s]*)?)["']'''
+)
+EMBEDDED_ASSETS_RE = re.compile(
+    r'''assets/[a-zA-Z0-9_./-]+\.(?:webp|png|jpg|jpeg|svg|gif|ico|mp3|wav|ogg|woff2?)''',
+    re.IGNORECASE,
 )
 
 
@@ -86,16 +107,22 @@ def fetch_with_retry(client: httpx.Client, full_url: str) -> tuple[bytes, str] |
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Sync upstream D.I.O v1.2 frontend assets safely.")
+    parser.add_argument("--force", action="store_true", help="Re-fetch and update existing non-protected files.")
+    args = parser.parse_args()
+
     queue = deque(SEED_PATHS)
     seen = set()
-    downloaded = 0
-    reused = 0
+    added = 0
+    updated = 0
+    unchanged = 0
+    protected = 0
     not_found = 0
 
     with httpx.Client(
         follow_redirects=True,
         timeout=20.0,
-        headers={"User-Agent": "Mozilla/5.0 DIO-LocalSync/1.2"},
+        headers={"User-Agent": "Mozilla/5.0 DIO-LocalSync/1.2.2"},
     ) as client:
         while queue:
             url_path = queue.popleft()
@@ -103,22 +130,35 @@ def main():
                 continue
             seen.add(url_path)
 
+            if url_path in PROTECTED_LOCAL_PATHS:
+                protected += 1
+                continue
+
             full_url = BASE_ORIGIN + url_path
             local_file = ROOT_DIR / url_path.lstrip("/")
             local_file.parent.mkdir(parents=True, exist_ok=True)
 
-            if local_file.exists() and local_file.stat().st_size > 0:
+            existed = local_file.exists() and local_file.stat().st_size > 0
+            if existed and not args.force:
                 raw = local_file.read_bytes()
                 ctype = ""
-                reused += 1
+                unchanged += 1
             else:
                 res = fetch_with_retry(client, full_url)
                 if res is None:
                     not_found += 1
                     continue
                 raw, ctype = res
-                local_file.write_bytes(raw)
-                downloaded += 1
+                if existed:
+                    old_raw = local_file.read_bytes()
+                    if hashlib.sha256(old_raw).hexdigest() == hashlib.sha256(raw).hexdigest():
+                        unchanged += 1
+                    else:
+                        local_file.write_bytes(raw)
+                        updated += 1
+                else:
+                    local_file.write_bytes(raw)
+                    added += 1
 
             ext = Path(url_path).suffix.lower()
             if ext in (".html", ".css", ".js", ".mjs") or "text" in ctype or "javascript" in ctype:
@@ -128,12 +168,17 @@ def main():
                 candidates.extend(CSS_URL_RE.findall(text))
                 candidates.extend(IMPORT_RE.findall(text))
                 candidates.extend(QUOTED_ASSET_RE.findall(text))
+                for emb in EMBEDDED_ASSETS_RE.findall(text):
+                    candidates.append(f"{V12_PREFIX}{emb}")
                 for cand in candidates:
                     for next_path in clean_rel_url(full_url, cand):
                         if next_path not in seen:
                             queue.append(next_path)
 
-    print(f"Sync complete: {downloaded} newly downloaded, {reused} cached, {not_found} missing/404 -> {ROOT_DIR}")
+    print(
+        f"Sync complete: added={added}, updated={updated}, unchanged={unchanged}, "
+        f"protected={protected}, missing/404={not_found} -> {ROOT_DIR}"
+    )
 
 
 if __name__ == "__main__":

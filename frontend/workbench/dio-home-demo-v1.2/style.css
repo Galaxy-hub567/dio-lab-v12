@@ -767,7 +767,7 @@ html.dim .nav {
   transition: height var(--dur) var(--ease);
 }
 
-@media (max-width: 900px) { .progress { display: none; } }
+@media (max-width: 1359px) { .progress { display: none; } }
 
 /* =========================================================
    页脚
@@ -1855,7 +1855,8 @@ html.dim .faq-mark { filter: drop-shadow(0 18px 36px rgba(0, 0, 0, .5)) brightne
 html.dim .faq .faq-item,
 html.dim .faq details { background: transparent; }
 
-.faq > .faq-wrap { position: relative; z-index: 1; }
+.faq > .faq-wrap { position: relative; z-index: 1; max-width: 908px; margin-inline: auto; }
+.faq-list { max-width: 100%; }
 
 .faq:has(.faq-group) {
   min-height: 0;
@@ -2013,13 +2014,13 @@ html.dim .progress .p-rail { background: rgba(255,255,255,.16); }
   border-color: var(--zone-deep, var(--text));
   transform: scale(1.12);
 }
-.progress .pg-dot.is-active .p-num { color: var(--paper); }
 .progress .pg-dot .p-num {
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
+.progress .pg-dot.is-active .p-num { color: var(--paper); }
 html.dim .progress .pg-dot.is-active { background: var(--zone, var(--text)); }
 html.dim .progress .pg-dot.is-active .p-num { color: #14100E; }
 
@@ -2571,13 +2572,17 @@ html.dim #faq .faq-toggle{background:transparent}
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
 }
+body.dio-text-flow[data-dio-text-flow] .ring-head > .ring-title,
 .ring-title {
-  font-size: var(--fs-display);
+  width: 100%;
+  font-size: clamp(28px, 3vw, 40px);
   line-height: var(--lh-display);
   font-weight: 750;
+  text-wrap: balance;
 }
-.ring-lead, .zone-quote { font-size: var(--fs-body); line-height: var(--lh-body); }
-.zone-points li { font-size: 15px; line-height: 1.7; }
+body.dio-text-flow[data-dio-text-flow] .ring-head > .ring-lead,
+.ring-lead, .zone-quote { width: 100%; font-size: var(--fs-body); line-height: var(--lh-body); text-wrap: pretty; }
+.zone-points li { font-size: 15px; line-height: 1.7; text-wrap: pretty; }
 .zone-panel .zt-cn { font-size: 28px; }
 .zone-panel .btn { min-height: 48px; }
 .dial-tab { font-size: var(--fs-small); min-height: var(--hit-target); }
@@ -2603,7 +2608,10 @@ html.dim #faq .faq-toggle{background:transparent}
     margin-bottom: 0;
   }
   .ring-head > .eyebrow { justify-self: start; margin-bottom: var(--sp-3); }
-  .ring-head > .ring-title { margin-top: 0; }
+  body.dio-text-flow[data-dio-text-flow] .ring-head > .ring-title,
+  .ring-head > .ring-title { margin-top: 0; width: 100%; white-space: nowrap; }
+  body.dio-text-flow[data-dio-text-flow] .ring-head > .ring-lead,
+  .ring-head > .ring-lead { width: 100%; }
   .ring-grid > .dial { grid-area: dial; align-self: end; margin-block: 28px 0; }
   .ring-grid > .zone-panels { grid-area: panel; margin-bottom: 32px; }
   .ring-grid > .ring-hint {

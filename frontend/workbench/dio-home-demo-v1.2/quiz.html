@@ -8,15 +8,16 @@
 <link rel="icon" href="assets/favicon-64.png" type="image/png" />
 <link rel="stylesheet" href="tokens.css?v=20261202C" />
 <link rel="stylesheet" href="inner-theme.css?v=20261202A" />
-<link rel="stylesheet" href="quiz.css?v=20261202C" />
-<link rel="stylesheet" href="senior-type.css?v=20261202C" />
+<link rel="stylesheet" href="quiz.css?v=20261207B" />
+<link rel="stylesheet" href="senior-type.css?v=20261207B" />
 <script>try{if(localStorage.getItem('dio.dim')==='1')document.documentElement.classList.add('dim')}catch(e){}</script>
 <link rel="stylesheet" href="header-brand.css?v=20261202C" />
   <link rel="stylesheet" href="sitenav.css?v=20261202A" />
   <link rel="stylesheet" href="dimtheme.css?v=20261202A" />
-  <link rel="stylesheet" href="site-chrome.css?v=20261202E" />
+  <link rel="stylesheet" href="site-chrome.css?v=20261207A" />
+  <link rel="stylesheet" href="text-measure.css?v=20261203B" />
 </head>
-<body class="inner-page test-page">
+<body class="inner-page test-page dio-text-flow" data-dio-text-flow="">
 <header class="dio-site-head" data-base="">
   <div class="dio-head-inner">
     <div class="dio-head-branding"><a class="dio-header-brand" href="index.html" aria-label="D.I.O 首页"><img class="logo-mark" src="assets/dio-logo-mark.png" width="63" height="34" alt="" /><span class="dio-header-name">D.I.O Lab</span></a><span class="dio-head-title">测试 <span lang="en">· Test</span></span></div>
@@ -37,19 +38,19 @@
 </div>
 </section>
 <section id="test-questions" aria-labelledby="question-title" hidden>
-<div class="test-progress-meta"><span id="test-context"></span><span id="test-step"></span></div><progress id="test-progress" value="0" max="12" aria-label="答题进度"></progress>
-<p id="question-topic" class="test-kicker"></p><h1 id="question-title" tabindex="-1"></h1><p id="question-hint" class="test-small"></p>
+<div class="test-progress-meta"><span id="test-context"></span><span class="test-progress-right"><span id="test-eta" class="test-eta"></span><span id="test-step"></span></span></div><div class="test-progress-track" aria-hidden="true"><div class="test-progress-fill" id="test-progress-fill"></div></div><progress id="test-progress" class="test-sr" value="0" max="12" aria-label="答题进度"></progress>
+<p id="question-topic" class="test-kicker"></p><h2 id="question-title" tabindex="-1">问卷题目</h2><p id="question-hint" class="test-small"></p>
 <fieldset id="test-options"><legend class="test-sr">选择出现频率</legend></fieldset>
 <p id="test-error" class="test-error" role="alert"></p>
 <div class="test-actions"><button id="test-prev" type="button" class="test-secondary">上一题</button><button id="test-next" type="button" class="test-primary">下一题</button></div>
 <button id="test-change" type="button" class="test-text-button">重新选择年龄与填写身份</button>
 </section>
 <section id="test-result" aria-labelledby="result-title" hidden>
-<p class="test-kicker">结果解读与下一步</p><p id="result-context" class="test-small"></p><h1 id="result-title" tabindex="-1">从一件可以改变的小事开始。</h1>
+<p class="test-kicker">结果解读与下一步</p><p id="result-context" class="test-small"></p><h2 id="result-title" tabindex="-1">从一件可以改变的小事开始。</h2>
 <p id="result-overview" class="result-overview"></p><p id="result-counts" class="test-small"></p><p id="result-composition" class="test-small"></p>
 <p id="result-limits" class="result-limits" hidden></p><p id="result-perspective" class="result-perspective"></p>
 <section id="result-focus-section" class="result-section" aria-labelledby="result-focus-heading"><h2 id="result-focus-heading">为什么建议从这里开始</h2><div id="result-focus" class="result-focus"></div></section>
-<section id="result-feelings" class="result-feelings" aria-labelledby="result-feelings-title" hidden><p class="test-kicker">补充体验 · 单独关注</p><h2 id="result-feelings-title"></h2><p id="result-feelings-evidence"></p><p id="result-feelings-action"></p><p id="result-feelings-observe" class="test-small"></p></section>
+<section id="result-feelings" class="result-feelings" aria-labelledby="result-feelings-title" hidden><p class="test-kicker">补充体验 · 单独关注</p><h2 id="result-feelings-title">值得单独关注的体验</h2><p id="result-feelings-evidence"></p><p id="result-feelings-action"></p><p id="result-feelings-observe" class="test-small"></p></section>
 <section class="result-section result-plan" aria-labelledby="result-plan-title"><p class="test-kicker">不用一次改变所有事情</p><h2 id="result-plan-title">接下来可以这样做</h2><ol id="result-plan"></ol></section>
 <section class="result-section result-followup" aria-labelledby="result-help-title"><h2 id="result-help-title">什么时候考虑进一步帮助</h2><p id="result-note"></p></section>
 <details id="test-review" class="test-review"><summary id="test-review-title">查看与修改原始回答</summary><div id="test-review-list"></div></details>
@@ -89,7 +90,7 @@
     <a href="contact.html">联系我们</a>
   </nav>
 </footer>
-<script src="dio-collection.js?v=20261202A"></script><script src="test-data.js?v=20261129N"></script><script src="test-results.js?v=20261129P"></script><script src="quiz.js?v=20261202B"></script>
+<script src="dio-collection.js?v=20261202A"></script><script src="test-data.js?v=20261129N"></script><script src="test-results.js?v=20261129P"></script><script src="quiz.js?v=20261207B"></script>
   <script src="site-chrome.js?v=20261203E"></script>
   <script src="dimtheme.js?v=20261202A"></script>
 </body>

@@ -45,56 +45,44 @@
   ];
 
   var ageNames = { young: '幼儿', youth: '青少年', adult: '成人', senior: '老年' };
-  var palettes = [
-    ['#E8F2EE', '#75B9A5', '#24604F'], ['#E9EEF7', '#7FA1D2', '#314F80'],
-    ['#F6EDE0', '#D5A25D', '#775018'], ['#F4E8E8', '#D98E8B', '#874744'],
-    ['#EEE9F5', '#A28DC8', '#59477E'], ['#E8F0F3', '#78AAB9', '#315F6B']
-  ];
-  var artGroup = {
-    '评估与诊断': 'clipboard', '筛查与评估': 'search', '评估与后续': 'route', '标准与评估': 'checklist',
-    '成人自我观察': 'profile', '老年与女性': 'profile', '概念与术语': 'dialogue',
-    '儿童与家长': 'blocks', '幼儿与家长': 'blocks', '大脑与成因': 'network', '日常体验': 'dialogue',
-    '学习与鉴别': 'book', '共存与鉴别': 'venn', '青少年支持': 'school', '信息辨别': 'phone',
-    '成人日常支持': 'calendar', '表现类型': 'branches'
-  };
-  var icons = {
-    clipboard: '<rect x="130" y="40" width="100" height="124" rx="14" fill="#fff"/><rect x="157" y="31" width="46" height="22" rx="8" fill="ACCENT"/><path d="M151 79h58M151 101h43M151 123h35"/><path d="m184 145 10 10 20-24"/>',
-    search: '<circle cx="174" cy="92" r="43" fill="#fff"/><path d="m205 124 35 35"/><path d="M174 70v43M153 92h42"/>',
-    route: '<path d="M127 140h34c18 0 25-11 25-25V84c0-13 8-22 22-22h34"/><path d="m224 49 18 13-18 13"/><circle cx="128" cy="140" r="10" fill="#fff"/><circle cx="242" cy="62" r="10" fill="ACCENT"/>',
-    checklist: '<rect x="132" y="40" width="96" height="122" rx="14" fill="#fff"/><path d="m151 77 8 8 14-16M185 78h26M151 111l8 8 14-16M185 112h26M151 144l8 8 14-16"/>',
-    profile: '<path d="M176 58c-24 0-39 18-39 42 0 21 11 34 25 41v18h54v-18c15-8 25-22 25-42 0-24-17-41-42-41z" fill="#fff"/><path d="M164 91c8-9 20-13 33-10M164 111c12 7 28 7 40-1"/><circle cx="223" cy="54" r="10" fill="ACCENT"/>',
-    dialogue: '<path d="M126 64h112a12 12 0 0 1 12 12v47a12 12 0 0 1-12 12h-42l-23 20v-20h-47a12 12 0 0 1-12-12V76a12 12 0 0 1 12-12z" fill="#fff"/><path d="M145 91h75M145 111h53"/>',
-    blocks: '<rect x="125" y="104" width="48" height="45" rx="8" fill="#fff"/><rect x="178" y="80" width="50" height="69" rx="8" fill="ACCENT" opacity=".55"/><circle cx="151" cy="73" r="17" fill="#fff"/><path d="M151 66v14M144 73h14M201 102h20M201 120h20"/>',
-    network: '<path d="m139 94 34-31 35 28-20 43-45-4z"/><circle cx="139" cy="94" r="12" fill="#fff"/><circle cx="173" cy="63" r="12" fill="#fff"/><circle cx="208" cy="91" r="12" fill="#fff"/><circle cx="188" cy="134" r="12" fill="#fff"/><circle cx="143" cy="130" r="12" fill="#fff"/>',
-    book: '<path d="M122 62c26-10 47-6 60 8 13-14 34-18 60-8v85c-26-10-47-6-60 8-13-14-34-18-60-8z" fill="#fff"/><path d="M182 70v85M138 86c12-4 24-4 34 0M138 106c12-4 24-4 34 0M193 86c12-4 24-4 35 0M193 106c12-4 24-4 35 0"/>',
-    venn: '<circle cx="161" cy="96" r="41" fill="#fff" fill-opacity=".9"/><circle cx="199" cy="96" r="41" fill="ACCENT" fill-opacity=".45"/><path d="M180 68c-9 9-14 18-14 28s5 20 14 29"/>',
-    school: '<path d="m121 86 60-35 61 35-61 35z" fill="#fff"/><path d="M145 101v31c21 15 50 15 72 0v-31M242 86v41"/><circle cx="242" cy="138" r="8" fill="ACCENT"/>',
-    phone: '<rect x="147" y="36" width="66" height="128" rx="15" fill="#fff"/><rect x="157" y="53" width="46" height="73" rx="6" fill="ACCENT" opacity=".45"/><circle cx="180" cy="144" r="5" fill="ACCENT"/><path d="M166 73h28M166 87h28M166 101h18"/>',
-    calendar: '<rect x="127" y="52" width="108" height="105" rx="14" fill="#fff"/><path d="M127 81h108M153 43v21M208 43v21M151 101h18M190 101h18M151 124h18M190 124h18"/><circle cx="214" cy="137" r="19" fill="ACCENT"/>',
-    branches: '<circle cx="181" cy="57" r="15" fill="#fff"/><circle cx="135" cy="138" r="15" fill="#fff"/><circle cx="181" cy="138" r="15" fill="ACCENT"/><circle cx="227" cy="138" r="15" fill="#fff"/><path d="M181 72v27M181 99l-46 24M181 99v24M181 99l46 24"/>'
+  var blogCoverByKind = {
+    '概念与术语': 'intro', '大脑与成因': 'intro', '日常体验': 'intro', '表现类型': 'intro',
+    '成人日常支持': 'daily', '成人自我观察': 'daily', '老年与女性': 'daily',
+    '儿童与家长': 'family', '幼儿与家长': 'family', '青少年支持': 'teen',
+    '学习与鉴别': 'clarity', '共存与鉴别': 'clarity', '信息辨别': 'clarity'
   };
 
-  function makeArt(item, index) {
-    var palette = palettes[index % palettes.length];
-    var symbol = icons[artGroup[item.kind]] || icons.clipboard;
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 360 202');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = '<rect width="360" height="202" rx="16" fill="' + palette[0] + '"/><circle cx="' + (42 + (index % 4) * 16) + '" cy="48" r="34" fill="' + palette[1] + '" opacity=".18"/><circle cx="318" cy="164" r="54" fill="' + palette[1] + '" opacity=".14"/><path d="M0 171 Q100 132 188 171 T360 162 V202 H0Z" fill="#fff" opacity=".34"/><g fill="none" stroke="' + palette[2] + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' + symbol.replace(/ACCENT/g, palette[1]) + '</g><text x="24" y="184" fill="' + palette[2] + '" font-size="12" font-family="Arial,sans-serif" font-weight="700" letter-spacing="2">D.I.O  ·  ' + String(index + 1).padStart(2, '0') + '</text>';
+  function makeArt(item) {
     var art = document.createElement('span');
     art.className = 'blog-art';
     art.setAttribute('aria-hidden', 'true');
-    art.appendChild(svg);
+
+    var image = document.createElement('img');
+    image.src = 'assets/card-art/items/blog-' + (blogCoverByKind[item.kind] || 'eval') + '.webp';
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+
+    var badge = document.createElement('span');
+    badge.className = 'rmedia-badge rmedia-blog';
+    badge.textContent = '文章 · ' + item.kind;
+    art.append(image, badge);
     return art;
   }
 
-  function createCard(item, index, returnPage) {
+  function createCard(item, returnPage, ctx) {
     var card = document.createElement('a');
     card.className = 'rcard resource-card blog-source-card';
-    card.href = 'blog-article.html?post=' + encodeURIComponent(item.slug) + '&page=' + returnPage;
+    var qs = new URLSearchParams();
+    qs.set('post', item.slug);
+    if (returnPage) qs.set('page', String(returnPage));
+    if (ctx && ctx.age && ctx.age !== 'all') qs.set('age', ctx.age);
+    if (ctx && ctx.scene && ctx.scene !== 'all') qs.set('scene', ctx.scene);
+    if (ctx && ctx.from) qs.set('from', ctx.from);
+    card.href = 'blog-article.html?' + qs.toString();
     card.dataset.ages = item.ages.join(' ');
     card.dataset.blogKind = item.kind;
-    card.appendChild(makeArt(item, index));
+    card.appendChild(makeArt(item));
 
     var top = document.createElement('div');
     top.className = 'blog-source-top';
@@ -131,50 +119,240 @@
     action.textContent = '阅读全文 →';
     footer.append(tags, action);
     card.append(top, title, summary, byline, footer);
+    card.dataset.scenes = scenesFor(item).join(' ');
     return card;
   }
 
-  function renderPreview() {
+  var curatedSlugs = {
+    all: [
+      'how-do-they-test-for-adhd-what-an-evaluation-looks-like',
+      'find-your-adhd-type-with-our-adhd-quiz-inattentive-hyperactive-or-combined',
+      'took-an-adult-adhd-quiz-10-coping-strategies-to-use-now',
+      'adhd-in-teens-spot-signs-support-success-take-a-quiz',
+      'your-guide-to-an-adult-adhd-diagnosis-what-to-do-after-an-adhd-quiz'
+    ],
+    intro: [
+      'what-is-adhd-your-guide-to-symptoms-types-diagnosis',
+      'find-your-adhd-type-with-our-adhd-quiz-inattentive-hyperactive-or-combined',
+      'is-add-real-what-the-term-means-today',
+      'what-causes-adhd-in-the-brain-dopamine-brain-networks-and-development-explained',
+      'adhd-in-women-a-guide-to-hidden-symptoms'
+    ],
+    eval: [
+      'how-do-they-test-for-adhd-what-an-evaluation-looks-like',
+      'adult-adhd-self-report-scale-asrs-v1-1-scoring-and-interpretation-guide',
+      'adhd-assessment-for-children-a-parents-guide-to-tools-forms-and-next-steps',
+      'who-can-provide-an-official-adhd-diagnosis',
+      'dsm-5-adhd-criteria-a-complete-guide-for-adults-and-parents'
+    ],
+    daily: [
+      'took-an-adult-adhd-quiz-10-coping-strategies-to-use-now',
+      'thriving-with-adhd-at-work-strategies-advice-an-adhd-quiz',
+      'teen-adhd-school-success-15-classroom-solutions-quiz',
+      'adhd-masking-quiz-uncover-hidden-symptoms-in-women-adults',
+      'high-functioning-adhd-uncover-hidden-signs-with-our-quiz'
+    ],
+    support: [
+      'tdah-test-what-it-means-and-how-to-use-adhd-screening-safely',
+      'after-your-adhd-quiz-a-guide-to-your-next-steps',
+      'tiktok-adhd-fact-fiction-your-adhd-quiz-for-real-signs',
+      'adhd-in-teens-spot-signs-support-success-take-a-quiz',
+      'does-my-child-have-adhd-kids-quiz-parent-guide'
+    ]
+  };
+
+  function scenesFor(item) {
+    var k = item.kind || '';
+    var text = (item.title + ' ' + item.summary).toLowerCase();
+    var out = [];
+    if (k.indexOf('概念') >= 0 || k.indexOf('成因') >= 0 || k.indexOf('表现类型') >= 0 || k.indexOf('日常体验') >= 0 || /什么是|三种表现|神经|add/.test(text)) out.push('intro');
+    if (k.indexOf('评估') >= 0 || k.indexOf('标准') >= 0 || k.indexOf('鉴别') >= 0 || k.indexOf('筛查') >= 0 || /量表|诊断|dsm/.test(text)) out.push('eval');
+    if (k.indexOf('日常支持') >= 0 || k.indexOf('自我观察') >= 0 || k.indexOf('青少年支持') >= 0 || k.indexOf('老年与女性') >= 0 || /策略|课堂|工作|伪装|高功能|女性/.test(text)) out.push('daily');
+    if (k.indexOf('后续') >= 0 || k.indexOf('儿童与家长') >= 0 || k.indexOf('幼儿与家长') >= 0 || k.indexOf('信息辨别') >= 0 || k.indexOf('筛查') >= 0 || /下一步|问卷|家长|安全使用|tiktok/.test(text)) out.push('support');
+    Object.keys(curatedSlugs).forEach(function (sceneKey) {
+      if (sceneKey !== 'all' && curatedSlugs[sceneKey].indexOf(item.slug) >= 0 && out.indexOf(sceneKey) < 0) out.push(sceneKey);
+    });
+    if (!out.length) out.push('intro');
+    return out;
+  }
+
+  function renderPreviewForScene(sceneKey, ageKey) {
     var grid = document.querySelector('#source-blog .rgrid');
     if (!grid) return;
-    articles.slice(0, 5).forEach(function (item, index) {
-      grid.appendChild(createCard(item, index, 1));
+    var key = curatedSlugs[sceneKey] ? sceneKey : 'all';
+    var age = ageKey || 'all';
+    var slugs = curatedSlugs[key];
+    var picked = [];
+    var pickedSlugs = {};
+    slugs.forEach(function (slug) {
+      var idx = articles.findIndex(function (item) { return item.slug === slug; });
+      if (idx >= 0) {
+        var item = articles[idx];
+        if (age === 'all' || item.ages.indexOf(age) >= 0) {
+          picked.push(item);
+          pickedSlugs[item.slug] = true;
+        }
+      }
+    });
+    if (age !== 'all' && picked.length < 5) {
+      var extras = articles.filter(function (item) {
+        if (pickedSlugs[item.slug]) return false;
+        if (item.ages.indexOf(age) < 0) return false;
+        return key === 'all' || scenesFor(item).indexOf(key) >= 0;
+      });
+      extras.sort(function (a, b) {
+        return a.ages.length - b.ages.length;
+      });
+      extras.forEach(function (item) {
+        if (picked.length < 5) {
+          picked.push(item);
+          pickedSlugs[item.slug] = true;
+        }
+      });
+    }
+    grid.replaceChildren();
+    picked.forEach(function (item) {
+      var card = createCard(item, 1, { age: age, scene: key, from: 'resources' });
+      card.dataset.curatedScene = key;
+      grid.appendChild(card);
     });
   }
+
+  function renderPreview() {
+    renderPreviewForScene('all');
+  }
+
+  window.dioBlogCatalog = {
+    articles: articles,
+    renderPreviewForScene: renderPreviewForScene,
+    scenesFor: scenesFor
+  };
 
   function renderCatalog() {
     var grid = document.getElementById('blog-catalog-grid');
     if (!grid) return;
-    var perPage = 6;
-    var totalPages = Math.ceil(articles.length / perPage);
-    var requestedPage = parseInt(new URLSearchParams(location.search).get('page') || '1', 10);
-    var page = Math.min(totalPages, Math.max(1, Number.isFinite(requestedPage) ? requestedPage : 1));
-    var start = (page - 1) * perPage;
-    articles.slice(start, start + perPage).forEach(function (item, offset) {
-      grid.appendChild(createCard(item, start + offset, page));
-    });
+    var query = new URLSearchParams(location.search);
+    var validAges = ['all', 'young', 'youth', 'adult', 'senior'];
+    var validScenes = ['all', 'intro', 'eval', 'daily', 'support'];
+    var activeScene = validScenes.indexOf(query.get('scene') || 'all') >= 0 ? (query.get('scene') || 'all') : 'all';
+    var activeAge = validAges.indexOf(query.get('age') || 'all') >= 0 ? (query.get('age') || 'all') : 'all';
+    var activeFrom = query.get('from') || '';
+    var searchInput = document.getElementById('blog-search');
+    var ageBar = document.querySelector('.blog-age-filter');
+    var ageBtns = ageBar ? Array.prototype.slice.call(ageBar.querySelectorAll('[data-blog-age]')) : [];
+    var sceneBtns = Array.prototype.slice.call(document.querySelectorAll('[data-blog-scene]'));
     var status = document.getElementById('blog-page-status');
-    if (status) status.textContent = '第 ' + (start + 1) + '–' + Math.min(start + perPage, articles.length) + ' 篇，共 ' + articles.length + ' 篇';
-
     var pager = document.getElementById('blog-pagination');
-    if (!pager) return;
-    function pageLink(label, target, current) {
-      var link = document.createElement('a');
-      link.className = current ? 'bpager-cur' : 'bpager-x';
-      link.href = 'blog.html?page=' + target + '#blog-catalog';
-      link.textContent = label;
-      if (current) link.setAttribute('aria-current', 'page');
-      return link;
+    var sceneNames = { all: '全部主题', intro: '入门科普', eval: '评估与准备', daily: '日常策略', support: '筛查与支持' };
+
+    function moveBlogAgeFluid(target) {
+      if (!ageBar) return;
+      var fluid = ageBar.querySelector('.resource-nav-fluid');
+      var active = target || ageBar.querySelector('[aria-pressed="true"]');
+      if (!fluid || !active) return;
+      var barBox = ageBar.getBoundingClientRect();
+      var btnBox = active.getBoundingClientRect();
+      if (!btnBox.width) return;
+      var x = Math.max(3, Math.min(ageBar.scrollWidth - btnBox.width - 3, btnBox.left - barBox.left + ageBar.scrollLeft));
+      fluid.style.width = btnBox.width + 'px';
+      fluid.style.transform = 'translateX(' + x + 'px)';
+      ageBtns.forEach(function (entry) { entry.classList.toggle('is-preview', entry === active); });
+      ageBar.classList.add('has-fluid');
     }
-    if (page === 1) {
-      var prev = document.createElement('span');
-      prev.className = 'bpager-x'; prev.setAttribute('aria-disabled', 'true'); prev.textContent = '上一页'; pager.appendChild(prev);
-    } else pager.appendChild(pageLink('上一页', page - 1, false));
-    for (var number = 1; number <= totalPages; number++) pager.appendChild(pageLink(String(number), number, number === page));
-    if (page === totalPages) {
-      var next = document.createElement('span');
-      next.className = 'bpager-x'; next.setAttribute('aria-disabled', 'true'); next.textContent = '下一页'; pager.appendChild(next);
-    } else pager.appendChild(pageLink('下一页', page + 1, false));
+    if (ageBar && window.matchMedia('(pointer: fine)').matches) {
+      ageBar.addEventListener('pointermove', function (event) {
+        var btn = event.target.closest('button');
+        if (btn && ageBtns.indexOf(btn) !== -1) moveBlogAgeFluid(btn);
+      });
+      ageBar.addEventListener('pointerleave', function () { moveBlogAgeFluid(); });
+      window.addEventListener('resize', function () { moveBlogAgeFluid(); });
+    }
+
+    function renderPage(targetPage) {
+      var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      ageBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.blogAge === activeAge));
+      });
+      sceneBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.blogScene === activeScene));
+      });
+      if (window.matchMedia('(pointer: fine)').matches) {
+        requestAnimationFrame(function () { moveBlogAgeFluid(); });
+      }
+      var filtered = articles.filter(function (item) {
+        var matchScene = activeScene === 'all' || scenesFor(item).indexOf(activeScene) >= 0;
+        var matchAge = activeAge === 'all' || item.ages.indexOf(activeAge) >= 0;
+        var matchQ = !q || (item.title + ' ' + item.summary + ' ' + item.kind).toLowerCase().indexOf(q) >= 0;
+        return matchScene && matchAge && matchQ;
+      });
+      if (activeAge !== 'all') {
+        filtered.sort(function (a, b) {
+          var aSpecific = a.ages.length < 4 ? 0 : 1;
+          var bSpecific = b.ages.length < 4 ? 0 : 1;
+          return aSpecific - bSpecific;
+        });
+      }
+
+      grid.replaceChildren();
+      pager.replaceChildren();
+      var perPage = 6;
+      var totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      var page = Math.min(totalPages, Math.max(1, targetPage || 1));
+      var start = (page - 1) * perPage;
+      filtered.slice(start, start + perPage).forEach(function (item) {
+        grid.appendChild(createCard(item, page, { age: activeAge, scene: activeScene, from: activeFrom }));
+      });
+      if (status) {
+        if (!filtered.length) status.textContent = '暂无符合当前筛选条件的文章，可尝试切换主题或清空关键词。';
+        else {
+          var meta = [];
+          if (activeScene !== 'all') meta.push('主题：' + (sceneNames[activeScene] || activeScene));
+          if (activeAge !== 'all') meta.push('年龄：' + (ageNames[activeAge] || activeAge));
+          if (q) meta.push('关键词：“' + searchInput.value.trim() + '”');
+          status.textContent = '第 ' + (start + 1) + '–' + Math.min(start + perPage, filtered.length) + ' 篇，共 ' + filtered.length + ' 篇' + (meta.length ? ' · ' + meta.join(' · ') : '');
+        }
+      }
+      if (!pager || (totalPages <= 1 && !filtered.length)) return;
+      function pageLink(label, target, current) {
+        var link = document.createElement('a');
+        link.className = current ? 'bpager-cur' : 'bpager-x';
+        var qs = new URLSearchParams();
+        if (activeScene !== 'all') qs.set('scene', activeScene);
+        if (activeAge !== 'all') qs.set('age', activeAge);
+        qs.set('page', String(target));
+        link.href = 'blog.html?' + qs.toString() + '#blog-catalog';
+        link.textContent = label;
+        if (current) link.setAttribute('aria-current', 'page');
+        return link;
+      }
+      if (page === 1) {
+        var prev = document.createElement('span');
+        prev.className = 'bpager-x'; prev.setAttribute('aria-disabled', 'true'); prev.textContent = '上一页'; pager.appendChild(prev);
+      } else pager.appendChild(pageLink('上一页', page - 1, false));
+      for (var number = 1; number <= totalPages; number++) pager.appendChild(pageLink(String(number), number, number === page));
+      if (page === totalPages) {
+        var next = document.createElement('span');
+        next.className = 'bpager-x'; next.setAttribute('aria-disabled', 'true'); next.textContent = '下一页'; pager.appendChild(next);
+      } else pager.appendChild(pageLink('下一页', page + 1, false));
+    }
+
+    ageBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeAge = btn.dataset.blogAge;
+        renderPage(1);
+      });
+    });
+    sceneBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeScene = btn.dataset.blogScene;
+        renderPage(1);
+      });
+    });
+    if (searchInput) {
+      searchInput.addEventListener('input', function () { renderPage(1); });
+    }
+    var requestedPage = parseInt(query.get('page') || '1', 10);
+    renderPage(Number.isFinite(requestedPage) ? requestedPage : 1);
   }
 
   function renderArticle() {
@@ -193,40 +371,112 @@
     document.title = article.title + ' | D.I.O 博客';
     root.querySelector('#blog-article-title').textContent = article.title;
     root.querySelector('#blog-article-deck').textContent = article.summary;
-    root.querySelector('#blog-article-meta').textContent = 'D.I.O 编辑 · 原站发布日期 ' + article.date;
+    root.querySelector('#blog-article-meta').textContent = 'D.I.O 专栏 · 原站发布日期 ' + article.date;
     var content = root.querySelector('.blog-article-content');
     var toc = root.querySelector('#blog-article-toc');
 
-    post.sections.forEach(function (section, index) {
-      var heading = document.createElement('h2');
-      heading.id = 'blog-section-' + (index + 1);
-      heading.textContent = section[0];
-      content.appendChild(heading);
-
-      if (Array.isArray(section[1])) {
-        var list = document.createElement('ul');
-        section[1].forEach(function (text) {
-          var item = document.createElement('li');
-          item.textContent = text;
-          list.appendChild(item);
+    if (post.html) {
+      content.innerHTML = post.html;
+      content.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('error', function () {
+          var p = img.closest('p');
+          if (p && p.children.length === 1) p.remove();
+          else img.remove();
         });
-        content.appendChild(list);
-      } else {
-        var paragraph = document.createElement('p');
-        paragraph.textContent = section[1];
-        content.appendChild(paragraph);
+      });
+      var charCount = (content.textContent || '').replace(/\s+/g, '').length;
+      var readMin = Math.max(2, Math.round(charCount / 450));
+      var metaEl = root.querySelector('#blog-article-meta');
+      if (metaEl) metaEl.textContent = 'D.I.O 全文 · 原站发布日期 ' + article.date + ' · 约 ' + readMin + ' 分钟阅读（约 ' + charCount + ' 字）';
+      var headings = Array.prototype.slice.call(content.querySelectorAll('h2'));
+      var tocLinks = headings.map(function (heading, index) {
+        if (!heading.id) heading.id = 'blog-section-' + (index + 1);
+        var link = document.createElement('a');
+        link.href = '#' + heading.id;
+        link.textContent = heading.textContent;
+        toc.appendChild(link);
+        return link;
+      });
+      if (headings.length) {
+        var tocBox = root.querySelector('.blog-article-toc');
+        var siteHead = document.querySelector('.dio-site-head');
+        var currentActive = -1;
+        function setActiveToc(idx) {
+          if (idx === currentActive) return;
+          currentActive = idx;
+          tocLinks.forEach(function (link, k) {
+            var on = k === idx;
+            link.classList.toggle('is-active', on);
+            if (on) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          });
+          if (idx >= 0 && tocBox && tocBox.scrollHeight > tocBox.clientHeight) {
+            var activeLink = tocLinks[idx];
+            var boxRect = tocBox.getBoundingClientRect();
+            var linkRect = activeLink.getBoundingClientRect();
+            if (linkRect.top < boxRect.top + 8 || linkRect.bottom > boxRect.bottom - 8) {
+              activeLink.scrollIntoView({ block: 'nearest' });
+            }
+          }
+        }
+        function updateTocSpy() {
+          var headH = siteHead ? siteHead.getBoundingClientRect().height : 72;
+          var threshold = headH + 40;
+          var idx = 0;
+          var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          if (maxScroll > 0 && window.scrollY >= maxScroll - 4) {
+            idx = headings.length - 1;
+          } else {
+            headings.forEach(function (h, i) {
+              if (h.getBoundingClientRect().top <= threshold) idx = i;
+            });
+          }
+          setActiveToc(idx);
+        }
+        var spyTicking = false;
+        window.addEventListener('scroll', function () {
+          if (spyTicking) return;
+          spyTicking = true;
+          requestAnimationFrame(function () {
+            updateTocSpy();
+            spyTicking = false;
+          });
+        }, { passive: true });
+        tocLinks.forEach(function (link, idx) {
+          link.addEventListener('click', function () { setActiveToc(idx); });
+        });
+        updateTocSpy();
       }
-
-      var link = document.createElement('a');
-      link.href = '#' + heading.id;
-      link.textContent = heading.textContent;
-      toc.appendChild(link);
-    });
+    } else if (post.sections) {
+      post.sections.forEach(function (section, index) {
+        var heading = document.createElement('h2');
+        heading.id = 'blog-section-' + (index + 1);
+        heading.textContent = section[0];
+        content.appendChild(heading);
+        if (Array.isArray(section[1])) {
+          var list = document.createElement('ul');
+          section[1].forEach(function (text) {
+            var item = document.createElement('li');
+            item.textContent = text;
+            list.appendChild(item);
+          });
+          content.appendChild(list);
+        } else {
+          var paragraph = document.createElement('p');
+          paragraph.textContent = section[1];
+          content.appendChild(paragraph);
+        }
+        var link = document.createElement('a');
+        link.href = '#' + heading.id;
+        link.textContent = heading.textContent;
+        toc.appendChild(link);
+      });
+    }
 
     var credits = root.querySelector('#blog-article-credits');
-    credits.textContent = '主题来自 ADHDQuiz.net 博客，原站作者为 ' + article.author + '。本站正文由 D.I.O 编写。';
+    credits.textContent = '全文整理自 ADHDQuiz.net 中文博客，原站作者：' + article.author + '。';
     var references = root.querySelector('#blog-article-references');
-    post.references.forEach(function (reference) {
+    (post.references || []).forEach(function (reference) {
       var item = document.createElement('li');
       var link = document.createElement('a');
       link.href = reference[1];
@@ -236,8 +486,28 @@
     });
 
     var page = parseInt(query.get('page') || '1', 10);
+    var retQs = new URLSearchParams();
+    var qScene = query.get('scene') || '';
+    var qAge = query.get('age') || '';
+    var qFrom = query.get('from') || '';
+    if (qScene && qScene !== 'all') retQs.set('scene', qScene);
+    if (qAge && qAge !== 'all') retQs.set('age', qAge);
+    if (qFrom) retQs.set('from', qFrom);
+    retQs.set('page', String(Number.isFinite(page) ? Math.max(1, page) : 1));
     var back = root.querySelector('.blog-return');
-    back.href = 'blog.html?page=' + (Number.isFinite(page) ? Math.max(1, page) : 1) + '#blog-catalog';
+    back.href = 'blog.html?' + retQs.toString() + '#blog-catalog';
+    var zoneLabels = { young: '幼儿专区', youth: '青少年专区', adult: '成人专区', senior: '老年专区' };
+    var targetZone = zoneLabels[qFrom] ? qFrom : (zoneLabels[qAge] ? qAge : '');
+    if (targetZone && back && back.parentNode) {
+      var wrap = document.createElement('div');
+      wrap.className = 'blog-return-actions';
+      var zoneLink = document.createElement('a');
+      zoneLink.className = 'guide-back blog-return-zone';
+      zoneLink.href = targetZone + '.html';
+      zoneLink.textContent = '返回' + zoneLabels[targetZone] + ' →';
+      back.parentNode.insertBefore(wrap, back);
+      wrap.append(back, zoneLink);
+    }
   }
 
   renderPreview();

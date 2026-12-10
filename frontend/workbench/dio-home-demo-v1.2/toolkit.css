@@ -139,3 +139,7 @@ body.tkbody .p-h1, body.tkbody .p-h2, body.tkbody .p-h3 { font-family: var(--fon
 @media (min-width: 768px) and (max-width: 1023px) {
   .tk-quotes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+@media (min-width: 768px) {
+  .tk-usability.tk-daily-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

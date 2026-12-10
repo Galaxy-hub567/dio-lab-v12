@@ -1,13 +1,14 @@
 """
 D.I.O Lab v1.2 关系型数据库模型与接口请求/响应 Schema 定义
-包含 7 张规范化核心关系表：
+包含 8 张规范化核心关系表：
 1. anonymous_subjects  —— 匿名浏览器主体表（仅存 HMAC-SHA256 哈希）
 2. test_submissions    —— 分年龄自测答卷与未上传状态表（含幂等唯一键）
 3. game_records        —— 五款专注力小游戏完成成绩表（含难度与计算指标）
 4. feedback_messages   —— 站内联系与纠错反馈工单表（含处理状态与内部备注）
-5. admin_users         —— 管理员账号表（PBKDF2-HMAC-SHA256 加盐密码哈希）
-6. admin_sessions      —— 管理员登录会话表（12 小时过期，仅存令牌哈希）
-7. audit_logs          —— 管理员高敏操作不可变审计日志表
+5. interaction_events  —— 匿名工具包与站内内容交互行为表（视觉计时器/布朗噪音/资源检索/阅读，零 PII）
+6. admin_users         —— 管理员账号表（PBKDF2-HMAC-SHA256 加盐密码哈希）
+7. admin_sessions      —— 管理员登录会话表（12 小时过期，仅存令牌哈希）
+8. audit_logs          —— 管理员高敏操作不可变审计日志表
 """
 from datetime import datetime, timezone
 from enum import Enum
@@ -121,6 +122,23 @@ class FeedbackMessage(SQLModel, table=True):
     message: str = Field(max_length=4000)
     status: str = Field(default="pending", max_length=24, description="pending | reviewed | resolved")
     admin_note: Optional[str] = Field(default=None, max_length=1000, description="管理员处理备注")
+    created_at: datetime = Field(default_factory=utc_now, index=True)
+
+
+class InteractionEvent(SQLModel, table=True):
+    """匿名工具包与站内交互行为表（支持 180 天自动清理与用户自助物理擦除）"""
+    __tablename__ = "interaction_events"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    subject_hash: str = Field(foreign_key="anonymous_subjects.subject_hash", index=True, max_length=64)
+    app_version: str = Field(default="v1.2", index=True, max_length=16)
+    event_name: str = Field(index=True, max_length=48, description="事件名：tool_start / tool_complete / tool_preset / resource_out / blog_read 等")
+    page_code: str = Field(default="index", index=True, max_length=32, description="来源页面：visual-timer / brown-noise / resources / blog / adult 等")
+    age_group: Optional[str] = Field(default=None, index=True, max_length=16)
+    scene: Optional[str] = Field(default=None, index=True, max_length=24, description="场景：intro | eval | daily | support")
+    target_id: Optional[str] = Field(default=None, index=True, max_length=128, description="操作对象标识（音轨名 / 预设分钟 / 资源 ID / 文章 slug）")
+    duration_sec: Optional[int] = Field(default=None, ge=0, le=86400, description="专注/收听/阅读持续秒数")
+    meta_json: str = Field(default="{}", description="脱敏扩展属性 JSON（严格零 PII）")
     created_at: datetime = Field(default_factory=utc_now, index=True)
 
 
@@ -258,3 +276,40 @@ class SubmitRecordRequest(BaseModel):
     # type == "feedback" 专用字段
     topic: Optional[str] = PydanticField(default="other", max_length=24, description="反馈分类：resource | correction | privacy | other")
     message: Optional[str] = PydanticField(default="", max_length=4000, description="反馈正文内容")
+
+
+class TelemetryEventItem(BaseModel):
+    """单条匿名行为与工具包事件（如视觉计时器完成、布朗噪音切换、资源场景筛选、长文阅读）"""
+    eventName: str = PydanticField(min_length=2, max_length=48, pattern=r"^[a-z0-9_.-]+$", description="事件名称，如 tool_complete / tool_preset / resource_out / blog_read")
+    pageCode: str = PydanticField(default="index", min_length=1, max_length=32, pattern=r"^[a-z0-9_.-]+$", description="来源页面标识")
+    age: Optional[AgeGroup] = PydanticField(default=None, description="可选年龄段")
+    scene: Optional[str] = PydanticField(default=None, max_length=24, description="可选阅读场景：intro | eval | daily | support")
+    targetId: Optional[str] = PydanticField(default=None, max_length=128, description="操作对象（如 Calm-Waters-Brown / 25m / video-what / 文章 slug）")
+    durationSec: Optional[int] = PydanticField(default=None, ge=0, le=86400, description="可选持续秒数")
+    meta: Optional[Dict[str, Any]] = PydanticField(default=None, description="可选脱敏扩展属性（最大 2KB，零 PII）")
+
+
+class TelemetryBatchRequest(BaseModel):
+    """批量或单条上报匿名交互与工具包事件（支持 1~20 条/次，遵循隐私撤回与 180 天清理）"""
+    anonymousId: str = PydanticField(min_length=4, max_length=128, description="浏览器本地匿名 UUID")
+    appVersion: str = PydanticField(default="v1.2", max_length=16, description="前端版本号")
+    events: List[TelemetryEventItem] = PydanticField(min_length=1, max_length=20, description="匿名交互事件列表")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "anonymousId": "550e8400-e29b-41d4-a716-446655440000",
+                "appVersion": "v1.2",
+                "events": [
+                    {
+                        "eventName": "tool_complete",
+                        "pageCode": "visual-timer",
+                        "age": "adult",
+                        "targetId": "25m",
+                        "durationSec": 1500,
+                        "meta": {"ambientTrack": "Calm-Waters-Brown", "restCycle": True},
+                    }
+                ],
+            }
+        }
+    }

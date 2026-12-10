@@ -6,13 +6,21 @@
   var embedded = params.get('embedded') === '1' && window.parent !== window && Object.prototype.hasOwnProperty.call(data.groups, params.get('age'));
   var age = '', range = params.get('range') === 'school' ? 'school' : 'preschool', role = '', items = [], answers = [], index = 0, editing = false, guidance = null;
   var sizeButton = $('test-senior-size');
-  function setLargeText(enabled) {
+  var LARGE_TEXT_KEY = 'dio.senior.largeText';
+  function getStoredLargeText() {
+    try { return localStorage.getItem(LARGE_TEXT_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setLargeText(enabled, persist) {
     document.documentElement.classList.toggle('dio-large-text', enabled);
     sizeButton.setAttribute('aria-pressed', String(enabled));
-    sizeButton.textContent = enabled ? '标准字号' : '大字模式';
+    sizeButton.textContent = enabled ? '大字已开' : '大字模式';
+    sizeButton.title = enabled ? '点击切回标准字号' : '点击开启大字模式';
+    if (persist) {
+      try { localStorage.setItem(LARGE_TEXT_KEY, enabled ? '1' : '0'); } catch (e) {}
+    }
   }
   sizeButton.addEventListener('click', function () {
-    setLargeText(sizeButton.getAttribute('aria-pressed') !== 'true');
+    setLargeText(sizeButton.getAttribute('aria-pressed') !== 'true', true);
   });
   var submissionId = '', shareState = 'pending', historyRequest = 0;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -35,8 +43,8 @@
   function context() { return contextFor(age, range, role); }
   function chooseAge(value) {
     if (!Object.prototype.hasOwnProperty.call(data.groups, value)) return;
-    if (age !== value) setLargeText(false);
     age = value;
+    setLargeText(age === 'senior' ? getStoredLargeText() : false, false);
     sizeButton.hidden = embedded || age !== 'senior';
     var group = data.groups[age];
     role = group.roles[0][0];
@@ -62,8 +70,13 @@
     var question = items[index];
     $('test-context').textContent = context();
     $('test-step').textContent = (index + 1) + ' / ' + items.length;
-    $('test-progress').value = index;
+    var left = items.length - index;
+    var etaEl = $('test-eta');
+    if (etaEl) etaEl.textContent = left <= 1 ? '最后一题' : '约剩 ' + Math.max(1, Math.ceil(left * 10 / 60)) + ' 分钟';
+    $('test-progress').value = index + 1;
     $('test-progress').max = items.length;
+    var fillEl = $('test-progress-fill');
+    if (fillEl) fillEl.style.width = (((index + 1) / items.length) * 100).toFixed(1) + '%';
     $('question-topic').textContent = (question.supplemental ? '补充体验 · ' : '日常表现 · ') + question.topic;
     $('question-title').textContent = question.text;
     $('question-hint').textContent = question.supplemental ? '情绪体验可能有多种原因。这两项单独整理，不作为 ADHD 核心表现计分。' : age === 'young' ? '请结合孩子的年龄、同龄情境和实际影响回答。' : age === 'senior' ? '请区分长期存在的情况和近期变化；新出现或加重的变化值得单独记录。' : role === 'self' ? '按自己的典型体验选择；不清楚可以选“不确定”。' : '只按实际观察回答；无法了解的内心体验可选“不确定”。';
@@ -297,7 +310,7 @@
     window.addEventListener('message', function (event) {
       if (event.origin !== location.origin || event.source !== window.parent || !event.data || event.data.type !== 'dio-test-theme') return;
       document.documentElement.classList.toggle('dim', event.data.dim === true);
-      setLargeText(age === 'senior' && event.data.large === true);
+      setLargeText(age === 'senior' && event.data.large === true, false);
     });
     postHeight();
   }

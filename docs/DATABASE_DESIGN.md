@@ -1,16 +1,17 @@
 # 关系型数据库设计文档（Database Schema & Governance）
 
-本文档详细记录 **D.I.O Lab v1.2** 的 **7 张规范化关系型数据表**、主外键与索引策略、线上无损列迁移机制，以及后台科研分析所依赖的核心聚合逻辑。
+本文档详细记录 **D.I.O Lab v1.2** 的 **8 张规范化关系型数据表**、主外键与索引策略、线上无损列迁移机制，以及后台科研分析所依赖的核心聚合逻辑。
 
 ---
 
-## 1. 实体关系图（ER Diagram · 7 Tables）
+## 1. 实体关系图（ER Diagram · 8 Tables）
 
 ```mermaid
 erDiagram
     ANONYMOUS_SUBJECTS ||--o{ TEST_SUBMISSIONS : "subject_hash"
     ANONYMOUS_SUBJECTS ||--o{ GAME_RECORDS : "subject_hash"
     ANONYMOUS_SUBJECTS ||--o{ FEEDBACK_MESSAGES : "subject_hash"
+    ANONYMOUS_SUBJECTS ||--o{ INTERACTION_EVENTS : "subject_hash"
     ADMIN_USERS ||--o{ ADMIN_SESSIONS : "admin_id"
 
     ANONYMOUS_SUBJECTS {
@@ -57,6 +58,19 @@ erDiagram
         text admin_note "管理员内部备注"
         datetime created_at "索引：180天留存清理依据"
     }
+    INTERACTION_EVENTS {
+        int id PK
+        varchar subject_hash FK
+        varchar app_version
+        varchar event_name "索引：tool_complete | tool_preset | resource_out | blog_read"
+        varchar page_code "索引：visual-timer | brown-noise | resources | blog-article"
+        varchar age_group "索引：young | youth | adult | senior"
+        varchar scene "索引：intro | eval | daily | support"
+        varchar target_id "索引：音轨/资源ID/文章slug"
+        int duration_sec "持续秒数"
+        text meta_json "脱敏扩展属性 JSON"
+        datetime created_at "索引：180天留存清理依据"
+    }
     ADMIN_USERS {
         int id PK
         varchar username UK
@@ -84,8 +98,8 @@ erDiagram
 
 ## 2. 索引与查询性能设计
 
-1. **按主体回看与擦除（`POST /own/tests`、`DELETE /own`）**：三张业务表均在 `subject_hash` 和 `app_version` 上建立索引，单用户历史查询与物理擦除复杂度为 $O(\log N)$。
-2. **180 天留存清理（`purge_expired_records`）**：在 `test_submissions.created_at`、`game_records.created_at`、`feedback_messages.created_at` 与 `admin_sessions.expires_at` 上均建立时间索引，避免大表全表扫描。
+1. **按主体回看与擦除（`POST /own/tests`、`DELETE /own`）**：四张业务表均在 `subject_hash` 和 `app_version` 上建立索引，单用户历史查询与物理擦除复杂度为 $O(\log N)$。
+2. **180 天留存清理（`purge_expired_records`）**：在 `test_submissions.created_at`、`game_records.created_at`、`feedback_messages.created_at`、`interaction_events.created_at` 与 `admin_sessions.expires_at` 上均建立时间索引，避免大表全表扫描。
 3. **幂等防重（`submission_id`）**：前端弱网环境下点击“重试上传”会复用同一 `submissionId`，数据库级 `UNIQUE` 约束确保即使并发请求也绝不产生重复行。
 
 ---

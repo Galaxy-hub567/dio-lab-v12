@@ -17,7 +17,7 @@
       desc: '为了维持恒定状态而构建，这种布朗噪音充当可靠的感官基线，以保持平静。' },
     { name: '深海洋流', file: 'Deep-Sea-Current', swell: 0.06,
       desc: '模拟深海洋流，这种缓慢脉冲的布朗噪音提供了可预测的感官锚点。' },
-    { name: '梦境无人机 Brown', file: 'Dreamscape-Drone-Brown', swell: 0.14,
+    { name: '梦境低鸣 Brown', file: 'Dreamscape-Drone-Brown', swell: 0.14,
       desc: '沉重且深度共鸣，这种布朗噪音营造了一种恒定状态，有助于降低感官刺激。' },
     { name: '原始隆隆声', file: 'Primal-Rumble', swell: 0.05,
       desc: '在这个原始的隆隆声中找到稳定性，这是一种深沉的嗡嗡声，可以稳定思维并阻挡刺耳的声音。' },

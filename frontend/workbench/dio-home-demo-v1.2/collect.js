@@ -394,6 +394,132 @@
     });
     gamePanel.append(gGrid);
     root.append(gamePanel);
+
+    // 4. 内容知识库实时索引 + 工具包与站内交互遥测洞察
+    const catalog = state.analytics?.contentCatalog;
+    const tele = state.analytics?.telemetryInsights;
+    if (catalog || tele) {
+      const bot = el('div', 'panel-grid-2');
+      bot.style.marginTop = '18px';
+
+      if (catalog) {
+        const catPanel = el('section', 'panel');
+        const ch = el('div', 'panel-head');
+        const chL = el('div');
+        chL.append(
+          el('h2', '', '科普知识库与全站同步资产（实时索引）'),
+          el('p', '', '已自动解析 39 篇中文长文正文与 20 项外部资源，支持毫秒级服务端全文检索'),
+        );
+        ch.append(chL, el('span', 'pill pill-mint', 'v1.2.2 同步完成'));
+        catPanel.append(ch);
+
+        const cGrid = el('dl', 'metrics-grid');
+        cGrid.style.marginBottom = '14px';
+        [
+          ['科普长文', `${catalog.articles || 0} 篇`],
+          ['全文总字数', `${((catalog.totalArticleChars || 0) / 10000).toFixed(1)} 万字`],
+          ['精选外部资源', `${catalog.resources || 0} 项`],
+          ['布朗噪音音轨', `${catalog.soundscapes || 0} 轨 (计时器内置 ${catalog.visualTimerEmbeddedTracks || 0})`],
+          ['水彩卡片插画', `${catalog.watercolorCards || 0} 张 WebP`],
+          ['文章内嵌配图', `${catalog.blogIllustrations || 0} 张`],
+        ].forEach(([k, v]) => {
+          const box = el('div', 'metric-box');
+          box.append(el('dt', '', k), el('dd', '', v));
+          cGrid.append(box);
+        });
+        catPanel.append(cGrid);
+
+        // 服务端全文检索试验框
+        const sForm = el('form', 'inline-form');
+        const sInput = el('input');
+        sInput.type = 'search';
+        sInput.placeholder = '实时测试服务端全文检索（如：多巴胺 / ASRS / 课堂）…';
+        sInput.style.flex = '1';
+        const sBtn = el('button', 'btn btn-outline btn-sm', '检索知识库');
+        sBtn.type = 'submit';
+        const sOut = el('div', 'cleanup-preview');
+        sOut.hidden = true;
+        sForm.append(sInput, sBtn);
+        sForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const q = sInput.value.trim();
+          sBtn.disabled = true;
+          try {
+            const res = await fetch(`/api/dio-data/catalog/search?q=${encodeURIComponent(q)}&limit=5`, { cache: 'no-store' });
+            const data = await res.json();
+            sOut.replaceChildren();
+            sOut.hidden = false;
+            const headLine = el('div', '', `命中 ${data.total || 0} 条匹配项（展示前 ${(data.items || []).length} 条）：`);
+            headLine.style.fontWeight = '600';
+            headLine.style.marginBottom = '6px';
+            sOut.append(headLine);
+            (data.items || []).forEach((it) => {
+              const row = el('div');
+              row.style.marginTop = '4px';
+              const a = el('a', '', `[${it.itemType === 'blog' ? '长文' : '资源'}] ${it.title}`);
+              a.href = it.url;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.style.fontWeight = '600';
+              const meta = el('small', '', it.readingMinutes ? ` · 约 ${it.readingMinutes} 分钟 · ${it.snippet || ''}` : ` · ${it.snippet || ''}`);
+              meta.style.display = 'block';
+              meta.style.opacity = '0.85';
+              row.append(a, meta);
+              sOut.append(row);
+            });
+          } catch (err) {
+            toast('知识库检索失败：' + err.message, true);
+          } finally {
+            sBtn.disabled = false;
+          }
+        });
+        catPanel.append(sForm, sOut);
+        bot.append(catPanel);
+      }
+
+      if (tele) {
+        const tPanel = el('section', 'panel');
+        const th = el('div', 'panel-head');
+        const thL = el('div');
+        thL.append(
+          el('h2', '', '工具包与站内交互遥测（interaction_events）'),
+          el('p', '', '追踪视觉计时器、布朗噪音、场景筛选与长文阅读（严格遵循 180 天留存与隐私擦除）'),
+        );
+        th.append(thL, el('span', 'pill pill-sky', `${tele.totalEvents || 0} 条事件`));
+        tPanel.append(th);
+
+        const tGrid = el('dl', 'metrics-grid');
+        tGrid.style.marginBottom = '14px';
+        [
+          ['累计匿名交互', `${tele.totalEvents || 0} 条`],
+          ['计时器完成轮次', `${tele.toolkitCompletions || 0} 轮`],
+          ['工具包累计专注', `${tele.toolkitFocusMinutes || 0} 分钟`],
+          ['评估场景交互', `${tele.byScene?.eval || 0} 次`],
+          ['日常策略交互', `${tele.byScene?.daily || 0} 次`],
+          ['工具支持交互', `${tele.byScene?.support || 0} 次`],
+        ].forEach(([k, v]) => {
+          const box = el('div', 'metric-box');
+          box.append(el('dt', '', k), el('dd', '', v));
+          tGrid.append(box);
+        });
+        tPanel.append(tGrid);
+
+        const topWrap = el('div', 'col-pills');
+        const topList = tele.topTargets || [];
+        if (topList.length) {
+          topWrap.append(el('span', 'col-pill', '热门交互对象：'));
+          topList.forEach((t) => {
+            topWrap.append(el('span', 'col-pill', `${t.targetId} (${t.count})`));
+          });
+        } else {
+          topWrap.append(el('span', 'col-pill', '暂无交互事件，可通过 POST /api/dio-data/telemetry 接入'));
+        }
+        tPanel.append(topWrap);
+        bot.append(tPanel);
+      }
+
+      root.append(bot);
+    }
   }
 
   function buildTrendChart(days) {
@@ -1048,12 +1174,12 @@
       root.append(secPanel);
     }
 
-    // 1. 7 张关系型数据表实时 Schema 探针
+    // 1. 8 张关系型数据表实时 Schema 探针
     const schemaPanel = el('section', 'panel');
     const sh = el('div', 'panel-head');
     const shL = el('div');
     shL.append(
-      el('h2', '', '实时关系型数据库 Schema 探针（7 张核心表）'),
+      el('h2', '', `实时关系型数据库 Schema 探针（${(db.tables || []).length} 张核心表）`),
       el('p', '', `当前引擎：${db.dialect} · 实时查询延迟 ${db.latencyMs} ms · 数据留存策略 ${db.retentionDays} 天`),
     );
     sh.append(shL, el('span', 'pill pill-mint', `${db.dialect} · 在线`));
@@ -1100,6 +1226,7 @@
       ['test', '仅导出：测试答卷'],
       ['game', '仅导出：专注小游戏成绩'],
       ['feedback', '仅导出：站内反馈工单'],
+      ['telemetry', '仅导出：工具包与站内交互遥测'],
     ].forEach(([v, l]) => {
       const o = el('option', '', l);
       o.value = v;
@@ -1207,7 +1334,7 @@
       const box = el('div', 'cleanup-preview');
       box.textContent =
         `${p.dryRun ? '[预演结果 · 未删库]' : '[已执行清理]'} 阈值 ${p.retention_days} 天：` +
-        `超期答卷 ${p.expired_tests} 条 · 超期游戏 ${p.expired_games} 条 · 超期反馈 ${p.expired_feedbacks} 条 · 过期会话 ${p.expired_admin_sessions} 条。`;
+        `超期答卷 ${p.expired_tests} 条 · 超期游戏 ${p.expired_games} 条 · 超期反馈 ${p.expired_feedbacks} 条 · 超期交互事件 ${p.expired_events || 0} 条 · 过期会话 ${p.expired_admin_sessions} 条。`;
       retPanel.append(box);
     }
     govGrid.append(retPanel);

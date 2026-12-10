@@ -1,1 +1,36 @@
-/* 本地联调占位样式：避免浏览器控制台出现静态资源 404 */
+/* Text blocks keep comfortable reading measure on wide screens without squeezing cards or mobile. */
+body.dio-text-flow[data-dio-text-flow] main :where(h1, h2, h3, h4, h5, h6, legend, dt) {
+  width: auto;
+  max-width: min(100%, 34ch);
+  text-wrap: wrap;
+}
+
+body.dio-text-flow[data-dio-text-flow] main :where(p, li, blockquote, dd, figcaption) {
+  width: auto;
+  max-width: min(100%, var(--measure, 68ch));
+  text-wrap: wrap;
+}
+
+/* Cards, compact modules, FAQ, and mobile viewports use full container width. */
+body.dio-text-flow[data-dio-text-flow] main :is(.rcard, .bpost, .dcard, .test-wrap, .age-content-card, .zone-panel, .blog-article-toc, .faq-wrap, .rpath, .tk-usability, .tk-quotes) :where(h1, h2, h3, h4, h5, h6, legend, dt, p, li, blockquote, dd, figcaption),
+body.dio-text-flow[data-dio-text-flow] main :is(.hero-briefs, .dial-tab, .ring-head, .blog-article-sources) :where(h1, h2, h3, h4, h5, h6, p, li) {
+  width: auto;
+  max-width: 100%;
+}
+
+/* These flex/grid blocks otherwise shrink to their text's intrinsic width. */
+body.dio-text-flow[data-dio-text-flow] main .age-card-intro > div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+body.dio-text-flow[data-dio-text-flow] main blockquote {
+  margin-inline: 0;
+}
+
+@media (max-width: 767px) {
+  body.dio-text-flow[data-dio-text-flow] main :where(h1, h2, h3, h4, h5, h6, legend, dt, p, li, blockquote, dd, figcaption) {
+    width: auto;
+    max-width: 100%;
+  }
+}

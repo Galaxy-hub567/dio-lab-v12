@@ -223,10 +223,10 @@ class SecurityTracker:
             "counters": dict(self.stats),
             "layers": [
                 {"name": "应用层 WAF & 扫描器拦截", "status": "active", "detail": "拦截 /.env, /.git, 路径穿越与 sqlmap/nikto/Scrapy/AI 爬虫"},
-                {"name": "多级滑动窗口限流", "status": "active", "detail": "登录 10次/5分 · 提交 30次/分 · 导出 10次/分 · LRU 防内存耗尽"},
+                {"name": "多级滑动窗口限流", "status": "active", "detail": "登录 10次/5分 · 提交 30次/分 · 遥测 60次/分 · 导出 12次/分 · LRU 防内存耗尽"},
                 {"name": "登录爆破保护与常量时间鉴权", "status": "active", "detail": "连续失败 5 次自动锁定 15 分钟，防止账号枚举与字典爆破"},
-                {"name": "OWASP 安全响应头矩阵", "status": "active", "detail": "CSP + HSTS + X-Frame-Options(SAMEORIGIN) + nosniff + Permissions-Policy"},
-                {"name": "载荷炸弹与 CSV 公式注入防护", "status": "active", "detail": "64KB 请求体上限 + Excel (=,+,@,-) 公式注入自动消毒"},
+                {"name": "OWASP 安全响应头与音频 CSP 精准放行", "status": "active", "detail": "CSP(精准放行布朗噪音音频域) + HSTS + X-Frame-Options(SAMEORIGIN) + nosniff"},
+                {"name": "载荷炸弹与 CSV 公式注入防护", "status": "active", "detail": "64KB 请求体上限 + Excel (=,+,@,-) 公式注入自动消毒 + GZip 传输压缩"},
                 {"name": "隐私脱敏与跨站来源校验", "status": "active", "detail": "HMAC-SHA256 匿名主体 + Origin/Referer 校验 + X-Robots-Tag noindex"},
             ],
         }
@@ -265,11 +265,13 @@ def _select_rate_policy(path: str, method: str) -> Tuple[str, int, int]:
         return "admin_export", 12, 60
     if path == "/api/dio-data/submit":
         return "client_submit", 30, 60
+    if path == "/api/dio-data/telemetry":
+        return "client_telemetry", 60, 60
     if path in ("/api/dio-data/own/tests", "/api/dio-data/own"):
         return "client_own", 30, 60
     if path.startswith("/api/"):
         return "api_general", 120, 60
-    return "static_web", 240, 60
+    return "static_web", 360, 60
 
 
 class DioSecurityMiddleware(BaseHTTPMiddleware):
@@ -326,7 +328,12 @@ class DioSecurityMiddleware(BaseHTTPMiddleware):
                 return JSONResponse(status_code=413, content={"error": "请求数据体积超过安全上限（64KB）"})
 
         # 3. 跨站来源防护（防止恶意第三方网页盗刷匿名写入接口）
-        if path in ("/api/dio-data/submit", "/api/dio-data/own/tests", "/api/dio-data/own") and not is_test_client:
+        if path in (
+            "/api/dio-data/submit",
+            "/api/dio-data/telemetry",
+            "/api/dio-data/own/tests",
+            "/api/dio-data/own",
+        ) and not is_test_client:
             origin = request.headers.get("origin", "")
             referer = request.headers.get("referer", "")
             req_host = request.headers.get("host", "")
@@ -353,7 +360,9 @@ class DioSecurityMiddleware(BaseHTTPMiddleware):
                     headers={"Retry-After": str(retry_after), **rl_headers},
                 )
 
+        t0 = time.perf_counter()
         response = await call_next(request)
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
         # 5. 全站 OWASP 标准安全响应头矩阵
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -366,7 +375,7 @@ class DioSecurityMiddleware(BaseHTTPMiddleware):
         if request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "").lower() == "https":
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
 
-        # 为不同路径精准定制 CSP（防 XSS 同时 100% 兼容站内脚本、iframe 小游戏与 Swagger/Scalar 文档）
+        # 为不同路径精准定制 CSP（防 XSS 同时兼容站内脚本、iframe 小游戏、布朗噪音音频回退源与 Swagger/Scalar 文档）
         if path in ("/docs", "/reference"):
             response.headers["Content-Security-Policy"] = (
                 "default-src 'self'; "
@@ -385,21 +394,32 @@ class DioSecurityMiddleware(BaseHTTPMiddleware):
                 "img-src 'self' data: blob:; "
                 "font-src 'self' data:; "
                 "connect-src 'self'; "
-                "media-src 'self' blob:; "
+                "media-src 'self' blob: https://image.raads-r.net; "
                 "frame-src 'self'; "
                 "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
             )
 
         # 禁止搜索引擎索引管理后台、API 文档与接口路径
-        if (
+        is_sensitive_path = (
             path.startswith("/api/")
             or path in ("/collect", "/docs", "/reference", "/openapi.json")
             or path.endswith("/collect.html")
-        ):
+        )
+        if is_sensitive_path:
             response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+            response.headers["Cache-Control"] = "no-store, private"
+        elif response.status_code == 200:
+            # 静态水彩插画、字体与带 ?v= 版本号的 JS/CSS 启用长效浏览器缓存（大幅提升 32 张 WebP 与 478KB 博客加载体验）
+            lower_p = path.lower()
+            if lower_p.endswith((".webp", ".png", ".jpg", ".jpeg", ".svg", ".ico", ".woff", ".woff2")) or (
+                request.url.query and "v=" in request.url.query and lower_p.endswith((".js", ".css"))
+            ):
+                response.headers["Cache-Control"] = "public, max-age=86400, stale-while-revalidate=604800"
+            elif lower_p.endswith(".html"):
+                response.headers["Cache-Control"] = "public, max-age=300, must-revalidate"
 
         if path.startswith("/api/"):
-            response.headers["Cache-Control"] = "no-store, private"
+            response.headers["X-Process-Time-Ms"] = str(elapsed_ms)
 
         for hk, hv in rl_headers.items():
             response.headers[hk] = hv

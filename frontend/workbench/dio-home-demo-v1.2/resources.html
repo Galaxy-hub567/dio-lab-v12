@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png" />
 <link rel="stylesheet" href="tokens.css?v=20261202C" />
 <link rel="stylesheet" href="patterns.css?v=20261202C" />
-<link rel="stylesheet" href="resources.css?v=20261203B" />
+<link rel="stylesheet" href="resources.css?v=20261207G" />
   <link rel="stylesheet" href="sitenav.css" />
 <!-- dio:social -->
 <meta property="og:type" content="article" />
@@ -29,10 +29,11 @@
   <link rel="stylesheet" href="common-pages.css?v=20261202C" />
 <link rel="stylesheet" href="inner-theme.css?v=20261202A" />
 <link rel="stylesheet" href="header-brand.css?v=20261202C" />
-  <link rel="stylesheet" href="site-chrome.css?v=20261202E" />
-  <link rel="stylesheet" href="card-art.css?v=20261202C" />
+  <link rel="stylesheet" href="site-chrome.css?v=20261207A" />
+  <link rel="stylesheet" href="card-art.css?v=watercolor1" />
+  <link rel="stylesheet" href="text-measure.css?v=20261203B" />
 </head>
-<body class="rdbody inner-page">
+<body class="rdbody inner-page dio-text-flow" data-dio-text-flow="">
 
 <a class="skip-link" href="#main">跳到主要内容</a>
 
@@ -56,18 +57,35 @@
 
 
   <div class="resource-age-filter" role="group" aria-label="按年龄段筛选">
+    <span class="resource-nav-fluid" aria-hidden="true"></span>
     <button type="button" data-resource-age="all" aria-pressed="true">全部</button><button type="button" data-resource-age="young" aria-pressed="false">幼儿</button><button type="button" data-resource-age="youth" aria-pressed="false">青少年</button><button type="button" data-resource-age="adult" aria-pressed="false">成人</button><button type="button" data-resource-age="senior" aria-pressed="false">老年</button>
+  </div>
+  <div class="resource-filter-tools">
+    <div class="resource-scene-filter" role="group" aria-label="按使用场景筛选">
+      <button type="button" data-resource-scene="all" aria-pressed="true">全部场景</button>
+      <button type="button" data-resource-scene="intro" aria-pressed="false">入门科普</button>
+      <button type="button" data-resource-scene="eval" aria-pressed="false">评估与准备</button>
+      <button type="button" data-resource-scene="daily" aria-pressed="false">日常策略</button>
+      <button type="button" data-resource-scene="support" aria-pressed="false">工具与支持</button>
+    </div>
+    <div class="resource-search-wrap">
+      <input type="search" id="resource-search" class="resource-search" placeholder="搜索标题、关键词或适用人群…" aria-label="搜索资源" />
+      <button type="button" id="resource-reset-filters" class="resource-reset-btn" hidden>重置筛选</button>
+    </div>
   </div>
   <p class="resource-filter-status" role="status" id="resource-filter-status"></p>
 
   <!-- 粘性分类条 -->
+  <div class="resource-jump-dock">
   <nav class="rjump" aria-label="资源分类">
+    <span class="resource-nav-fluid" aria-hidden="true"></span>
     <a href="#source-blog" data-jump="source-blog">博客文章</a>
     <a href="#videos" data-jump="videos">视频播客</a>
     <a href="#communities" data-jump="communities">社区</a>
     <a href="#apps" data-jump="apps">外部应用</a>
     <a href="#books" data-jump="books">书籍</a>
   </nav>
+  </div>
 
   <section class="rsec" id="source-blog" aria-labelledby="source-blog-h">
     <h2 class="p-h2" id="source-blog-h">博客文章精选</h2>
@@ -82,12 +100,12 @@
     <p class="p-lead p-lead-sm">向专家和创作者学习。本精选内容清晰解释了 ADHD 大脑，提供了实用技巧和引人共鸣的故事，帮助您感到被理解。</p>
     <div class="rgrid">
 
-      <a class="rcard resource-card" href="https://www.youtube.com/watch?v=ouZrZa5pLXk" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="video-what" data-type="video" data-ages="youth senior">
+      <a class="rcard resource-card" href="https://www.youtube.com/watch?v=ouZrZa5pLXk" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="video-what" data-type="video" data-ages="young youth senior">
         <span class="dio-card-art" aria-hidden="true" data-art="video-what"></span>
         <h3 class="rcard-t">ADD/ADHD | 什么是注意力缺陷多动障碍？</h3>
         <p class="rcard-d">一部出色的入门视频，清晰全面地概述了注意力缺陷多动障碍。</p>
         <div class="rcard-foot">
-          <div class="resource-card-tags"><span>青少年 / 老年</span><span>YouTube · 视频</span></div>
+          <div class="resource-card-tags"><span>幼儿 / 青少年 / 老年</span><span>YouTube · 视频</span></div>
           <span class="rcard-act">观看视频 <span aria-hidden="true">→</span></span>
         </div>
       </a>
@@ -346,8 +364,12 @@
   </nav>
 </footer>
 
-<script src="resources/blog-index.js?v=20261203D"></script>
-<script src="resources.js?v=20261202C"></script>
+<button class="resource-back-top" type="button" aria-label="返回顶部" title="返回顶部" hidden>
+  <span aria-hidden="true">↑</span><span>返回顶部</span>
+</button>
+
+<script src="resources/blog-index.js?v=20261207G"></script>
+<script src="resources.js?v=20261207G"></script>
   <script src="site-chrome.js?v=20261203E"></script>
   <script src="dimtheme.js?v=20261202A"></script>
 </body>
