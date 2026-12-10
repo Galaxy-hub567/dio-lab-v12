@@ -22,7 +22,20 @@ from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, delete, func, select
 
 from . import database as db
-from .catalog import get_article_detail, get_catalog_summary, search_catalog
+from .catalog import (
+    CatalogServiceError,
+    create_catalog_item,
+    ensure_catalog_bootstrapped_if_empty,
+    get_admin_catalog_item,
+    get_article_detail,
+    get_catalog_summary,
+    list_admin_catalog_items,
+    list_public_catalog_items,
+    publish_catalog_item,
+    search_catalog,
+    unpublish_catalog_item,
+    update_catalog_item,
+)
 from .database import get_db_dialect_name, get_session, init_db, measure_db_latency_ms
 from .docs_ui import render_branded_swagger_html, render_scalar_reference_html
 from .middleware_security import (
@@ -33,6 +46,8 @@ from .middleware_security import (
 )
 from .models import (
     AdminBatchDeleteRequest,
+    AdminCatalogCreateRequest,
+    AdminCatalogUpdateRequest,
     AdminDeleteRecordRequest,
     AdminFeedbackUpdateRequest,
     AdminLoginRequest,
@@ -41,6 +56,7 @@ from .models import (
     AdminUser,
     AnonymousSubject,
     AuditLog,
+    CatalogItem,
     FeedbackMessage,
     GameRecord,
     InteractionEvent,
@@ -96,8 +112,8 @@ OPENAPI_TAGS = [
         "description": "支撑 `/collect` 交互式数据管理台：实时多维科研分析、筛选检索、反馈工单处理、UTF-8 BOM CSV/JSON 导出、批量删除、180 天清理与审计日志。",
     },
     {
-        "name": "5. 科普知识库与全文检索（Content Catalog）",
-        "description": "实时索引 39 篇中文 ADHD 完整长文（13 万+ 字）、20 项精选外部资源、9 轨布朗噪音与全站水彩插画资产，提供服务端毫秒级全文检索与结构化文章大纲接口。",
+        "name": "5. 动态资源中心与全文检索（Content Catalog）",
+        "description": "由数据库 `catalog_items` 实时驱动的公开资源列表、博客全文检索、单篇详情，以及管理员新建、编辑、发布与下架内容管理接口。",
     },
 ]
 
@@ -173,19 +189,24 @@ async def lifespan(_app: FastAPI):
     with Session(db.engine) as session:
         ensure_default_admin(session)
         ensure_demo_seed_if_enabled(session)
+        auto_cat = os.getenv("DIO_AUTO_IMPORT_CATALOG", "").strip().lower()
+        if auto_cat in ("1", "true", "yes") or (
+            auto_cat == "" and os.getenv("DIO_SEED_DEMO", "false").strip().lower() in ("1", "true", "yes")
+        ):
+            ensure_catalog_bootstrapped_if_empty(session)
         purge_expired_records(session)
     yield
 
 
 app = FastAPI(
     title="D.I.O Lab v1.2 Backend & Research Data Platform API",
-    version="1.2.2",
+    version="1.2.3",
     description=(
-        "D.I.O Lab（Development, Improvement, Optimize）中文 ADHD 自我筛查、科普知识检索与专注训练平台后端接口服务。\n\n"
+        "D.I.O Lab（Development, Improvement, Optimize）中文 ADHD 自我筛查、动态资源中心与专注训练平台后端接口服务。\n\n"
+        "- **数据库驱动动态内容中心**：资源中心的博客文章、视频播客、社区、外部应用与书籍统一由 `catalog_items` 数据库表驱动，支持管理员在 `/collect` 新建、编辑、发布与下架并立即生效。\n"
         "- **隐私优先架构**：所有匿名主体经 `HMAC-SHA256` 单向加盐脱敏，不收集手机号、邮箱或任何 PII。\n"
-        "- **知识库全文检索与压缩分发**：服务端索引 39 篇全文长文（13 万+ 字）与 20 项精选资源，启用 GZip 与静态缓存加速。\n"
-        "- **数据生命周期治理**：8 张规范化核心表，支持用户自助一键擦除与服务端 180 天超期记录自动清理。\n"
-        "- **管理台与导出**：内置 SQL 聚合分析、工具包使用洞察、反馈工单流、Excel UTF-8 BOM CSV/JSON 导出与审计日志。"
+        "- **数据生命周期治理**：9 张规范化核心表，匿名科研数据支持自助一键擦除与 180 天自动清理，内容目录独立治理。\n"
+        "- **安全与性能**：7 层 WAF/限流/OWASP 安全头、`nh3` 白名单 HTML 净化、GZip 压缩传输与不可变审计日志。"
     ),
     openapi_tags=OPENAPI_TAGS,
     docs_url=None,
@@ -216,6 +237,11 @@ app.add_middleware(DioSecurityMiddleware)
 
 @app.exception_handler(DioApiError)
 async def _handle_dio_error(_req: Request, exc: DioApiError):
+    return JSONResponse(status_code=exc.status_code, content={"error": exc.message, "detail": exc.message})
+
+
+@app.exception_handler(CatalogServiceError)
+async def _handle_catalog_error(_req: Request, exc: CatalogServiceError):
     return JSONResponse(status_code=exc.status_code, content={"error": exc.message, "detail": exc.message})
 
 
@@ -299,18 +325,19 @@ def health_check(session: Session = Depends(get_session)):
     games = session.exec(select(func.count()).select_from(GameRecord)).one()
     feedbacks = session.exec(select(func.count()).select_from(FeedbackMessage)).one()
     events = session.exec(select(func.count()).select_from(InteractionEvent)).one()
+    catalog_total = session.exec(select(func.count()).select_from(CatalogItem)).one()
     audit_count = session.exec(select(func.count()).select_from(AuditLog)).one()
-    catalog_counts = get_catalog_summary()["counts"]
+    catalog_counts = get_catalog_summary(session)["counts"]
     return {
         "ok": True,
         "service": "dio-v1.2-backend",
-        "version": "1.2.2",
+        "version": "1.2.3",
         "appVersion": "v1.2",
         "database": {
             "dialect": get_db_dialect_name(session.get_bind()),
             "latencyMs": latency_ms,
             "retentionDays": int(os.getenv("DIO_RETENTION_DAYS", "180")),
-            "tableCount": 8,
+            "tableCount": 9,
         },
         "counts": {
             "subjects": subjects,
@@ -318,6 +345,7 @@ def health_check(session: Session = Depends(get_session)):
             "games": games,
             "feedbacks": feedbacks,
             "interactionEvents": events,
+            "catalogItems": catalog_total,
             "auditLogs": audit_count,
         },
         "catalog": catalog_counts,
@@ -931,44 +959,169 @@ def admin_list_audit_logs(
 
 
 # =====================================================================
-# 5. 科普知识库与服务端全文检索（同步 39 篇长文 / 20 项资源 / 9 轨音景 / 32 张水彩插画）
+# 5. 动态资源中心与全文检索（数据库 catalog_items 实时驱动 + 管理员 CRUD 状态机）
 # =====================================================================
 
 @app.get(
-    "/api/dio-data/catalog/summary",
-    tags=["5. 科普知识库与全文检索（Content Catalog）"],
-    summary="获取全站科普长文、精选资源、布朗噪音与水彩插画实时资产清单",
+    "/api/dio-data/catalog/items",
+    tags=["5. 动态资源中心与全文检索（Content Catalog）"],
+    summary="公开资源中心列表（实时读取数据库已发布内容，支持 type=media 合并视频与播客）",
 )
-def catalog_summary():
-    return get_catalog_summary()
+def catalog_public_items(
+    type: Literal["all", "media", "resource", "blog", "video", "podcast", "community", "app", "book"] = Query(default="all"),
+    age: Literal["all", "young", "youth", "adult", "senior"] = Query(default="all"),
+    scene: Literal["all", "intro", "eval", "daily", "support"] = Query(default="all"),
+    q: str = Query(default="", max_length=100, description="关键词（与 /catalog/search 复用同一匹配规则）"),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    session: Session = Depends(get_session),
+):
+    return list_public_catalog_items(
+        session=session,
+        item_type=type,
+        age=age,
+        scene=scene,
+        q=q,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@app.get(
+    "/api/dio-data/catalog/summary",
+    tags=["5. 动态资源中心与全文检索（Content Catalog）"],
+    summary="获取全站已发布科普长文、精选资源、布朗噪音与水彩插画实时统计清单",
+)
+def catalog_summary(session: Session = Depends(get_session)):
+    return get_catalog_summary(session)
 
 
 @app.get(
     "/api/dio-data/catalog/search",
-    tags=["5. 科普知识库与全文检索（Content Catalog）"],
-    summary="服务端全文检索 39 篇 ADHD 长文正文与 20 项精选外部资源",
-    description="支持按关键词 `q`（检索标题、摘要、章节标题及 13 万+ 字完整正文）、年龄段 `age`、阅读场景 `scene` 与媒介类型 `type` 联合筛选，按相关度排序并返回上下文摘录。",
+    tags=["5. 动态资源中心与全文检索（Content Catalog）"],
+    summary="服务端全文检索数据库内已发布的科普长文正文与站外资源",
+    description="支持按关键词 `q`（标题、摘要、章节标题及正文）、年龄段 `age`、阅读场景 `scene` 与媒介类型 `type`（含 `resource` 与 `media` 聚合语义）联合筛选。",
 )
 def catalog_search(
     q: str = Query(default="", max_length=100, description="检索关键词（支持多词空格分隔）"),
     age: Literal["all", "young", "youth", "adult", "senior"] = Query(default="all"),
     scene: Literal["all", "intro", "eval", "daily", "support"] = Query(default="all"),
-    type: Literal["all", "blog", "resource", "video", "podcast", "community", "app", "book"] = Query(default="all"),
+    type: Literal["all", "media", "blog", "resource", "video", "podcast", "community", "app", "book"] = Query(default="all"),
     limit: int = Query(default=20, ge=1, le=100),
+    session: Session = Depends(get_session),
 ):
-    return search_catalog(q=q, age=age, scene=scene, item_type=type, limit=limit)
+    return search_catalog(session=session, q=q, age=age, scene=scene, item_type=type, limit=limit)
 
 
 @app.get(
     "/api/dio-data/catalog/articles/{slug}",
-    tags=["5. 科普知识库与全文检索（Content Catalog）"],
-    summary="获取单篇科普文章的结构化详情、章节目录、阅读时长与权威参考文献",
+    tags=["5. 动态资源中心与全文检索（Content Catalog）"],
+    summary="获取单篇已发布科普文章的结构化详情、净化正文、导读目录与参考文献",
 )
-def catalog_article_detail(slug: str):
-    art = get_article_detail(slug)
+def catalog_article_detail(slug: str, session: Session = Depends(get_session)):
+    art = get_article_detail(session, slug)
     if not art:
-        raise DioApiError(404, f"未找到科普文章：{slug}")
+        raise DioApiError(404, f"未找到已发布的科普文章：{slug}")
     return art
+
+
+@app.get(
+    "/api/dio-data/admin/catalog/items",
+    tags=["5. 动态资源中心与全文检索（Content Catalog）"],
+    summary="【管理员】分页查询全部状态（草稿 / 已发布 / 已下架）的资源与博客摘要",
+)
+def admin_catalog_list(
+    type: Literal["all", "media", "resource", "blog", "video", "podcast", "community", "app", "book"] = Query(default="all"),
+    status: Literal["all", "draft", "published", "archived"] = Query(default="all"),
+    q: str = Query(default="", max_length=100),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    _admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    return list_admin_catalog_items(
+        session=session,
+        item_type=type,
+        status=status,
+        q=q,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@app.get(
+    "/api/dio-data/admin/catalog/items/{item_id}",
+    tags=["5. 动态资源中心与全文检索（Content Catalog）"],
+    summary="【管理员】获取单条资源完整编辑数据（含博客正文 HTML 与参考文献）",
+)
+def admin_catalog_get_one(
+    item_id: int,
+    _admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    return {"item": get_admin_catalog_item(session, item_id)}
+
+
+@app.post(
+    "/api/dio-data/admin/catalog/items",
+    status_code=201,
+    tags=["5. 动态资源中心与全文检索（Content Catalog）"],
+    summary="【管理员】新建资源或博客草稿（key 冲突返回 409，同事务写入审计日志）",
+)
+def admin_catalog_create(
+    payload: AdminCatalogCreateRequest,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    item = create_catalog_item(session, payload, admin.username, _client_ip(request))
+    return {"ok": True, "item": item}
+
+
+@app.patch(
+    "/api/dio-data/admin/catalog/items/{item_id}",
+    tags=["5. 动态资源中心与全文检索（Content Catalog）"],
+    summary="【管理员】局部更新资源内容（未传字段保持原值，显式 null 清空可空字段）",
+)
+def admin_catalog_update(
+    item_id: int,
+    payload: AdminCatalogUpdateRequest,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    item = update_catalog_item(session, item_id, payload, admin.username, _client_ip(request))
+    return {"ok": True, "item": item}
+
+
+@app.post(
+    "/api/dio-data/admin/catalog/items/{item_id}/publish",
+    tags=["5. 动态资源中心与全文检索（Content Catalog）"],
+    summary="【管理员】校验必填字段并发布草稿或恢复已下架内容（幂等）",
+)
+def admin_catalog_publish(
+    item_id: int,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    item = publish_catalog_item(session, item_id, admin.username, _client_ip(request))
+    return {"ok": True, "item": item}
+
+
+@app.post(
+    "/api/dio-data/admin/catalog/items/{item_id}/unpublish",
+    tags=["5. 动态资源中心与全文检索（Content Catalog）"],
+    summary="【管理员】下架已发布资源（标记为 archived 并保留原记录便于恢复，幂等）",
+)
+def admin_catalog_unpublish(
+    item_id: int,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    item = unpublish_catalog_item(session, item_id, admin.username, _client_ip(request))
+    return {"ok": True, "item": item}
 
 
 # =====================================================================

@@ -43,7 +43,8 @@ RAW_SCRIPT_UA_RE = re.compile(
     r"(?i)^(?:python-requests|python-urllib|urllib|aiohttp|httpx|go-http-client|java/|curl/|wget/|libwww-perl|scrapy|httpclient|okhttp|node-fetch|undici)"
 )
 
-MAX_BODY_BYTES = int(os.getenv("DIO_MAX_BODY_BYTES", str(64 * 1024)))  # 64 KB
+MAX_BODY_BYTES = int(os.getenv("DIO_MAX_BODY_BYTES", str(64 * 1024)))  # 64 KB（公开接口默认上限）
+MAX_ADMIN_CATALOG_BODY_BYTES = int(os.getenv("DIO_MAX_ADMIN_CATALOG_BODY_BYTES", str(256 * 1024)))  # 256 KB（仅限受鉴权管理员正文写入）
 MAX_TRACKED_IPS = 4096
 
 ROBOTS_TXT_CONTENT = """# D.I.O Lab v1.2 — 安全与反爬虫策略
@@ -320,12 +321,19 @@ class DioSecurityMiddleware(BaseHTTPMiddleware):
                         content={"error": "请使用正常浏览器或认证客户端访问（已启用反爬虫保护）。"},
                     )
 
-        # 2. 请求体大小限制（防超大 JSON 炸弹耗尽云端内存）
+        # 2. 请求体大小限制（公开接口严控 64KB；仅对带 Bearer 鉴权的管理员正文写入接口放宽至 256KB）
         if method in ("POST", "PUT", "PATCH", "DELETE"):
+            is_admin_catalog_write = (
+                has_bearer
+                and method in ("POST", "PATCH")
+                and path.startswith("/api/dio-data/admin/catalog/items")
+            )
+            body_limit = MAX_ADMIN_CATALOG_BODY_BYTES if is_admin_catalog_write else MAX_BODY_BYTES
             cl = request.headers.get("content-length")
-            if cl and cl.isdigit() and int(cl) > MAX_BODY_BYTES:
+            if cl and cl.isdigit() and int(cl) > body_limit:
                 security_tracker.stats["oversizedPayloads"] += 1
-                return JSONResponse(status_code=413, content={"error": "请求数据体积超过安全上限（64KB）"})
+                kb = body_limit // 1024
+                return JSONResponse(status_code=413, content={"error": f"请求数据体积超过安全上限（{kb}KB）"})
 
         # 3. 跨站来源防护（防止恶意第三方网页盗刷匿名写入接口）
         if path in (

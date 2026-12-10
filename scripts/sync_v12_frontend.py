@@ -17,11 +17,16 @@ BASE_ORIGIN = "https://ssevn.online"
 V12_PREFIX = "/workbench/dio-home-demo-v1.2/"
 ROOT_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
-# 本地已升级为全功能旗舰科研工作台的定制文件，同步上游时默认跳过覆盖
+# 本地已升级为动态 API 驱动与旗舰科研工作台的定制文件，同步上游时默认严格保护不被覆盖
 PROTECTED_LOCAL_PATHS = {
     f"{V12_PREFIX}collect.html",
     f"{V12_PREFIX}collect.css",
     f"{V12_PREFIX}collect.js",
+    f"{V12_PREFIX}resources.html",
+    f"{V12_PREFIX}resources.js",
+    f"{V12_PREFIX}blog.html",
+    f"{V12_PREFIX}blog-article.html",
+    f"{V12_PREFIX}resources/blog-dynamic.js",
 }
 
 SEED_PATHS = [

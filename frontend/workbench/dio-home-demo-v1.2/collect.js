@@ -49,7 +49,49 @@
     batch_delete: { label: '批量删除记录', pill: 'pill-coral' },
     retention_cleanup: { label: '180 天留存清理', pill: 'pill-coral' },
     change_password: { label: '修改管理员密码', pill: 'pill-sun' },
+    catalog_create: { label: '新建资源草稿', pill: 'pill-sky' },
+    catalog_update: { label: '编辑资源内容', pill: 'pill-sun' },
+    catalog_publish: { label: '发布资源上线', pill: 'pill-mint' },
+    catalog_unpublish: { label: '下架资源归档', pill: 'pill-stone' },
   };
+  const CATALOG_TYPE_LABELS = {
+    blog: { label: '博客文章', pill: 'pill-mint' },
+    video: { label: '视频', pill: 'pill-sky' },
+    podcast: { label: '播客', pill: 'pill-sky' },
+    community: { label: '社区', pill: 'pill-sun' },
+    app: { label: '外部应用', pill: 'pill-coral' },
+    book: { label: '书籍', pill: 'pill-stone' },
+  };
+  const CATALOG_STATUS_LABELS = {
+    published: { label: '已发布', pill: 'pill-mint' },
+    draft: { label: '草稿', pill: 'pill-sun' },
+    archived: { label: '已下架', pill: 'pill-stone' },
+  };
+  const CATALOG_AGE_OPTS = [
+    ['young', '幼儿 (3-12)'],
+    ['youth', '青少年 (13-17)'],
+    ['adult', '成人 (18-59)'],
+    ['senior', '老年 (60+)'],
+  ];
+  const CATALOG_SCENE_OPTS = [
+    ['intro', '入门科普'],
+    ['eval', '评估与准备'],
+    ['daily', '日常策略'],
+    ['support', '工具与支持'],
+  ];
+  const COVER_PRESETS = [
+    ['', '自动按分类使用默认水彩封面'],
+    ['/workbench/dio-home-demo-v1.2/assets/card-art/items/podcast-ihave.webp', '播客水彩 · 默认播客'],
+    ['/workbench/dio-home-demo-v1.2/assets/card-art/items/podcast-grow.webp', '播客水彩 · 共同成长'],
+    ['/workbench/dio-home-demo-v1.2/assets/card-art/items/video-what.webp', '视频水彩 · 入门视频'],
+    ['/workbench/dio-home-demo-v1.2/assets/card-art/items/video-neuro.webp', '视频水彩 · 神经科学'],
+    ['/workbench/dio-home-demo-v1.2/assets/card-art/items/reddit-adhd.webp', '社区水彩 · 同伴社区'],
+    ['/workbench/dio-home-demo-v1.2/assets/card-art/items/forest.webp', '应用水彩 · 专注工具'],
+    ['/workbench/dio-home-demo-v1.2/assets/card-art/items/book-adhd20.webp', '书籍水彩 · 延伸阅读'],
+    ['/workbench/dio-home-demo-v1.2/assets/card-art/items/blog-intro.webp', '博客水彩 · 入门科普'],
+    ['/workbench/dio-home-demo-v1.2/assets/card-art/items/blog-eval.webp', '博客水彩 · 评估指南'],
+    ['/workbench/dio-home-demo-v1.2/assets/card-art/items/blog-daily.webp', '博客水彩 · 日常策略'],
+  ];
   const FREQ_PILLS = ['pill-stone', 'pill-sky', 'pill-mint', 'pill-sun', 'pill-coral', 'pill-stone'];
 
   const state = {
@@ -68,6 +110,13 @@
     batchMode: false,
     selectedKeys: new Set(),
     cleanupPreview: null,
+    catalogItems: [],
+    catalogTotal: 0,
+    catalogStatusCounts: { draft: 0, published: 0, archived: 0 },
+    catalogTypeFilter: 'all',
+    catalogStatusFilter: 'all',
+    catalogQuery: '',
+    catalogLoading: false,
   };
 
   /* ---------------- 通用辅助函数 ---------------- */
@@ -190,23 +239,52 @@
     renderCurrentView();
   }
 
+  async function loadCatalogList() {
+    state.catalogLoading = true;
+    try {
+      const qs = new URLSearchParams({
+        type: state.catalogTypeFilter,
+        status: state.catalogStatusFilter,
+        q: state.catalogQuery.trim(),
+        limit: '100',
+        offset: '0',
+      });
+      const res = await api('admin/catalog/items?' + qs.toString());
+      state.catalogItems = res.items || [];
+      state.catalogTotal = res.total || 0;
+      state.catalogStatusCounts = res.statusCounts || { draft: 0, published: 0, archived: 0 };
+      updateSidebarBadges();
+    } finally {
+      state.catalogLoading = false;
+    }
+  }
+
   async function loadAllData() {
-    const [listRes, analyticsRes, auditRes] = await Promise.all([
+    const [listRes, analyticsRes, auditRes, catRes] = await Promise.all([
       api('admin?appVersion=' + encodeURIComponent(SITE_VERSION)),
       api('admin/analytics?appVersion=' + encodeURIComponent(SITE_VERSION)),
       api('admin/audit-logs?limit=50'),
+      api('admin/catalog/items?limit=100&offset=0'),
     ]);
     state.records = listRes.items || [];
     state.total = listRes.total || 0;
     state.analytics = analyticsRes;
     state.auditLogs = auditRes.items || [];
+    state.catalogItems = catRes.items || [];
+    state.catalogTotal = catRes.total || 0;
+    state.catalogStatusCounts = catRes.statusCounts || { draft: 0, published: 0, archived: 0 };
     updateSidebarBadges();
   }
 
   function updateSidebarBadges() {
     const kpi = state.analytics?.kpi;
     if (!kpi) return;
+    const catTotal =
+      (state.catalogStatusCounts.published || 0) +
+      (state.catalogStatusCounts.draft || 0) +
+      (state.catalogStatusCounts.archived || 0);
     const map = {
+      catalog: catTotal,
       test: kpi.totalTests,
       game: kpi.totalGames,
       feedback: kpi.totalFeedbacks,
@@ -225,16 +303,17 @@
   /* ---------------- 路由视图切换 ---------------- */
   function activeView() {
     const h = location.hash.slice(1);
-    return ['overview', 'test', 'game', 'feedback', 'users', 'system'].includes(h) ? h : 'overview';
+    return ['overview', 'catalog', 'test', 'game', 'feedback', 'users', 'system'].includes(h) ? h : 'overview';
   }
 
   const VIEW_META = {
     overview: ['数据总览', '全站四年龄分区科研统计、14 天采集趋势与认知小游戏汇总'],
+    catalog: ['动态资源中心管理', '在线新建、编辑、发布与下架博客文章、视频播客、社区、外部应用与书籍（实时生效）'],
     test: ['测试答卷档案', '查看分年龄 12 题研究答卷与「未上传」完成状态记录'],
     game: ['专注小游戏记录', '舒尔特方格、红绿灯反应、记忆翻牌、颜色干扰与呼吸气泡表现'],
     feedback: ['站内反馈工单', '匿名用户纠错、资源推荐与隐私建议处理工作流'],
     users: ['匿名主体档案', '按 HMAC-SHA256 匿名编号纵览同一浏览器的全周期轨迹'],
-    system: ['数据库与治理中心', '实时 7 表结构探针、CSV/JSON 科研导出、180 天留存清理与操作审计'],
+    system: ['数据库与治理中心', '实时 9 表结构探针、CSV/JSON 科研导出、180 天留存清理与操作审计'],
   };
 
   function renderCurrentView() {
@@ -247,12 +326,14 @@
       a.classList.toggle('is-active', a.dataset.view === view);
     });
 
-    $('global-search-wrap').hidden = view === 'overview' || view === 'system';
+    $('global-search-wrap').hidden = view === 'overview' || view === 'system' || view === 'catalog';
     $('view-overview').hidden = view !== 'overview';
+    $('view-catalog').hidden = view !== 'catalog';
     $('view-records').hidden = !['test', 'game', 'feedback', 'users'].includes(view);
     $('view-system').hidden = view !== 'system';
 
     if (view === 'overview') renderOverview();
+    else if (view === 'catalog') renderCatalogView();
     else if (view === 'system') renderSystemView();
     else renderRecordsView(view);
   }
@@ -1122,6 +1203,549 @@
     } catch (err) {
       toast(err.message, true);
     }
+  }
+
+  /* ---------------- 视图 5.5：动态资源中心 CMS（新建 / 编辑 / 发布 / 下架） ---------------- */
+  async function handleCatalogStatusAction(item, action) {
+    const isPub = action === 'publish';
+    const label = isPub ? (item.status === 'archived' ? '重新发布' : '发布') : '下架';
+    try {
+      await api(`admin/catalog/items/${item.id}/${action}`, { method: 'POST' });
+      await Promise.all([loadCatalogList(), loadAllData()]);
+      renderCatalogView();
+      toast(`已${label}「${item.title}」，刷新公开页面即可看到最新生效结果`);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  async function openCatalogEditorById(itemId) {
+    try {
+      const res = await api(`admin/catalog/items/${itemId}`);
+      openCatalogEditorDrawer(res.item);
+    } catch (err) {
+      toast('加载编辑详情失败：' + err.message, true);
+    }
+  }
+
+  function openCatalogEditorDrawer(existingItem) {
+    const isEdit = Boolean(existingItem && existingItem.id);
+    const cur = existingItem || {
+      key: '',
+      type: state.catalogTypeFilter !== 'all' && state.catalogTypeFilter !== 'media' && state.catalogTypeFilter !== 'resource'
+        ? state.catalogTypeFilter
+        : 'podcast',
+      status: 'draft',
+      title: '',
+      summary: '',
+      externalUrl: '',
+      platform: '',
+      coverImage: '',
+      ages: ['adult'],
+      scenes: ['daily'],
+      blogKind: '成人日常支持',
+      author: 'D.I.O 编辑部',
+      sourceDate: new Date().toISOString().slice(0, 10).replace(/-/g, '/'),
+      bodyHtml: '',
+      references: [],
+      sortOrder: 10,
+    };
+
+    $('drawer-kicker').textContent = isEdit
+      ? `${(CATALOG_STATUS_LABELS[cur.status] || CATALOG_STATUS_LABELS.draft).label} · ID #${cur.id}`
+      : '新建资源草稿';
+    $('drawer-title').textContent = isEdit ? `编辑：${cur.title}` : '新建动态资源 / 博客文章';
+
+    const body = $('drawer-body');
+    body.replaceChildren();
+
+    const errBanner = el('p', 'form-error');
+    errBanner.hidden = true;
+    errBanner.setAttribute('role', 'alert');
+
+    const form = el('form', 'cms-form');
+    form.noValidate = true;
+
+    const makeField = (labelText, inputEl, hintText) => {
+      const f = el('div', 'cms-field');
+      const lbl = el('label', '', labelText);
+      f.append(lbl, inputEl);
+      if (hintText) f.append(el('span', 'hint', hintText));
+      return f;
+    };
+
+    // Row 1: key & type
+    const row1 = el('div', 'cms-form-row-2');
+    const keyInput = el('input');
+    keyInput.type = 'text';
+    keyInput.value = cur.key || '';
+    keyInput.placeholder = '如 podcast-demo-01 或文章 slug';
+    keyInput.required = true;
+    if (isEdit) {
+      keyInput.readOnly = true;
+      keyInput.style.opacity = '0.72';
+    }
+
+    const typeSel = el('select');
+    [
+      ['podcast', '播客（视频播客栏目）'],
+      ['video', '视频（视频播客栏目）'],
+      ['community', '社区（站外社区推荐）'],
+      ['app', '外部应用（效率工具推荐）'],
+      ['book', '书籍（延伸阅读）'],
+      ['blog', '博客文章（站内全文）'],
+    ].forEach(([v, l]) => {
+      const o = el('option', '', l);
+      o.value = v;
+      if (v === cur.type) o.selected = true;
+      typeSel.append(o);
+    });
+    row1.append(
+      makeField('唯一标识 key *', keyInput, isEdit ? '稳定标识，编辑时锁定不变（兼容旧链接与遥测）' : '2~160 位小写字母/数字/连字符'),
+      makeField('资源类别 type *', typeSel, '决定展示栏目与必填字段'),
+    );
+
+    // Title & Summary
+    const titleInput = el('input');
+    titleInput.type = 'text';
+    titleInput.value = cur.title || '';
+    titleInput.placeholder = '输入纯文本标题（发布时必填）';
+    titleInput.required = true;
+
+    const summaryInput = el('textarea');
+    summaryInput.rows = 3;
+    summaryInput.value = cur.summary || '';
+    summaryInput.placeholder = '输入简明纯文本简介（发布时必填）';
+
+    // Ages & Scenes checkboxes
+    const buildCheckGroup = (opts, selectedList) => {
+      const set = new Set(selectedList || []);
+      const wrap = el('div', 'cms-check-group');
+      const boxes = [];
+      opts.forEach(([val, lbl]) => {
+        const chip = el('label', 'cms-check-chip');
+        const cb = el('input');
+        cb.type = 'checkbox';
+        cb.value = val;
+        cb.checked = set.has(val);
+        boxes.push(cb);
+        chip.append(cb, document.createTextNode(lbl));
+        wrap.append(chip);
+      });
+      return { wrap, getValues: () => boxes.filter((b) => b.checked).map((b) => b.value) };
+    };
+    const agesCtrl = buildCheckGroup(CATALOG_AGE_OPTS, cur.ages);
+    const scenesCtrl = buildCheckGroup(CATALOG_SCENE_OPTS, cur.scenes);
+
+    // Cover & Sort order
+    const rowCover = el('div', 'cms-form-row-2');
+    const coverWrap = el('div', 'cms-field');
+    const coverPresetSel = el('select');
+    COVER_PRESETS.forEach(([v, l]) => {
+      const o = el('option', '', l);
+      o.value = v;
+      coverPresetSel.append(o);
+    });
+    const coverInput = el('input');
+    coverInput.type = 'text';
+    coverInput.value = cur.coverImage || '';
+    coverInput.placeholder = '留空则自动使用默认水彩封面';
+    coverPresetSel.addEventListener('change', () => {
+      coverInput.value = coverPresetSel.value;
+    });
+    coverWrap.append(
+      el('label', '', '封面路径 coverImage'),
+      coverPresetSel,
+      coverInput,
+      el('span', 'hint', '支持本地资产路径 assets/...；清空将恢复默认封面'),
+    );
+
+    const sortInput = el('input');
+    sortInput.type = 'number';
+    sortInput.value = String(cur.sortOrder ?? 10);
+    rowCover.append(coverWrap, makeField('栏目内排序 sortOrder', sortInput, '数值越小越靠前（新内容默认 10 置顶）'));
+
+    // External Resource fields container
+    const extBox = el('div', 'cms-form');
+    const extRow = el('div', 'cms-form-row-2');
+    const extUrlInput = el('input');
+    extUrlInput.type = 'url';
+    extUrlInput.value = cur.externalUrl || '';
+    extUrlInput.placeholder = 'https://...（发布时必填）';
+
+    const platformInput = el('input');
+    platformInput.type = 'text';
+    platformInput.value = cur.platform || '';
+    platformInput.placeholder = '如 Spotify / YouTube / Reddit / App Store';
+    extRow.append(
+      makeField('外部目标链接 externalUrl *', extUrlInput, '必须是有效的 http:// 或 https:// 网址'),
+      makeField('平台标签 platform', platformInput, '展示在卡片底部标签栏'),
+    );
+    extBox.append(extRow);
+
+    // Blog Article fields container
+    const blogBox = el('div', 'cms-form');
+    const blogMetaRow = el('div', 'cms-form-row-2');
+    const blogKindInput = el('input');
+    blogKindInput.type = 'text';
+    blogKindInput.value = cur.blogKind || '';
+    blogKindInput.placeholder = '如 评估与诊断 / 成人日常支持 / 概念与术语';
+
+    const authorInput = el('input');
+    authorInput.type = 'text';
+    authorInput.value = cur.author || '';
+    authorInput.placeholder = '如 Tessa Lin / D.I.O 编辑部';
+    blogMetaRow.append(makeField('博客分类 blogKind', blogKindInput), makeField('署名作者 author', authorInput));
+
+    const sourceDateInput = el('input');
+    sourceDateInput.type = 'text';
+    sourceDateInput.value = cur.sourceDate || '';
+    sourceDateInput.placeholder = '如 2026/12/10（独立于本站发布时间）';
+
+    const bodyHtmlInput = el('textarea');
+    bodyHtmlInput.rows = 10;
+    bodyHtmlInput.value = cur.bodyHtml || '';
+    bodyHtmlInput.placeholder = '<h2>小节标题</h2>\n<p>正文段落内容…</p>';
+
+    // Structured references editor
+    const refSection = el('div', 'cms-field');
+    refSection.append(el('label', '', '参考文献 references（结构化标题与链接）'));
+    const refRowsWrap = el('div');
+    const refRowCtrls = [];
+    const addRefRow = (refObj) => {
+      const r = el('div', 'cms-ref-row');
+      const tIn = el('input');
+      tIn.type = 'text';
+      tIn.placeholder = '资料名称（如 NIMH · ADHD 概览）';
+      tIn.value = refObj?.title || '';
+      const uIn = el('input');
+      uIn.type = 'url';
+      uIn.placeholder = 'https://...';
+      uIn.value = refObj?.url || '';
+      const rmBtn = el('button', 'btn btn-danger-outline btn-xs', '删');
+      rmBtn.type = 'button';
+      const entry = { row: r, tIn, uIn };
+      refRowCtrls.push(entry);
+      rmBtn.addEventListener('click', () => {
+        const idx = refRowCtrls.indexOf(entry);
+        if (idx >= 0) refRowCtrls.splice(idx, 1);
+        r.remove();
+      });
+      r.append(tIn, uIn, rmBtn);
+      refRowsWrap.append(r);
+    };
+    (cur.references || []).forEach(addRefRow);
+    const addRefBtn = el('button', 'btn btn-outline btn-xs', '+ 添加一条参考文献');
+    addRefBtn.type = 'button';
+    addRefBtn.style.justifySelf = 'start';
+    addRefBtn.style.marginTop = '6px';
+    addRefBtn.addEventListener('click', () => addRefRow({ title: '', url: '' }));
+    refSection.append(refRowsWrap, addRefBtn);
+
+    blogBox.append(
+      blogMetaRow,
+      makeField('原站发布日期 sourceDate', sourceDateInput, '与数据库 published_at 分开记录'),
+      makeField('博客正文 HTML *', bodyHtmlInput, '服务端保存时自动使用 nh3 白名单净化（保留段落/标题/列表/表格/本地图片，剥离脚本）'),
+      refSection,
+    );
+
+    const syncTypeVisibility = () => {
+      const isBlog = typeSel.value === 'blog';
+      blogBox.hidden = !isBlog;
+      extBox.hidden = isBlog;
+    };
+    typeSel.addEventListener('change', syncTypeVisibility);
+    syncTypeVisibility();
+
+    // Action buttons
+    const actionsBar = el('div', 'cms-drawer-actions');
+    const saveBtn = el('button', 'btn btn-outline btn-sm', isEdit ? '保存修改' : '保存为草稿');
+    saveBtn.type = 'button';
+    const savePubBtn = el('button', 'btn btn-primary btn-sm', cur.status === 'published' ? '保存并更新线上' : '保存并发布上线');
+    savePubBtn.type = 'button';
+    const cancelBtn = el('button', 'btn btn-outline btn-sm', '取消');
+    cancelBtn.type = 'button';
+    cancelBtn.addEventListener('click', closeDrawer);
+    actionsBar.append(savePubBtn, saveBtn, cancelBtn);
+
+    const collectPayload = () => {
+      const isBlog = typeSel.value === 'blog';
+      const refs = [];
+      refRowCtrls.forEach(({ tIn, uIn }) => {
+        const t = tIn.value.trim();
+        const u = uIn.value.trim();
+        if (t || u) refs.push({ title: t, url: u });
+      });
+      const base = {
+        type: typeSel.value,
+        title: titleInput.value.trim(),
+        summary: summaryInput.value.trim(),
+        ages: agesCtrl.getValues(),
+        scenes: scenesCtrl.getValues(),
+        coverImage: coverInput.value.trim() ? coverInput.value.trim() : null,
+        sortOrder: Number.isFinite(Number(sortInput.value)) ? parseInt(sortInput.value, 10) : 10,
+      };
+      if (isBlog) {
+        base.externalUrl = null;
+        base.platform = 'D.I.O 专栏';
+        base.blogKind = blogKindInput.value.trim() || null;
+        base.author = authorInput.value.trim() || null;
+        base.sourceDate = sourceDateInput.value.trim() || null;
+        base.bodyHtml = bodyHtmlInput.value;
+        base.references = refs;
+      } else {
+        base.externalUrl = extUrlInput.value.trim() || null;
+        base.platform = platformInput.value.trim() || null;
+        base.blogKind = null;
+        base.author = null;
+        base.sourceDate = null;
+        base.bodyHtml = null;
+        base.references = [];
+      }
+      if (!isEdit) base.key = keyInput.value.trim();
+      return base;
+    };
+
+    const submitEditor = async (publishAfter) => {
+      errBanner.hidden = true;
+      saveBtn.disabled = true;
+      savePubBtn.disabled = true;
+      try {
+        const payload = collectPayload();
+        let savedItem;
+        if (isEdit) {
+          const res = await api(`admin/catalog/items/${cur.id}`, { method: 'PATCH', body: payload });
+          savedItem = res.item;
+        } else {
+          const res = await api('admin/catalog/items', { method: 'POST', body: payload });
+          savedItem = res.item;
+        }
+        if (publishAfter) {
+          const pubRes = await api(`admin/catalog/items/${savedItem.id}/publish`, { method: 'POST' });
+          savedItem = pubRes.item;
+        }
+        await Promise.all([loadCatalogList(), loadAllData()]);
+        renderCatalogView();
+        closeDrawer();
+        toast(
+          publishAfter
+            ? `已保存并发布「${savedItem.title}」，刷新资源中心即可查看`
+            : `已保存「${savedItem.title}」（状态：${(CATALOG_STATUS_LABELS[savedItem.status] || {}).label || savedItem.status}）`,
+        );
+      } catch (err) {
+        errBanner.textContent = err.message;
+        errBanner.hidden = false;
+        body.scrollTo({ top: 0, behavior: 'smooth' });
+        toast(err.message, true);
+      } finally {
+        saveBtn.disabled = false;
+        savePubBtn.disabled = false;
+      }
+    };
+
+    saveBtn.addEventListener('click', () => submitEditor(false));
+    savePubBtn.addEventListener('click', () => submitEditor(true));
+
+    form.append(
+      errBanner,
+      row1,
+      makeField('标题 title *', titleInput),
+      makeField('短简介 summary *', summaryInput),
+      makeField('适用年龄段 ages *', agesCtrl.wrap),
+      makeField('阅读/使用场景 scenes *', scenesCtrl.wrap),
+      extBox,
+      blogBox,
+      rowCover,
+      actionsBar,
+    );
+    body.append(form);
+
+    $('drawer-backdrop').hidden = false;
+    $('detail-drawer').hidden = false;
+  }
+
+  function renderCatalogView() {
+    const root = $('view-catalog');
+    root.replaceChildren();
+
+    const sc = state.catalogStatusCounts || { draft: 0, published: 0, archived: 0 };
+    const totalAll = (sc.published || 0) + (sc.draft || 0) + (sc.archived || 0);
+
+    const panel = el('section', 'panel');
+    const head = el('div', 'panel-head');
+    const hLeft = el('div');
+    hLeft.append(
+      el('h2', '', '动态资源中心与博客内容库（catalog_items）'),
+      el('p', '', '新建草稿不会立即公开；发布或编辑已发布内容后，刷新公开资源中心或博客页面立即生效'),
+    );
+    const hRight = el('div', 'cms-row-actions');
+    const openSite = el('a', 'btn btn-outline btn-sm', '打开访客资源中心 ↗');
+    openSite.href = 'resources.html';
+    openSite.target = '_blank';
+    openSite.rel = 'noopener noreferrer';
+    const newBtn = el('button', 'btn btn-primary btn-sm', '+ 新建资源 / 博客');
+    newBtn.type = 'button';
+    newBtn.addEventListener('click', () => openCatalogEditorDrawer(null));
+    hRight.append(openSite, newBtn);
+    head.append(hLeft, hRight);
+    panel.append(head);
+
+    // Toolbar: Status tabs + Type filter + Search
+    const toolbar = el('div', 'cms-toolbar');
+    const statusTabs = el('div', 'cms-status-tabs');
+    [
+      ['all', `全部 (${totalAll})`],
+      ['published', `已发布 (${sc.published || 0})`],
+      ['draft', `草稿 (${sc.draft || 0})`],
+      ['archived', `已下架 (${sc.archived || 0})`],
+    ].forEach(([st, lbl]) => {
+      const b = el('button', 'cms-tab-btn' + (state.catalogStatusFilter === st ? ' is-active' : ''), lbl);
+      b.type = 'button';
+      b.addEventListener('click', async () => {
+        state.catalogStatusFilter = st;
+        await loadCatalogList();
+        renderCatalogView();
+      });
+      statusTabs.append(b);
+    });
+
+    const filters = el('div', 'cms-filters');
+    const typeSel = el('select');
+    [
+      ['all', '全部类别'],
+      ['blog', '博客文章 (blog)'],
+      ['media', '视频播客 (video+podcast)'],
+      ['video', '仅视频 (video)'],
+      ['podcast', '仅播客 (podcast)'],
+      ['community', '社区推荐 (community)'],
+      ['app', '外部应用 (app)'],
+      ['book', '书籍阅读 (book)'],
+    ].forEach(([v, l]) => {
+      const o = el('option', '', l);
+      o.value = v;
+      if (v === state.catalogTypeFilter) o.selected = true;
+      typeSel.append(o);
+    });
+    typeSel.addEventListener('change', async () => {
+      state.catalogTypeFilter = typeSel.value;
+      await loadCatalogList();
+      renderCatalogView();
+    });
+
+    const qInput = el('input');
+    qInput.type = 'search';
+    qInput.value = state.catalogQuery;
+    qInput.placeholder = '按标题、key、平台或正文搜索…';
+    const qBtn = el('button', 'btn btn-outline btn-sm', '筛选');
+    qBtn.type = 'button';
+    const runSearch = async () => {
+      state.catalogQuery = qInput.value;
+      await loadCatalogList();
+      renderCatalogView();
+    };
+    qBtn.addEventListener('click', runSearch);
+    qInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runSearch();
+      }
+    });
+    filters.append(typeSel, qInput, qBtn);
+    toolbar.append(statusTabs, filters);
+    panel.append(toolbar);
+
+    // Table list
+    if (!state.catalogItems.length) {
+      panel.append(el('p', 'empty-state', '当前筛选条件下暂无资源条目，可点击右上角「+ 新建资源 / 博客」创建。'));
+    } else {
+      const wrap = el('div', 'schema-table-wrap');
+      const tbl = el('table', 'schema-table');
+      tbl.innerHTML = '<thead><tr><th>封面与标题</th><th>类别 / 平台</th><th>状态</th><th>年龄与场景</th><th>排序</th><th>操作</th></tr></thead>';
+      const tbody = el('tbody');
+      state.catalogItems.forEach((item) => {
+        const tr = el('tr');
+
+        const tdTitle = el('td');
+        const box = el('div', 'cms-title-cell');
+        const img = el('img', 'cms-thumb');
+        img.src = item.resolvedCoverImage;
+        img.alt = '';
+        img.loading = 'lazy';
+        const meta = el('div', 'cms-title-meta');
+        meta.append(
+          el('strong', '', item.title),
+          el('small', 'mono', `key: ${item.key}${item.sourceDate ? ' · 原日期 ' + item.sourceDate : ''}`),
+          el('small', '', (item.summary || '').slice(0, 72) + ((item.summary || '').length > 72 ? '…' : '')),
+        );
+        box.append(img, meta);
+        tdTitle.append(box);
+
+        const tdType = el('td');
+        const tInfo = CATALOG_TYPE_LABELS[item.type] || { label: item.type, pill: 'pill-stone' };
+        tdType.append(el('span', `pill ${tInfo.pill}`, tInfo.label));
+        const subLbl = item.type === 'blog' ? item.blogKind : item.platform;
+        if (subLbl) {
+          const d = el('div', '', subLbl);
+          d.style.fontSize = '12px';
+          d.style.color = 'var(--ink-muted)';
+          d.style.marginTop = '4px';
+          tdType.append(d);
+        }
+
+        const tdStatus = el('td');
+        const stInfo = CATALOG_STATUS_LABELS[item.status] || CATALOG_STATUS_LABELS.draft;
+        tdStatus.append(el('span', `pill ${stInfo.pill}`, stInfo.label));
+        const ut = el('div', 'mono', fmtTime(item.updatedAt));
+        ut.style.fontSize = '11px';
+        ut.style.color = 'var(--ink-muted)';
+        ut.style.marginTop = '4px';
+        tdStatus.append(ut);
+
+        const tdTags = el('td');
+        const pills = el('div', 'col-pills');
+        (item.ages || []).forEach((a) => pills.append(el('span', 'col-pill', a)));
+        (item.scenes || []).forEach((s) => pills.append(el('span', 'col-pill', '#' + s)));
+        tdTags.append(pills);
+
+        const tdSort = el('td', 'num mono', String(item.sortOrder));
+
+        const tdAct = el('td');
+        const acts = el('div', 'cms-row-actions');
+        const editBtn = el('button', 'btn btn-outline btn-xs', '编辑');
+        editBtn.type = 'button';
+        editBtn.addEventListener('click', () => openCatalogEditorById(item.id));
+        acts.append(editBtn);
+
+        if (item.status === 'published') {
+          const unpubBtn = el('button', 'btn btn-danger-outline btn-xs', '下架');
+          unpubBtn.type = 'button';
+          unpubBtn.addEventListener('click', () => handleCatalogStatusAction(item, 'unpublish'));
+          acts.append(unpubBtn);
+
+          if (item.url) {
+            const viewA = el('a', 'btn btn-outline btn-xs', '查看 ↗');
+            viewA.href = item.url;
+            viewA.target = '_blank';
+            viewA.rel = 'noopener noreferrer';
+            acts.append(viewA);
+          }
+        } else {
+          const pubBtn = el('button', 'btn btn-primary btn-xs', item.status === 'archived' ? '重新发布' : '发布');
+          pubBtn.type = 'button';
+          pubBtn.addEventListener('click', () => handleCatalogStatusAction(item, 'publish'));
+          acts.append(pubBtn);
+        }
+        tdAct.append(acts);
+
+        tr.append(tdTitle, tdType, tdStatus, tdTags, tdSort, tdAct);
+        tbody.append(tr);
+      });
+      tbl.append(tbody);
+      wrap.append(tbl);
+      panel.append(wrap);
+    }
+
+    root.append(panel);
   }
 
   /* ---------------- 视图 6：数据库 Schema 探针、安全态势、导出与治理 ---------------- */

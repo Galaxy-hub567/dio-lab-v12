@@ -1,10 +1,10 @@
 # 关系型数据库设计文档（Database Schema & Governance）
 
-本文档详细记录 **D.I.O Lab v1.2** 的 **8 张规范化关系型数据表**、主外键与索引策略、线上无损列迁移机制，以及后台科研分析所依赖的核心聚合逻辑。
+本文档详细记录 **D.I.O Lab v1.2** 的 **9 张规范化关系型数据表**、主外键与索引策略、线上无损列迁移机制，以及后台科研分析与动态资源中心所依赖的核心数据结构。
 
 ---
 
-## 1. 实体关系图（ER Diagram · 8 Tables）
+## 1. 实体关系图（ER Diagram · 9 Tables）
 
 ```mermaid
 erDiagram
@@ -91,6 +91,21 @@ erDiagram
         varchar target_summary "操作目标与影响摘要"
         varchar ip_hint "来源 IP 线索"
         datetime created_at "索引：审计时间戳"
+    }
+    CATALOG_ITEMS {
+        int id PK
+        varchar key UK "稳定唯一标识（slug / data-id）"
+        varchar type "复合索引：blog|video|podcast|community|app|book"
+        varchar status "复合索引：draft|published|archived"
+        varchar title "纯文本标题"
+        varchar summary "纯文本短简介"
+        varchar external_url "站外 HTTP(S) 链接"
+        varchar platform "平台标签"
+        varchar cover_image "本地水彩封面路径"
+        text body_html "nh3 白名单净化后的博客正文"
+        text references_json "结构化参考文献 JSON"
+        int sort_order "复合索引：栏目内排序"
+        datetime published_at "本站首次发布时间"
     }
 ```
 

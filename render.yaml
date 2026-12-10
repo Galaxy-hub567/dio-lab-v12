@@ -19,5 +19,7 @@ services:
         sync: false
       - key: DIO_SEED_DEMO
         value: "true"
+      - key: DIO_AUTO_IMPORT_CATALOG
+        value: "true"
       - key: DIO_RETENTION_DAYS
         value: "180"

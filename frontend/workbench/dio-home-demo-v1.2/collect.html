@@ -7,7 +7,7 @@
   <title>匿名科研数据工作台 | D.I.O Lab</title>
   <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
   <link rel="stylesheet" href="tokens.css?v=20261202C">
-  <link rel="stylesheet" href="collect.css?v=20261203Sec">
+  <link rel="stylesheet" href="collect.css?v=20261210CMS">
   <script>try{if(localStorage.getItem('dio.dim')==='1')document.documentElement.classList.add('dim')}catch(e){}</script>
 </head>
 <body>
@@ -116,6 +116,13 @@
           <span>数据总览</span>
         </a>
 
+        <p class="nav-group-label">动态内容中心</p>
+        <a href="#catalog" data-view="catalog" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>资源管理</span>
+          <span class="nav-badge" data-badge="catalog">0</span>
+        </a>
+
         <p class="nav-group-label">匿名归档记录</p>
         <a href="#test" data-view="test" class="nav-item">
           <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -206,6 +213,7 @@
       <main id="workspace-main" class="workspace-main">
         <!-- 动态渲染视图容器 -->
         <section id="view-overview" class="view-pane" hidden></section>
+        <section id="view-catalog" class="view-pane" hidden></section>
         <section id="view-records" class="view-pane" hidden></section>
         <section id="view-system" class="view-pane" hidden></section>
       </main>
@@ -231,6 +239,6 @@
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <script src="test-data.js?v=20261129N"></script>
-  <script src="collect.js?v=20261210"></script>
+  <script src="collect.js?v=20261210CMS"></script>
 </body>
 </html>

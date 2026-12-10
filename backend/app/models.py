@@ -1,19 +1,21 @@
 """
 D.I.O Lab v1.2 关系型数据库模型与接口请求/响应 Schema 定义
-包含 8 张规范化核心关系表：
+包含 9 张规范化核心关系表：
 1. anonymous_subjects  —— 匿名浏览器主体表（仅存 HMAC-SHA256 哈希）
 2. test_submissions    —— 分年龄自测答卷与未上传状态表（含幂等唯一键）
 3. game_records        —— 五款专注力小游戏完成成绩表（含难度与计算指标）
 4. feedback_messages   —— 站内联系与纠错反馈工单表（含处理状态与内部备注）
 5. interaction_events  —— 匿名工具包与站内内容交互行为表（视觉计时器/布朗噪音/资源检索/阅读，零 PII）
-6. admin_users         —— 管理员账号表（PBKDF2-HMAC-SHA256 加盐密码哈希）
-7. admin_sessions      —— 管理员登录会话表（12 小时过期，仅存令牌哈希）
-8. audit_logs          —— 管理员高敏操作不可变审计日志表
+6. catalog_items       —— 动态资源中心与科普博客内容表（草稿/已发布/已下架状态机，独立于科研留存清理）
+7. admin_users         —— 管理员账号表（PBKDF2-HMAC-SHA256 加盐密码哈希）
+8. admin_sessions      —— 管理员登录会话表（12 小时过期，仅存令牌哈希）
+9. audit_logs          —— 管理员高敏操作不可变审计日志表
 """
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field as PydanticField
+from sqlalchemy import Column, Index, Text
 from sqlmodel import Field, SQLModel
 
 
@@ -58,6 +60,28 @@ class RecordType(str, Enum):
     test = "test"
     game = "game"
     feedback = "feedback"
+
+
+class CatalogItemType(str, Enum):
+    blog = "blog"
+    video = "video"
+    podcast = "podcast"
+    community = "community"
+    app = "app"
+    book = "book"
+
+
+class CatalogItemStatus(str, Enum):
+    draft = "draft"
+    published = "published"
+    archived = "archived"
+
+
+class CatalogScene(str, Enum):
+    intro = "intro"
+    eval = "eval"
+    daily = "daily"
+    support = "support"
 
 
 # =====================================================================
@@ -140,6 +164,35 @@ class InteractionEvent(SQLModel, table=True):
     duration_sec: Optional[int] = Field(default=None, ge=0, le=86400, description="专注/收听/阅读持续秒数")
     meta_json: str = Field(default="{}", description="脱敏扩展属性 JSON（严格零 PII）")
     created_at: datetime = Field(default_factory=utc_now, index=True)
+
+
+class CatalogItem(SQLModel, table=True):
+    """动态资源中心与博客内容表（独立于匿名科研数据的擦除与 180 天留存清理）"""
+    __tablename__ = "catalog_items"
+    __table_args__ = (
+        Index("ix_catalog_status_type_sort", "status", "type", "sort_order"),
+    )
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    key: str = Field(unique=True, index=True, max_length=160, description="稳定唯一内容标识：博客沿用原 slug，站外资源沿用 data-id")
+    type: str = Field(index=True, max_length=24, description="blog | video | podcast | community | app | book")
+    status: str = Field(default="draft", index=True, max_length=24, description="draft | published | archived")
+    title: str = Field(max_length=240, description="纯文本标题")
+    summary: str = Field(default="", max_length=1000, description="纯文本短简介")
+    external_url: Optional[str] = Field(default=None, max_length=1000, description="站外资源 HTTP(S) 链接")
+    platform: Optional[str] = Field(default=None, max_length=80, description="平台标签，如 YouTube / Spotify / Reddit / App Store")
+    cover_image: Optional[str] = Field(default=None, max_length=320, description="封面图片本地路径")
+    ages_json: str = Field(default="[]", description="适用年龄段 JSON 数组（young/youth/adult/senior）")
+    scenes_json: str = Field(default="[]", description="阅读/使用场景 JSON 数组（intro/eval/daily/support）")
+    blog_kind: Optional[str] = Field(default=None, max_length=64, description="博客原分类，如 评估与诊断 / 概念与术语")
+    author: Optional[str] = Field(default=None, max_length=80, description="博客署名作者")
+    source_date: Optional[str] = Field(default=None, max_length=32, description="博客原站发布日期（与本站 published_at 分开）")
+    body_html: Optional[str] = Field(default=None, sa_column=Column(Text, nullable=True), description="服务端白名单净化后的博客正文 HTML")
+    references_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, server_default="[]"), description="结构化参考文献 JSON 数组")
+    sort_order: int = Field(default=10, index=True, description="栏目内固定排序（数值越小越靠前）")
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now, index=True)
+    published_at: Optional[datetime] = Field(default=None, index=True)
 
 
 class AdminUser(SQLModel, table=True):
@@ -313,3 +366,60 @@ class TelemetryBatchRequest(BaseModel):
             }
         }
     }
+
+
+class CatalogReferenceItem(BaseModel):
+    title: str = PydanticField(min_length=1, max_length=240, description="参考文献名称")
+    url: str = PydanticField(min_length=4, max_length=1000, description="参考文献 HTTP(S) 链接")
+
+
+class AdminCatalogCreateRequest(BaseModel):
+    """管理员创建动态资源/博客草稿请求契约"""
+    key: str = PydanticField(min_length=2, max_length=160, description="唯一稳定标识（小写字母/数字/连字符/下划线）")
+    type: CatalogItemType = PydanticField(description="媒介类型：blog | video | podcast | community | app | book")
+    title: str = PydanticField(min_length=1, max_length=240, description="纯文本标题")
+    summary: str = PydanticField(default="", max_length=1000, description="纯文本简介（发布时必填）")
+    externalUrl: Optional[str] = PydanticField(default=None, max_length=1000, description="站外 HTTP(S) 目标链接")
+    platform: Optional[str] = PydanticField(default=None, max_length=80, description="平台标签，如 Spotify / YouTube / Reddit")
+    coverImage: Optional[str] = PydanticField(default=None, max_length=320, description="封面本地资产路径（留空则使用默认水彩封面）")
+    ages: List[AgeGroup] = PydanticField(default_factory=list, description="适用年龄段列表")
+    scenes: List[CatalogScene] = PydanticField(default_factory=list, description="适用场景列表")
+    blogKind: Optional[str] = PydanticField(default=None, max_length=64, description="博客分类")
+    author: Optional[str] = PydanticField(default=None, max_length=80, description="博客署名")
+    sourceDate: Optional[str] = PydanticField(default=None, max_length=32, description="博客原站发布日期，如 2026/12/10")
+    bodyHtml: Optional[str] = PydanticField(default=None, max_length=220000, description="博客正文 HTML（服务端自动执行 nh3 白名单净化）")
+    references: List[CatalogReferenceItem] = PydanticField(default_factory=list, description="博客结构化参考文献")
+    sortOrder: Optional[int] = PydanticField(default=None, ge=-100000, le=1000000, description="栏目内排序（不传则置顶默认 10）")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "key": "podcast-focus-demo",
+                "type": "podcast",
+                "title": "ADHD 专注力实战播客",
+                "summary": "每期 15 分钟拆解一个成人专注力日常策略。",
+                "externalUrl": "https://open.spotify.com/show/example",
+                "platform": "Spotify",
+                "ages": ["adult"],
+                "scenes": ["daily"],
+            }
+        }
+    }
+
+
+class AdminCatalogUpdateRequest(BaseModel):
+    """管理员部分更新动态资源/博客请求契约（未传字段保持原值，显式传 null 清空可空字段）"""
+    type: Optional[CatalogItemType] = PydanticField(default=None)
+    title: Optional[str] = PydanticField(default=None, max_length=240)
+    summary: Optional[str] = PydanticField(default=None, max_length=1000)
+    externalUrl: Optional[str] = PydanticField(default=None, max_length=1000)
+    platform: Optional[str] = PydanticField(default=None, max_length=80)
+    coverImage: Optional[str] = PydanticField(default=None, max_length=320)
+    ages: Optional[List[AgeGroup]] = PydanticField(default=None)
+    scenes: Optional[List[CatalogScene]] = PydanticField(default=None)
+    blogKind: Optional[str] = PydanticField(default=None, max_length=64)
+    author: Optional[str] = PydanticField(default=None, max_length=80)
+    sourceDate: Optional[str] = PydanticField(default=None, max_length=32)
+    bodyHtml: Optional[str] = PydanticField(default=None, max_length=220000)
+    references: Optional[List[CatalogReferenceItem]] = PydanticField(default=None)
+    sortOrder: Optional[int] = PydanticField(default=None, ge=-100000, le=1000000)

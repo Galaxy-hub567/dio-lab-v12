@@ -25,6 +25,7 @@ from .models import (
     AdminUser,
     AnonymousSubject,
     AuditLog,
+    CatalogItem,
     FeedbackMessage,
     GameRecord,
     InteractionEvent,
@@ -86,9 +87,10 @@ TABLE_META = [
     ("game_records", "五款专注小游戏成绩表", "UK: submission_id · FK: subject_hash", GameRecord),
     ("feedback_messages", "站内反馈与工单表", "FK: subject_hash · 状态机 pending/reviewed/resolved", FeedbackMessage),
     ("interaction_events", "匿名工具包与交互遥测表", "FK: subject_hash · 计时器/噪音/资源/阅读 180 天清理", InteractionEvent),
+    ("catalog_items", "动态资源中心与博客内容表", "UK: key · 复合索引 (status, type, sort_order) · 独立于科研清理", CatalogItem),
     ("admin_users", "管理员账号表", "UK: username · PBKDF2-HMAC-SHA256 200k 轮", AdminUser),
     ("admin_sessions", "管理员安全会话表", "PK: token_hash (SHA-256) · 12h 自动过期", AdminSession),
-    ("audit_logs", "高敏操作审计日志表", "不可变审计轨迹（登录/导出/删除/清理/改密）", AuditLog),
+    ("audit_logs", "高敏操作审计日志表", "不可变审计轨迹（登录/内容发布编辑/导出/删除/清理/改密）", AuditLog),
 ]
 
 
@@ -186,6 +188,7 @@ def record_audit_log(
     action: str,
     target_summary: str,
     ip_hint: Optional[str] = None,
+    commit: bool = True,
 ) -> AuditLog:
     entry = AuditLog(
         admin_username=admin_username,
@@ -194,8 +197,11 @@ def record_audit_log(
         ip_hint=(ip_hint or "")[:64] or None,
     )
     session.add(entry)
-    session.commit()
-    session.refresh(entry)
+    if commit:
+        session.commit()
+        session.refresh(entry)
+    else:
+        session.flush()
     return entry
 
 
@@ -651,7 +657,7 @@ def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Di
         {"targetId": k, "count": v}
         for k, v in sorted(ev_targets.items(), key=lambda x: (-x[1], x[0]))[:8]
     ]
-    catalog_summary = get_catalog_summary()
+    catalog_summary = get_catalog_summary(session)
 
     bind = session.get_bind()
     insp = sa_inspect(bind)

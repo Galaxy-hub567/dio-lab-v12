@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ADHD 资源中心：博客、视频、社区与工具 | D.I.O</title>
+<meta name="description" content="全面整理 ADHD 博客文章、视频播客、社区、应用工具、书籍与就医准备，每条都标注成本、平台、语言与适用人群。" />
+<meta name="theme-color" content="#FFFFFF" />
+<meta name="color-scheme" content="light only" />
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png" />
+<link rel="stylesheet" href="tokens.css?v=20261202C" />
+<link rel="stylesheet" href="patterns.css?v=20261202C" />
+<link rel="stylesheet" href="resources.css?v=20261207G" />
+  <link rel="stylesheet" href="sitenav.css" />
+<!-- dio:social -->
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="D.I.O" />
+<meta property="og:title" content="资源中心 · D.I.O" />
+<meta property="og:description" content="按博客文章、视频与播客、社区、应用、书籍与就医准备分类整理的 ADHD 资源，每条都标了适合谁、要不要付费、有没有中文。" />
+<meta property="og:url" content="https://ssevn.online/workbench/dio-home-demo-v1.2/resources.html" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="资源中心 · D.I.O" />
+<meta name="twitter:description" content="按博客文章、视频与播客、社区、应用、书籍与就医准备分类整理的 ADHD 资源，每条都标了适合谁、要不要付费、有没有中文。" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"ADHD 资源中心","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/resources.html","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"D.I.O","url":"https://ssevn.online/workbench/dio-home-demo-v1.2/index.html"}}</script>
+<!-- /dio:social -->
+  <script>try{if(localStorage.getItem("dio.dim")==="1")document.documentElement.classList.add("dim")}catch(e){}</script>
+  <link rel="stylesheet" href="dimtheme.css?v=20261202A" />
+  <link rel="stylesheet" href="common-pages.css?v=20261202C" />
+<link rel="stylesheet" href="inner-theme.css?v=20261202A" />
+<link rel="stylesheet" href="header-brand.css?v=20261202C" />
+  <link rel="stylesheet" href="site-chrome.css?v=20261207A" />
+  <link rel="stylesheet" href="card-art.css?v=watercolor1" />
+  <link rel="stylesheet" href="text-measure.css?v=20261203B" />
+</head>
+<body class="rdbody inner-page dio-text-flow" data-dio-text-flow="">
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="dio-site-head" data-base="">
+  <div class="dio-head-inner">
+    <div class="dio-head-branding"><a class="dio-header-brand" href="index.html" aria-label="D.I.O 首页"><img class="logo-mark" src="assets/dio-logo-mark.png" width="63" height="34" alt="" /><span class="dio-header-name">D.I.O Lab</span></a><span class="dio-head-title">资源中心 <span lang="en">· Resources</span></span></div>
+    
+    <div class="dio-head-actions"><button type="button" id="dim-toggle" class="dim-toggle" aria-label="切换至暗色" title="切换至暗色"><span class="dim-toggle-ico" aria-hidden="true">☀</span></button></div>
+  </div>
+</header>
+
+<main id="main" class="pwrap rmain">
+
+  <nav class="crumb" aria-label="面包屑">
+    <a href="index.html">首页</a><span class="crumb-sep" aria-hidden="true">/</span>
+    <span aria-current="page">资源</span>
+  </nav>
+
+  <h1 class="p-h1">ADHD 资源中心</h1>
+  <p class="p-lead">这里汇集了解 ADHD 的博客文章、视频与播客、同伴社区、应用工具和书籍。无论你正在寻找答案、日常支持还是实用工具，都可以从适合自己的栏目开始。</p>
+
+
+  <div class="resource-age-filter" role="group" aria-label="按年龄段筛选">
+    <span class="resource-nav-fluid" aria-hidden="true"></span>
+    <button type="button" data-resource-age="all" aria-pressed="true">全部</button><button type="button" data-resource-age="young" aria-pressed="false">幼儿</button><button type="button" data-resource-age="youth" aria-pressed="false">青少年</button><button type="button" data-resource-age="adult" aria-pressed="false">成人</button><button type="button" data-resource-age="senior" aria-pressed="false">老年</button>
+  </div>
+  <div class="resource-filter-tools">
+    <div class="resource-scene-filter" role="group" aria-label="按使用场景筛选">
+      <button type="button" data-resource-scene="all" aria-pressed="true">全部场景</button>
+      <button type="button" data-resource-scene="intro" aria-pressed="false">入门科普</button>
+      <button type="button" data-resource-scene="eval" aria-pressed="false">评估与准备</button>
+      <button type="button" data-resource-scene="daily" aria-pressed="false">日常策略</button>
+      <button type="button" data-resource-scene="support" aria-pressed="false">工具与支持</button>
+    </div>
+    <div class="resource-search-wrap">
+      <input type="search" id="resource-search" class="resource-search" placeholder="搜索标题、关键词或适用人群…" aria-label="搜索资源" />
+      <button type="button" id="resource-reset-filters" class="resource-reset-btn" hidden>重置筛选</button>
+    </div>
+  </div>
+  <p class="resource-filter-status" role="status" id="resource-filter-status"></p>
+
+  <!-- 粘性分类条 -->
+  <div class="resource-jump-dock">
+  <nav class="rjump" aria-label="资源分类">
+    <span class="resource-nav-fluid" aria-hidden="true"></span>
+    <a href="#source-blog" data-jump="source-blog">博客文章</a>
+    <a href="#videos" data-jump="videos">视频播客</a>
+    <a href="#communities" data-jump="communities">社区</a>
+    <a href="#apps" data-jump="apps">外部应用</a>
+    <a href="#books" data-jump="books">书籍</a>
+  </nav>
+  </div>
+
+  <section class="rsec" id="source-blog" aria-labelledby="source-blog-h">
+    <h2 class="p-h2" id="source-blog-h">博客文章精选</h2>
+    <p class="p-lead p-lead-sm">从近期文章开始，了解 ADHD 评估、量表和日常支持。</p>
+    <div class="rgrid"></div>
+    <p class="blog-preview-more"><a class="btn btn-secondary" href="blog.html#blog-catalog">查看更多博客文章 <span aria-hidden="true">→</span></a></p>
+  </section>
+
+  <!-- ② 视频与播客 -->
+  <section class="rsec" id="videos" aria-labelledby="videos-h">
+    <h2 class="p-h2" id="videos-h">推荐视频与播客</h2>
+    <p class="p-lead p-lead-sm">向专家和创作者学习。本精选内容清晰解释了 ADHD 大脑，提供了实用技巧和引人共鸣的故事，帮助您感到被理解。</p>
+    <div class="rgrid">
+
+      <a class="rcard resource-card" href="https://www.youtube.com/watch?v=ouZrZa5pLXk" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="video-what" data-type="video" data-ages="young youth senior">
+        <span class="dio-card-art" aria-hidden="true" data-art="video-what"></span>
+        <h3 class="rcard-t">ADD/ADHD | 什么是注意力缺陷多动障碍？</h3>
+        <p class="rcard-d">一部出色的入门视频，清晰全面地概述了注意力缺陷多动障碍。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>幼儿 / 青少年 / 老年</span><span>YouTube · 视频</span></div>
+          <span class="rcard-act">观看视频 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://www.youtube.com/watch?v=w8JnDhp83gA" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="video-neuro" data-type="video" data-ages="adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="video-neuro"></span>
+        <h3 class="rcard-t">2 分钟神经科学：ADHD</h3>
+        <p class="rcard-d">对 ADHD 大脑进行快速、科学且易于理解的解释。非常适合理解神经科学。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人</span><span>YouTube · 视频</span></div>
+          <span class="rcard-act">观看视频 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://www.youtube.com/watch?v=gVg4RdeuWO8" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="video-signs" data-type="video" data-ages="young youth adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="video-signs"></span>
+        <h3 class="rcard-t">注意力缺陷多动障碍的体征和症状</h3>
+        <p class="rcard-d">一份清晰的视觉指南，帮助您识别儿童和成人 ADHD 的关键体征和症状。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>幼儿 / 青少年 / 成人</span><span>YouTube · 视频</span></div>
+          <span class="rcard-act">观看视频 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://www.youtube.com/watch?v=LAwBdRR4wQk" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="video-focus" data-type="video" data-ages="adult senior">
+        <span class="dio-card-art" aria-hidden="true" data-art="video-focus"></span>
+        <h3 class="rcard-t">ADHD 与任何人如何提高专注力 — Huberman Lab</h3>
+        <p class="rcard-d">一位神经生物学专家解释了专注力的科学，并提供了可以帮助任何人的策略，无论是否患有 ADHD。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人 / 老年</span><span>YouTube · 视频</span></div>
+          <span class="rcard-act">观看视频 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://open.spotify.com/show/6t1VWB5kU1QgCPCLypBuMt" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="podcast-ihave" data-type="podcast" data-ages="adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="podcast-ihave"></span>
+        <h3 class="rcard-t">我有 ADHD 播客</h3>
+        <p class="rcard-d">一个真诚且鼓舞人心的成人 ADHD 播客，充满了应对 ADHD 生活的实用技巧。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人</span><span>Spotify · 播客</span></div>
+          <span class="rcard-act">收听播客 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://open.spotify.com/show/08Q8vcDTpj69qNWo4Z1Hpl" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="podcast-grow" data-type="podcast" data-ages="adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="podcast-grow"></span>
+        <h3 class="rcard-t">与 ADHD 共同成长 | 播客</h3>
+        <p class="rcard-d">不仅仅是生存。这个播客提供了关于如何真正与 ADHD 共同成长的灵感和策略。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人</span><span>Spotify · 播客</span></div>
+          <span class="rcard-act">收听播客 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://open.spotify.com/show/1u5K8OxijCqoHbYLzlbsY0" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="podcast-control" data-type="podcast" data-ages="adult senior">
+        <span class="dio-card-art" aria-hidden="true" data-art="podcast-control"></span>
+        <h3 class="rcard-t">掌控生活：ADHD 播客</h3>
+        <p class="rcard-d">一个以行动为导向的播客，提供技巧和策略，帮助您掌控生活、工作和幸福。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人 / 老年</span><span>Spotify · 播客</span></div>
+          <span class="rcard-act">收听播客 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ③ 社区 -->
+  <section class="rsec" id="communities" aria-labelledby="communities-h">
+    <h2 class="p-h2" id="communities-h">在线社区</h2>
+    <p class="p-lead p-lead-sm">与理解您的人建立联系。在这些欢迎 ADHD 社区成员的在线空间中分享经验、提问并寻求支持。</p>
+    <div class="rgrid">
+
+      <a class="rcard resource-card" href="https://www.reddit.com/r/ADHD/" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="reddit-adhd" data-type="community" data-ages="adult senior">
+        <span class="dio-card-art" aria-hidden="true" data-art="reddit-adhd"></span>
+        <h3 class="rcard-t">Reddit r/ADHD</h3>
+        <p class="rcard-d">一个庞大且支持性的在线社区。与同伴联系，分享建议，找到归属感。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人 / 老年</span><span>Reddit · 在线社区</span></div>
+          <span class="rcard-act">访问社区 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://www.reddit.com/r/adhdwomen/" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="reddit-women" data-type="community" data-ages="adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="reddit-women"></span>
+        <h3 class="rcard-t">Reddit r/adhdwomen</h3>
+        <p class="rcard-d">一个专为 ADHD 女性设计的安全空间，分享她们的独特经历，寻找量身定制的支持和社区。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人</span><span>Reddit · 在线社区</span></div>
+          <span class="rcard-act">访问社区 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://discord.com/invite/adhd-dopamine" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="discord-dopamine" data-type="community" data-ages="adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="discord-dopamine"></span>
+        <h3 class="rcard-t">ADHD 多巴胺 Discord 社区</h3>
+        <p class="rcard-d">Discord 上的实时聊天社区。与他人联系，获得支持、问责制和共同兴趣。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人</span><span>Discord · 在线社区</span></div>
+          <span class="rcard-act">访问社区 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://forums.howtoadhd.com/" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="forum-howtoadhd" data-type="community" data-ages="youth adult senior">
+        <span class="dio-card-art" aria-hidden="true" data-art="forum-howtoadhd"></span>
+        <h3 class="rcard-t">如何应对 ADHD 论坛</h3>
+        <p class="rcard-d">热门 YouTube 频道“How to ADHD”的官方社区。讨论视频并与其他观众联系。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>青少年 / 成人 / 老年</span><span>How to ADHD · 在线社区</span></div>
+          <span class="rcard-act">访问社区 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+
+  <a class="rcard resource-card" href="https://discord.com/servers/bodydoubling-com-887345506190250015" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="bodydoubling" data-type="community" data-ages="adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="bodydoubling"></span>
+        <h3 class="rcard-t">BodyDoubling.com Discord</h3>
+        <p class="rcard-d">一个虚拟的协同工作空间。这个社区利用“身体替身”概念帮助您启动和完成任务。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人</span><span>Discord · 在线社区</span></div>
+          <span class="rcard-act">访问社区 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ④ 外部应用 -->
+  <section class="rsec" id="apps" aria-labelledby="apps-h">
+    <h2 class="p-h2" id="apps-h">外部应用</h2>
+    <p class="p-lead p-lead-sm">发现旨在帮助您管理日常任务、提高专注力并建立适合您的 ADHD 友好型日常习惯的数字工具。</p>
+    <div class="rgrid">
+
+
+
+      <a class="rcard resource-card" href="https://play.google.com/store/apps/details?id=cc.forestapp&hl=en_US" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="forest" data-type="app" data-ages="youth adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="forest"></span>
+        <h3 class="rcard-t">Forest：专注与效率</h3>
+        <p class="rcard-d">一个独特的应用，通过种植虚拟森林帮助您保持专注。一种游戏化的方式来克服手机干扰。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>青少年 / 成人</span><span>Google Play · 应用工具</span></div>
+          <span class="rcard-act">查看应用 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://apps.apple.com/us/app/todoist-to-do-list-tasks/id572688855" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="todoist" data-type="app" data-ages="youth adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="todoist"></span>
+        <h3 class="rcard-t">Todoist：待办事项与任务</h3>
+        <p class="rcard-d">一个强大而简单的任务管理器，帮助您组织生活、捕捉想法，再也不会忘记任务。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>青少年 / 成人</span><span>App Store · 应用工具</span></div>
+          <span class="rcard-act">查看应用 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://play.google.com/store/apps/details?id=com.getsomeheadspace.android&hl=en_US" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="headspace" data-type="app" data-ages="adult senior">
+        <span class="dio-card-art" aria-hidden="true" data-art="headspace"></span>
+        <h3 class="rcard-t">Headspace：冥想与睡眠</h3>
+        <p class="rcard-d">学习正念，以平静忙碌的思绪，减轻压力，提高专注力。一个管理 ADHD 症状的绝佳工具。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人 / 老年</span><span>Google Play · 应用工具</span></div>
+          <span class="rcard-act">查看应用 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://apps.apple.com/us/app/inflow-manage-your-adhd/id1528183849" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="inflow" data-type="app" data-ages="adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="inflow"></span>
+        <h3 class="rcard-t">Inflow ADHD</h3>
+        <p class="rcard-d">一个由 ADHD 专家设计的科学应用。获得个性化方案，更有效地管理您的 ADHD。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人</span><span>App Store · 应用工具</span></div>
+          <span class="rcard-act">查看应用 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ⑤ 书籍 -->
+  <section class="rsec" id="books" aria-labelledby="books-h">
+    <h2 class="p-h2" id="books-h">书籍与阅读</h2>
+    <p class="p-lead p-lead-sm">这里收录四本英文读物，涉及成人 ADHD 的理解、自我照顾和日常应对。购买前请核对版本、语言和价格；这些书不能替代专业建议。</p>
+    <div class="rgrid">
+
+      <a class="rcard resource-card" href="https://amazon.com/dp/0399178732" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="book-adhd20" data-type="book" data-ages="adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="book-adhd20"></span>
+        <h3 class="rcard-t">ADHD 2.0：新科学与核心策略</h3>
+        <p class="rcard-d">由《分心不是我的错》的作者撰写，这本书提供了最新的科学和基于优势的蓬勃发展方法。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人</span><span>Amazon · 书籍</span></div>
+          <span class="rcard-act">查看书籍 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://amazon.com/dp/0743264487" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="book-lazy" data-type="book" data-ages="adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="book-lazy"></span>
+        <h3 class="rcard-t">你是说我不是懒惰、愚蠢或疯了吗？！</h3>
+        <p class="rcard-d">一本经典的、对 ADHD 成人有验证作用的指南。这本书为无数读者带来了顿悟。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人</span><span>Amazon · 书籍</span></div>
+          <span class="rcard-act">查看书籍 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://amazon.com/dp/1507219431" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="book-selfcare" data-type="book" data-ages="adult">
+        <span class="dio-card-art" aria-hidden="true" data-art="book-selfcare"></span>
+        <h3 class="rcard-t">ADHD 人群的自我护理</h3>
+        <p class="rcard-d">这本书提供了 100 多种简单、ADHD 友好的策略，帮助您实践自我护理并避免倦怠。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人</span><span>Amazon · 书籍</span></div>
+          <span class="rcard-act">查看书籍 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="rcard resource-card" href="https://a.co/d/itx4ASY" target="_blank" rel="noopener noreferrer" data-track="resource_out" data-id="book-barkley" data-type="book" data-ages="adult senior">
+        <span class="dio-card-art" aria-hidden="true" data-art="book-barkley"></span>
+        <h3 class="rcard-t">掌控成人 ADHD</h3>
+        <p class="rcard-d">由著名专家 Russell A. Barkley 博士撰写，这是一本全面、基于证据的症状管理指南。</p>
+        <div class="rcard-foot">
+          <div class="resource-card-tags"><span>成人 / 老年</span><span>Amazon · 书籍</span></div>
+          <span class="rcard-act">查看书籍 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <p class="resource-toolkit-link">想直接使用计时器或布朗噪音？<a href="toolkit.html">前往站内工具包 →</a></p>
+
+  <!-- 页中转化带 -->
+  <aside class="rconversion">
+    <div>
+      <h2 class="p-h2">想把阅读变成一次自我整理？</h2>
+      <p>选择年龄段和填写身份，用 12 项参考问题整理近期体验或观察。结果提供日常建议，不能用于诊断。</p>
+    </div>
+    <a class="btn btn-accent" href="quiz.html?from=resources">开始测试</a>
+  </aside>
+
+  <!-- 页面级免责（独立 H2） -->
+  <section class="rdisclaimer" aria-labelledby="disclaimer-h">
+    <h2 class="p-h2" id="disclaimer-h">关于这些资源的说明</h2>
+    <p>此处列出的资源仅供参考，旨在促进社区支持。它们不能替代合格医疗专业人员提供的专业医疗建议、诊断或治疗。对于任何医疗状况，请务必咨询您的医生或其他合格医疗服务提供者。</p>
+  </section>
+
+  <!-- 投稿区 -->
+  <section class="rcontribute"><h2 class="p-h2">推荐更多资源</h2><p>如果你有值得分享的书籍、应用、视频或支持小组，可以通过<a href="contact.html">联系页</a>提出建议。</p></section>
+
+</main>
+
+<footer class="dio-site-foot">
+  <strong>这不是医疗建议</strong>
+  <p>D.I.O 提供 ADHD 科普、参考问卷和支持工具。问卷与小游戏结果不能用于诊断。有持续影响日常生活的困扰时，可以与具备资质的专业人员讨论。</p>
+  <nav aria-label="隐私和服务">
+    <a href="privacy.html">隐私策略</a>
+    <a href="terms.html">服务条款</a>
+    <a href="contact.html">联系我们</a>
+  </nav>
+</footer>
+
+<button class="resource-back-top" type="button" aria-label="返回顶部" title="返回顶部" hidden>
+  <span aria-hidden="true">↑</span><span>返回顶部</span>
+</button>
+
+<script src="resources/blog-index.js?v=20261207G"></script>
+<script src="resources.js?v=20261207G"></script>
+  <script src="site-chrome.js?v=20261203E"></script>
+  <script src="dimtheme.js?v=20261202A"></script>
+</body>
+</html>

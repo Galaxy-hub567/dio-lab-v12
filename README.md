@@ -21,11 +21,11 @@
 
 | 入口名称 | 公网 HTTPS 地址 | 核心看点 |
 | --- | --- | --- |
-| **匿名科研数据工作台（`/collect`）** | https://dio-lab-v12.onrender.com/collect | **全新旗舰工作台**：KPI 总览大屏、14 天趋势与年龄分布纯 SVG 交互图表、滑出式 12 题答卷抽屉、反馈工单流、**科普知识库全文检索试验台与工具包交互遥测**、8 表实时 Schema 探针、Excel CSV/JSON 导出、Dry-Run 180 天清理、操作审计日志与明暗模式（测试账号：`admin` / `dio2026admin`） |
+| **匿名科研数据工作台（`/collect`）** | https://dio-lab-v12.onrender.com/collect | **全新旗舰工作台**：KPI 总览大屏、14 天趋势与年龄分布纯 SVG 交互图表、**动态资源中心 CMS（在线新建/编辑/发布/下架博客与站外资源）**、滑出式 12 题答卷抽屉、反馈工单流、9 表实时 Schema 探针、Excel CSV/JSON 导出、Dry-Run 180 天清理、操作审计日志与明暗模式（测试账号：`admin` / `dio2026admin`） |
 | **品牌化 Swagger 调试台（`/docs`）** | https://dio-lab-v12.onrender.com/docs | D.I.O Lab 视觉定制版 OpenAPI 3.1 调试中心，按 5 大业务域分组，内置全部请求示例与持久化 `Authorize` 令牌支持 |
 | **Scalar 现代三栏文档（`/reference`）** | https://dio-lab-v12.onrender.com/reference | 现代化开发者 API 参考文档，自动生成 `curl` / `Python httpx` / `JavaScript` 调用代码 |
-| **D.I.O Lab v1.2 网站前台** | https://dio-lab-v12.onrender.com/ | 含四年龄分区（TL;DR 折叠导读）、32 张水彩插画卡片、12 题参考问卷、五款专注小游戏、内置布朗噪音的视觉计时器与 39 篇 13 万+ 字完整科普长文 |
-| **数据库实时健康探针** | https://dio-lab-v12.onrender.com/api/dio-data/health | 实时返回 PostgreSQL 连接延迟（ms）、8 张表统计计数、知识库资产清单与 180 天留存策略配置 |
+| **D.I.O Lab v1.2 网站前台** | https://dio-lab-v12.onrender.com/ | 含四年龄分区（TL;DR 折叠导读）、**数据库实时驱动的动态资源中心与博客**、32 张水彩插画卡片、12 题参考问卷、五款专注小游戏与内置布朗噪音的视觉计时器 |
+| **数据库实时健康探针** | https://dio-lab-v12.onrender.com/api/dio-data/health | 实时返回 PostgreSQL 连接延迟（ms）、9 张表统计计数、已发布动态目录计数与 180 天留存策略配置 |
 
 > **免费实例唤醒提示**：线上 Web 实例托管在 Render Free 计划（数据库采用永久免费的 Neon Serverless PostgreSQL），若连续 15 分钟无访问会自动休眠，首次访问约需 30 秒唤醒，唤醒后全站秒开且数据永久保存。
 
@@ -33,10 +33,10 @@
 
 ## 二、核心工程亮点
 
-- **8 张规范化关系型数据表 + 线上无损迁移**：涵盖匿名主体、分年龄答卷、五款专注小游戏、反馈工单、**工具包与站内交互遥测（`interaction_events`）**、管理员账号、安全会话与不可变审计日志；应用启动时自动探测存量 PostgreSQL / SQLite 列结构并安全增量迁移（详见 [`docs/DATABASE_DESIGN.md`](./docs/DATABASE_DESIGN.md)）。
-- **科普知识库全文检索引擎 + GZip / 缓存加速（[`catalog.py`](./backend/app/catalog.py)）**：
-  - 自动解析并索引同步后的 39 篇中文 ADHD 完整长文（13 万+ 字）、20 项精选外部资源、9 轨布朗噪音与 32 张水彩 WebP 卡片，提供毫秒级服务端全文检索与结构化章节/参考文献 API；
-  - 启用 `GZipMiddleware`（将 478 KB 的 `blog-posts.js` 压缩约 75%）、长效静态缓存头与精准的音频回退源 CSP 放行。
+- **9 张规范化关系型数据表 + 线上无损迁移**：涵盖匿名主体、分年龄答卷、五款专注小游戏、反馈工单、工具包与站内交互遥测（`interaction_events`）、**动态资源中心与博客内容库（`catalog_items`）**、管理员账号、安全会话与不可变审计日志；应用启动时自动探测存量 PostgreSQL / SQLite 列结构并安全增量迁移（详见 [`docs/DATABASE_DESIGN.md`](./docs/DATABASE_DESIGN.md)）。
+- **数据库驱动动态资源中心 CMS + `nh3` 安全净化（[`catalog.py`](./backend/app/catalog.py) & [`import_catalog_from_static.py`](./scripts/import_catalog_from_static.py)）**：
+  - 资源中心的 5 大栏目（博客文章、视频播客、社区推荐、外部应用、书籍）及博客目录/文章阅读页全面改造为实时读取 FastAPI + PostgreSQL 接口，管理员可在 `/collect#catalog` 在线新建草稿、编辑、发布与下架并立即生效，日常内容更新无需改代码重部署；
+  - 博客正文统一通过 `nh3` 白名单净化防 XSS，启用 `GZipMiddleware`、长效静态缓存头与精准音频回退源 CSP 放行。
 - **7 层企业级主动安全与反爬虫防护（[`middleware_security.py`](./backend/app/middleware_security.py)）**：
   - **应用层 WAF 与反爬虫**：自动拦截 `/.env`、`/.git`、`/wp-login.php`、`../` 路径穿越（触发 10 分钟 IP 封禁）与 `sqlmap`/`nikto`/`Scrapy`/`GPTBot`/`CCBot`/裸脚本抓取，配合 `/robots.txt` 与 `X-Robots-Tag: noindex`；
   - **多级滑动窗口限流 & 防爆破锁定**：登录 5 次失败自动锁定 15 分钟并写入 `audit_logs`，常量时间校验防账号枚举，按路由分级限流防刷库与 DDoS；
@@ -55,7 +55,7 @@
 
 ---
 
-## 三、关系型数据库 ER 架构（8 张核心表）
+## 三、关系型数据库 ER 架构（9 张核心表）
 
 ```mermaid
 erDiagram
@@ -131,18 +131,30 @@ erDiagram
         varchar ip_hint
         datetime created_at
     }
+    CATALOG_ITEMS {
+        int id PK
+        varchar key UK "稳定唯一标识（slug / data-id）"
+        varchar type "blog | video | podcast | community | app | book"
+        varchar status "draft | published | archived"
+        varchar title
+        varchar external_url
+        varchar platform
+        int sort_order
+        datetime published_at
+    }
 ```
 
 ---
 
-## 四、全部 18 个 REST API 接口矩阵
+## 四、全部 25 个 REST API 接口矩阵
 
 | 业务域 | 方法与路径 | 功能说明 | 鉴权 |
 | --- | --- | --- | --- |
-| **系统观测** | `GET /api/dio-data/health` | 返回数据库方言、实时延迟（ms）、8 表统计与知识库资产计数 | 公开 |
+| **系统观测** | `GET /api/dio-data/health` | 返回数据库方言、实时延迟（ms）、9 表统计与已发布资源计数 | 公开 |
 | **客户端采集** | `POST /api/dio-data/submit` | 统一提交匿名答卷、五款游戏成绩（自动计算派生指标）与反馈 | 公开 |
-| **交互遥测** | `POST /api/dio-data/telemetry` | 批量上报视觉计时器、布朗噪音、资源筛选与长文阅读匿名事件（受隐私擦除与 180 天清理约束） | 公开 |
-| **知识库检索** | `GET /api/dio-data/catalog/summary` · `.../search` · `.../articles/{slug}` | 资产清单、39 篇长文（13 万+ 字）与 20 项资源服务端全文检索、单篇结构化详情与参考文献 | 公开 |
+| **交互遥测** | `POST /api/dio-data/telemetry` | 批量上报视觉计时器、布朗噪音、资源筛选与长文阅读匿名事件 | 公开 |
+| **动态资源公开** | `GET /api/dio-data/catalog/items` · `.../search` · `.../articles/{slug}` · `.../summary` | 实时查询数据库已发布资源列表（支持 `type=media`）、全文检索、单篇净化详情与资产统计 | 公开 |
+| **动态资源管理** | `GET/POST /api/dio-data/admin/catalog/items` · `GET/PATCH .../{id}` · `POST .../{id}/publish` · `.../unpublish` | 管理员新建草稿（409 防重）、局部编辑（显式 `null` 清空）、发布上线与下架归档（同事务审计） | Bearer |
 | **用户隐私权** | `POST /api/dio-data/own/tests` | 自测页「我的答卷」按匿名 ID 查询历史记录 | `anonymousId` |
 | **用户隐私权** | `DELETE /api/dio-data/own` | 隐私政策页一键物理擦除该浏览器全部云端记录（含答卷/游戏/反馈/遥测） | `anonymousId` |
 | **管理员认证** | `POST /api/dio-data/admin/login` | 校验 PBKDF2 密码哈希并签发 12 小时 Bearer Token | 账号密码 |

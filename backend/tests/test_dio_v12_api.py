@@ -11,6 +11,7 @@ os.environ["DIO_ADMIN_PASS"] = "test-pass-2026"
 os.environ["DIO_SUBJECT_PEPPER"] = "pytest-pepper-secret"
 
 import app.database as db_module  # noqa: E402
+from app.catalog import import_static_catalog_into_db  # noqa: E402
 from app.database import init_db, normalize_database_url  # noqa: E402
 from app.main import app, get_session  # noqa: E402
 from app.middleware_security import security_tracker  # noqa: E402
@@ -259,6 +260,7 @@ def test_analytics_feedback_triage_export_batch_delete_audit_and_docs(client: Te
     monkeypatch.setenv("DIO_SEED_DEMO", "true")
     with Session(db_module.engine) as s:
         ensure_demo_seed_if_enabled(s)
+        import_static_catalog_into_db(s, dry_run=False)
 
     # 1. 验证定制化 /docs 与 /reference 文档接口
     docs_res = client.get("/docs")
@@ -269,7 +271,7 @@ def test_analytics_feedback_triage_export_batch_delete_audit_and_docs(client: Te
     assert ref_res.status_code == 200
     assert "Scalar" in ref_res.text
 
-    # 2. 登录并校验多维分析聚合 + 8 张表实时 Schema 探针 + 知识库资产与交互遥测
+    # 2. 登录并校验多维分析聚合 + 9 张表实时 Schema 探针 + 知识库资产与交互遥测
     token = client.post("/api/dio-data/admin/login", json={"username": "admin", "password": "test-pass-2026"}).json()["token"]
     headers = {"Authorization": f"Bearer {token}"}
 
@@ -283,7 +285,7 @@ def test_analytics_feedback_triage_export_batch_delete_audit_and_docs(client: Te
     assert an["kpi"]["totalEvents"] == 4
     assert len(an["dailyTrend"]) == 14
     assert len(an["gamePerformance"]) == 5
-    assert len(an["databaseInspector"]["tables"]) == 8
+    assert len(an["databaseInspector"]["tables"]) == 9
     assert an["contentCatalog"]["articles"] == 39
     assert an["telemetryInsights"]["toolkitCompletions"] == 1
     assert an["telemetryInsights"]["toolkitFocusMinutes"] == 35.0
@@ -385,7 +387,12 @@ def test_idempotent_schema_migration_on_legacy_feedback_table(tmp_path: Path):
 
 
 def test_catalog_summary_fulltext_search_article_detail_and_mcp(client: TestClient):
-    """验证 39 篇长文（13 万+ 字）、20 项外部资源、9 轨音景与 32 张水彩卡片的服务端检索与 MCP 查询"""
+    """验证数据库导入后 39 篇长文（13 万+ 字）、20 项外部资源、9 轨音景与 32 张水彩卡片的服务端检索与 MCP 查询"""
+    with Session(db_module.engine) as s:
+        rep = import_static_catalog_into_db(s, dry_run=False)
+        assert rep["ok"] is True
+        assert rep["added"] == 59
+
     summary = client.get("/api/dio-data/catalog/summary")
     assert summary.status_code == 200
     sc = summary.json()["counts"]
@@ -467,7 +474,7 @@ def test_telemetry_ingestion_privacy_erasure_and_retention(client: TestClient):
     assert r.json()["ingested"] == 2
 
     health = client.get("/api/dio-data/health").json()
-    assert health["database"]["tableCount"] == 8
+    assert health["database"]["tableCount"] == 9
     assert health["counts"]["interactionEvents"] == 2
 
     # 撤回同意并物理擦除：interaction_events 与 anonymous_subjects 必须彻底清空

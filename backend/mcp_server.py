@@ -63,7 +63,7 @@ def get_collection_overview(app_version: str = "v1.2") -> Dict[str, Any]:
         events = s.exec(
             select(func.count()).select_from(InteractionEvent).where(InteractionEvent.app_version == app_version)
         ).one()
-        catalog_counts = get_catalog_summary()["counts"]
+        catalog_counts = get_catalog_summary(s)["counts"]
         return {
             "app_version": app_version,
             "anonymous_subjects": subjects,
@@ -144,9 +144,11 @@ def search_dio_knowledge_base(
     scene: Literal["all", "intro", "eval", "daily", "support"] = "all",
     limit: int = 8,
 ) -> Dict[str, Any]:
-    """全文检索 D.I.O Lab 39 篇中文 ADHD 科普长文与 20 项精选外部资源（自动裁剪输出片段）。"""
+    """全文检索 D.I.O Lab 数据库中已发布的中文 ADHD 科普长文与精选站外资源（自动裁剪输出片段）。"""
+    _ready()
     capped = max(1, min(limit, 20))
-    return search_catalog(q=query, age=age, scene=scene, item_type="all", limit=capped)
+    with Session(db.engine) as s:
+        return search_catalog(session=s, q=query, age=age, scene=scene, item_type="all", limit=capped)
 
 
 @mcp.tool
