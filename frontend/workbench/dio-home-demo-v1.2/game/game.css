@@ -1,0 +1,358 @@
+/* =========================================================
+   D.I.O · game/game.css
+   只用 tokens.css 的变量；老年皮肤靠 --fs / --tap 局部放大。
+   ========================================================= */
+
+.pgrid[data-skin] { margin-top: var(--sp-6); }
+
+.pc-diff-wrap {
+  max-width: 560px;
+}
+
+.pnote {
+  margin: var(--sp-4) 0 0;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+/* ---------- 游戏进行中的面板 ---------- */
+.pstage {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-5);
+}
+.pstage[hidden] { display: none; }
+.pstage-inner {
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+}
+.pstage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+.pstage-close {
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--text);
+  border-radius: var(--r-pill);
+  min-height: 44px;
+  padding: 0 var(--sp-5);
+  font: inherit;
+  cursor: pointer;
+}
+.pstage-close:hover { background: var(--zone-tint); }
+
+/* 环形进度 / 呼吸圈 */
+.pdial {
+  width: 220px;
+  height: 220px;
+  margin: 0 auto var(--sp-6);
+  border-radius: 50%;
+  background: var(--zone-tint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform var(--dur) var(--ease);
+}
+.pdial-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 12px solid var(--zone);
+  border-right-color: transparent;
+  transform: rotate(-90deg);
+}
+.pdial-val {
+  font-size: var(--fs-h1);
+  line-height: 1;
+  color: var(--zone-deep);
+  font-weight: 700;
+}
+.pdial.breath-in { transform: scale(1.18); }
+.pdial.breath-out { transform: scale(1); }
+
+/* 符号流 */
+.pstream {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-6);
+}
+.psym {
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  line-height: 1;
+  color: var(--text);
+  background: var(--paper);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--r-card);
+  cursor: pointer;
+  font-family: var(--font-display);
+  transition: background var(--dur-fast), transform var(--dur-fast);
+}
+.psym:hover { background: var(--zone-tint); }
+.psym:active { transform: scale(.94); }
+.psym.correct { background: var(--zone-tint); border-color: var(--zone-deep); }
+.psym.wrong { background: var(--coral-tint); border-color: var(--coral-deep); }
+
+/* 三步拆解 / 配对 */
+.psplit-input {
+  width: 100%;
+  min-height: 56px;
+  padding: var(--sp-3) var(--sp-4);
+  font: inherit;
+  font-size: var(--fs-body);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-input);
+  background: var(--paper);
+  margin-bottom: var(--sp-3);
+}
+.psplit-input:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pair-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-3);
+  max-width: 420px;
+  margin: 0 auto var(--sp-6);
+}
+.pair-cell {
+  aspect-ratio: 1;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--zone-tint);
+  color: var(--zone-deep);
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+}
+.pair-cell.matched { background: var(--zone); color: var(--paper); opacity: .75; cursor: default; }
+
+.pstage-end {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  color: var(--text);
+  margin: var(--sp-5) 0;
+}
+.pstage-actions { display: flex; gap: var(--sp-3); justify-content: center; flex-wrap: wrap; }
+
+/* ---------- 老年皮肤 ---------- */
+.pgrid[data-skin="senior"] .pcard-t,
+.pgrid[data-skin="senior"] .pcard-d,
+.pgrid[data-skin="senior"] .pcard-meta { font-size: 22px; line-height: 1.6; }
+.pgrid[data-skin="senior"] .pcard .btn { min-height: 52px; padding: 0 var(--sp-6); font-size: 20px; }
+.pgrid[data-skin="senior"] ~ .pc-diff-wrap { display: none; }
+.pstage[data-skin="senior"] .psym { width: 84px; height: 84px; font-size: 44px; }
+.pstage[data-skin="senior"] .pstage-close,
+.pstage[data-skin="senior"] .pstage-actions .btn { min-height: 52px; font-size: 20px; }
+.pstage[data-skin="senior"] .pstage-head,
+.pstage[data-skin="senior"] .pnote { font-size: 19px; }
+/* G-8：老年字号承诺要覆盖 practice 全段，不只卡片标题/描述 */
+#practice:has(.pgrid[data-skin="senior"]) .ysec-kicker,
+#practice:has(.pgrid[data-skin="senior"]) .pnote,
+#practice:has(.pgrid[data-skin="senior"]) .pc-diff-wrap,
+#practice:has(.pgrid[data-skin="senior"]) .pdiff-body button { font-size: 19px; line-height: 1.7; }
+/* G-8 续：难度器/计数条里嵌套的 span 也 >=19px，避免小字承诺留洞 */
+#practice:has(.pgrid[data-skin="senior"]) .pc-diff-wrap span,
+#practice:has(.pgrid[data-skin="senior"]) .pnote span { font-size: 19px; line-height: 1.7; }
+.pstage[data-skin="senior"] span:not(.pdial-val):not(.psym) { font-size: 19px; line-height: 1.6; }
+/* 大字模式：用户可切（data-big），老年默认已 22px，切后再放大一档 */
+.pgrid[data-big="1"] .pcard-t { font-size: 30px; }
+.pgrid[data-big="1"] .pcard-d,
+.pgrid[data-big="1"] .pcard-meta { font-size: 26px; line-height: 1.7; }
+.pgrid[data-big="1"] .pcard .btn { font-size: 24px; min-height: 60px; }
+.pstage[data-skin="senior"] .pair-score,
+.pstage[data-skin="senior"] .pair-turn { font-size: 19px; }
+.big-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 16px; font-size: 19px; }
+/* 双人计分板 / 相对成绩话术 */
+.pair-score { display: flex; gap: var(--sp-5); flex-wrap: wrap; justify-content: center; align-items: center; margin-bottom: var(--sp-3); }
+.pair-turn { color: var(--zone-deep); font-weight: 700; }
+.p-delta { color: var(--zone-deep); font-weight: 700; }
+
+/* ---------- 减少动态效果：仍可玩，只去动画 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pdial, .pdial-ring, .psym { transition: none; }
+  .pdial.breath-in, .pdial.breath-out { transform: none; }
+  /* 呼吸球例外：它是这个游戏的"内容"而不是装饰，停了就没法跟。
+     改为在 JS 里降到 12 帧/秒的步进（见 startBreath 的 reduced 分支）。 */
+}
+
+/* =========================================================
+   舒尔特方格 / 颜色干扰（对齐 5180 schulte、stroop）
+   ========================================================= */
+.schulte-stats {
+  display: flex;
+  gap: var(--sp-5, 24px);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4, 16px);
+  font-size: var(--fs-small, 14px);
+  color: var(--text-secondary);
+}
+.schulte-stats b { color: var(--zone-deep); font-size: 1.15em; }
+
+.schulte-grid {
+  display: grid;
+  gap: var(--sp-2, 8px);
+  max-width: 420px;
+  margin: 0 auto;
+}
+.schulte-cell {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card, 12px);
+  cursor: pointer;
+  transition: background var(--dur, .2s) var(--ease, ease), border-color var(--dur, .2s) var(--ease, ease), opacity var(--dur, .2s) var(--ease, ease);
+}
+.schulte-cell:hover { background: var(--zone-tint); }
+.schulte-cell.correct { background: var(--zone-tint); border-color: var(--zone-deep); color: var(--zone-deep); opacity: .7; cursor: default; }
+.schulte-cell.wrong { background: var(--coral-tint); border-color: var(--coral-deep); color: var(--coral-deep); }
+
+.stroop-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 128px;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .04em;
+  user-select: none;
+}
+.stroop-picks { display: grid; gap: var(--sp-2, 8px); margin-top: var(--sp-3, 12px); }
+.stroop-pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card, 12px);
+  cursor: pointer;
+}
+.stroop-pick .dot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+.stroop-pick.correct { background: var(--zone-tint); border-color: var(--zone-deep); }
+.stroop-pick.wrong { background: var(--coral-tint); border-color: var(--coral-deep); }
+
+/* 老年版：格子与按钮更大，字更粗 */
+.pstage[data-skin="senior"] .schulte-grid { max-width: 460px; gap: 10px; }
+.pstage[data-skin="senior"] .schulte-cell { font-size: 26px; }
+.pstage[data-skin="senior"] .stroop-word { font-size: 78px; min-height: 150px; }
+.pstage[data-skin="senior"] .stroop-pick { min-height: 60px; font-size: 19px; }
+.pstage[data-skin="senior"] .schulte-stats { font-size: 19px; }
+
+/* 大字模式同步放大 */
+.pgrid[data-big="1"] ~ .pstage .schulte-cell,
+.pstage .schulte-cell[data-big="1"] { font-size: 26px; }
+
+/* ---------- 专注练习 / Go-No-Go：单符号舞台 ---------- */
+.pf-hud {
+  text-align: center;
+  font-size: var(--fs-body);
+  color: var(--text-secondary);
+  margin: 0 0 var(--sp-4);
+}
+.pf-hud b { color: var(--zone-deep); font-size: 1.15em; }
+.pstream.pf-one { min-height: 220px; }
+.psym.missed { background: var(--sun-tint); border-color: var(--sun); }
+
+/* 时间感知：唯一的视觉元素是一个静止的点，不给任何进度暗示 */
+.pf-dot {
+  width: 16px;
+  height: 16px;
+  margin: var(--sp-7) auto;
+  border-radius: 50%;
+  background: var(--zone);
+  opacity: .35;
+}
+
+/* 呼吸球：连续缩放，不再用 220ms 的 class 跳变 */
+.pdial.pf-breather {
+  transform: scale(.72);
+  transition: none;          /* 动画由 Web Animations 驱动，避免和 transition 打架 */
+  will-change: transform;
+}
+.pdial.pf-breather.breath-in,
+.pdial.pf-breather.breath-out { transform: none; }
+
+/* 屏幕阅读器专用（三专区不引 style.css，本地补一份） */
+.sr-only {
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+/* ---------- 面板内练习导航（一键换一局/换一种长度） ---------- */
+.pstage-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin: calc(var(--sp-3) * -1) 0 var(--sp-5);
+}
+.pstage-nav-t {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+  margin-right: var(--sp-1);
+}
+.pstage-nav-b {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--text-secondary);
+  border-radius: var(--r-pill);
+  min-height: 40px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.pstage-nav-b:hover { background: var(--zone-tint); color: var(--zone-deep); }
+.pstage-nav-b.is-cur {
+  background: var(--zone-deep);
+  color: var(--paper);
+  border-color: var(--zone-deep);
+  font-weight: 700;
+}
+/* 老年：触控 ≥52px，字号 ≥19px */
+.pstage[data-skin="senior"] .pstage-nav-b { min-height: 52px; font-size: 19px; padding: 8px 18px; }
+.pstage[data-skin="senior"] .pstage-nav-t { font-size: 19px; }
+@media (max-width: 640px) {
+  .pstage-nav { gap: 6px; }
+  .pstage-nav-t { width: 100%; text-align: center; margin: 0 0 2px; }
+  .pstage-nav-b { font-size: 13px; padding: 6px 12px; min-height: 40px; }
+}

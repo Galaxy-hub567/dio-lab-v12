@@ -1,0 +1,75 @@
+{
+  "source": "https://zzane.xyz/zh/games/",
+  "sourceScript": "https://zzane.xyz/assets/main-BFhFK0sL.js",
+  "sourceSHA256": "966e903c19ea3ae7de39aa173f15e8fdbe0c96bf425779335ee625d646ee3750",
+  "originalEngineSHA256": "e4d03b42725f0d12f8ef0abb8612b2e26f27064d76d940ef474689fa77a2f9de",
+  "ageSettings": {
+    "child": {
+      "schulte": 3,
+      "gonogoMs": 1300,
+      "gonogoTrials": 16,
+      "pairs": 6,
+      "stroopColors": 3,
+      "stroopSec": 40,
+      "breath": [
+        3,
+        1,
+        3,
+        0
+      ],
+      "breathName": "吹气球（3-1-3）"
+    },
+    "teen": {
+      "schulte": 5,
+      "gonogoMs": 850,
+      "gonogoTrials": 24,
+      "pairs": 8,
+      "stroopColors": 4,
+      "stroopSec": 45,
+      "breath": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "breathName": "方块呼吸（4-4-4-4）"
+    },
+    "adult": {
+      "schulte": 5,
+      "gonogoMs": 800,
+      "gonogoTrials": 24,
+      "pairs": 10,
+      "stroopColors": 4,
+      "stroopSec": 45,
+      "breath": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "breathName": "方块呼吸（4-4-4-4）"
+    },
+    "senior": {
+      "schulte": 4,
+      "gonogoMs": 1500,
+      "gonogoTrials": 16,
+      "pairs": 6,
+      "stroopColors": 4,
+      "stroopSec": 60,
+      "breath": [
+        4,
+        2,
+        6,
+        0
+      ],
+      "breathName": "舒缓呼吸（4-2-6）"
+    }
+  },
+  "adaptations": [
+    "Replaced site bootstrap with D.I.O age-locked wrapper",
+    "Namespaced local records under dio.focus.*",
+    "Localized stylesheet and font URLs",
+    "Exposed round metrics through game completion callbacks"
+  ],
+  "usage": "Migration authorized by user; original bundled library license notices preserved."
+}

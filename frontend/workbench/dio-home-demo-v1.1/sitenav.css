@@ -1,0 +1,79 @@
+/* 全站统一「站点」下拉导航：一张菜单走通首页/博客/资源/工具包/自测。
+   纯 CSS details 折叠，键盘可达；样式只用 tokens.css 的变量，自适应各专区 --zone。 */
+.site-menu { position: relative; font-size: 14px; }
+.site-menu > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control, 12px);
+  background: var(--paper);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.site-menu > summary::-webkit-details-marker { display: none; }
+.site-menu > summary:focus-visible { outline: 3px solid var(--zone-deep); outline-offset: 2px; }
+.site-menu > summary svg { width: 12px; height: 12px; transition: transform .2s ease; }
+.site-menu[open] > summary svg { transform: rotate(180deg); }
+.site-menu[open] > summary { border-color: var(--zone); background: var(--zone-tint); color: var(--zone-deep); }
+
+.site-menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  min-width: 176px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card, 22px);
+  box-shadow: var(--shadow-2, 0 12px 32px rgba(42,36,34,.12));
+}
+.site-menu-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  line-height: 1.4;
+}
+.site-menu-list a:hover { background: var(--zone-tint); color: var(--zone-deep); }
+.site-menu-list a[aria-current="page"] { background: var(--zone-tint); color: var(--zone-deep); font-weight: 700; }
+.site-menu-list a .site-menu-hint { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+
+/* 页脚全站导航列：三区/quiz 页脚复用，补齐法律链接 */
+.yfoot-nav { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: var(--sp-4, 16px); }
+.yfoot-nav a { color: var(--text-secondary); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; }
+.yfoot-nav a:hover { color: var(--zone-deep); text-decoration: underline; }
+.yfoot-nav .yfoot-nav-sep { display: inline-flex; align-items: center; color: var(--text-muted); }
+
+/* 老年页：链接字号≥17，触控≥52 */
+.sbody .yfoot-nav a { font-size: 18px; min-height: 52px; }
+
+@media (max-width: 640px) {
+  .site-menu-list { position: fixed; left: 12px; right: 12px; top: 68px; min-width: 0; }
+  .yfoot-nav { gap: 8px 14px; }
+  /* sh-* 页（resources/toolkit/blog/legal）头部窄屏换行，避免站点菜单把视口撑宽 */
+  .sh-inner { flex-wrap: wrap; gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  .sh-actions { margin-left: 0; width: 100%; justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-menu > summary svg { transition: none; }
+}
+
+/* 游戏全屏面板(z=90)打开时，顶部站点导航下拉必须仍可见可点 */
+body.game-open .site-head,
+body.game-open .yhead,
+body.game-open .sh-head { z-index: 120; }

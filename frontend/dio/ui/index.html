@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>D.I.O 视觉系统 v1.1 · 网站界面、色彩与组件规范</title>
+    <meta
+      name="description"
+      content="D.I.O 视觉规范，涵盖网站页首、年龄分区、深浅主题、测试流程、色彩、字号与组件，并提供基础 CSS 变量和完整文档。"
+    />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="D.I.O 视觉系统 v1.1" />
+    <meta
+      property="og:description"
+      content="以 D.I.O 当前网站为例，查看品牌、年龄分区、深浅主题和组件规范。"
+    />
+    <meta property="og:image" content="assets/dio-logo.jpg" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="style.css?v=20261129X" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-head">
+      <div class="wrap head-inner">
+        <a class="brand" href="#top">
+          <img class="brand-mark" src="assets/favicon.svg" alt="" width="28" height="28" />
+          <span class="brand-name">D.I.O</span>
+          <span class="brand-ver">v1.1</span>
+        </a>
+        <nav class="nav" aria-label="章节导航">
+          <a href="#website">网站</a>
+          <a href="#tone">基调</a>
+          <a href="#color">色彩</a>
+          <a href="#type">字体</a>
+          <a href="#layout">布局</a>
+          <a href="#components">组件</a>
+          <a href="#logo">标志</a>
+          <a href="#motion">动效</a>
+          <a href="#deliver">交付</a>
+        </nav>
+        <div class="head-cta">
+          <a class="btn btn-secondary btn-sm" href="tokens.css" download>
+            <span class="cta-label">下载 tokens.css</span>
+            <span class="cta-short">下载变量</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============ Hero ============ -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="wrap hero-inner">
+          <div>
+            <h1 id="hero-title">D.I.O 视觉系统</h1>
+            <p class="hero-lead">
+              从 D.I.O 网站的实际页面开始，了解页首、年龄分区、测试流程如何使用色彩、字阶和组件。
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#website">查看网站规范</a>
+              <a class="btn btn-secondary" href="#color">浏览色板</a>
+              <a class="btn btn-secondary" href="#deliver">获取规范文件</a>
+            </div>
+            <dl class="hero-meta">
+              <div>
+                <dt>当前版本</dt>
+                <dd>v1.1 · 2026-11-29</dd>
+              </div>
+              <div>
+                <dt>样式变量</dt>
+                <dd><code>tokens.css</code></dd>
+              </div>
+            </dl>
+          </div>
+
+          <figure class="logo-pad">
+            <img
+              src="assets/dio-logo.jpg"
+              alt="D.I.O 主标志：薄荷绿字母 D、珊瑚粉字母 i（心形为点）、天蓝圆内嵌白云的字母 o，由多色虚线相连"
+              width="640"
+              height="640"
+            />
+            <figcaption>主标志 · 640 × 640</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="website" aria-labelledby="website-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 id="website-title">网站界面规范</h2>
+            <span class="sec-rule" aria-hidden="true"></span>
+          </div>
+          <p class="lead">以下规则来自目前上线的 D.I.O 网站。基础色板与组件示例在后续章节，网站的主题与年龄适配在这里单独记录。</p>
+          <div class="pillars">
+            <article class="pillar pillar-1">
+              <h3>页首和品牌</h3>
+              <p>首页标志与 D.I.O Lab 同行。年龄页使用「幼儿」「青少年」「成人」「老年」，桌面可附英文，窄屏保留中文。年龄页标志高度为桌面 34 px、手机 27 px，标题分别为 19 px、16 px。</p>
+              <p><a href="/workbench/dio-home-demo/">查看网站首页</a></p>
+            </article>
+            <article class="pillar pillar-4">
+              <h3>年龄与分区色</h3>
+              <p>四个年龄页独立呈现，分区色用于选中态和重点文字。年龄范围和名称在首页、分区及测试入口保持一致。</p>
+              <ul class="age-reference">
+                <li><a class="age-amber" href="/workbench/dio-home-demo/young.html">幼儿 · 暖黄</a><span>3–12 岁，内分学龄前 3–5 岁和学龄儿童 6–12 岁</span></li>
+                <li><a class="age-mint" href="/workbench/dio-home-demo/youth.html">青少年 · 薄荷绿</a><span>13–17 岁</span></li>
+                <li><a class="age-coral" href="/workbench/dio-home-demo/adult.html">成人 · 珊瑚粉</a><span>18–59 岁</span></li>
+                <li><a class="age-sky" href="/workbench/dio-home-demo/senior.html">老年 · 天蓝</a><span>60 岁及以上</span></li>
+              </ul>
+            </article>
+            <article class="pillar pillar-2">
+              <h3>浏览和测试</h3>
+              <p>首页卡片先定位到年龄圆环，圆环悬停只预览高亮，点击才切换选中内容。年龄页按「了解表现、初步测试、专注力小游戏、更多帮助」分栏。</p>
+              <p>首页「开始测试」打开独立表单，依次选择年龄与填写身份，完成后显示结果和建议。老年版正文与选项采用 19 px，辅助说明采用 17 px，主要控件最小高度 52 px。</p>
+              <p><a href="/workbench/dio-home-demo/quiz.html?from=design_guide">查看测试入口</a></p>
+            </article>
+            <article class="pillar pillar-3">
+              <h3>浅色与暗色</h3>
+              <p>站内页切换后会记住浏览器本机的偏好。切换主题时同步替换表面、文字、边界和选中态，测试与小游戏也跟随所属页面。</p>
+              <p>站内浅色用 <code>#FFFFFF</code> 搭配 <code>#2A2422</code> 正文，暗色用 <code>#1A1918</code> 搭配 <code>#F4EFEA</code> 正文。规范页的色板示例使用浅色，正式反白标志仍待提供。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 01 基调 ============ -->
+      <section class="section" id="tone" aria-labelledby="tone-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h2 id="tone-title">品牌基调</h2>
+            <span class="sec-rule" aria-hidden="true"></span>
+          </div>
+          <p class="lead">
+            D.I.O 网站提供分年龄的 ADHD 科普、参考测试、小游戏和支持资源。
+            页面应让读者先看清当前栏目，再决定要阅读、填写还是寻找帮助。
+          </p>
+
+          <div class="pillars">
+            <div class="pillar pillar-1">
+              <h3>温柔，不幼稚</h3>
+              <p>低饱和的薄荷与珊瑚打底，圆角收纳内容；不出现卡通角色、幼教贴纸和弹跳动效。</p>
+            </div>
+            <div class="pillar pillar-2">
+              <h3>轻，不空</h3>
+              <p>大量留白是为了让一句话被读完，不是为了看起来高级；每一屏只留一个主要动作。</p>
+            </div>
+            <div class="pillar pillar-3">
+              <h3>有回应</h3>
+              <p>每个输入和动作在 100–200ms 内有可见反馈：颜色、文字或位置变化，三者至少其一。</p>
+            </div>
+            <div class="pillar pillar-4">
+              <h3>有边界</h3>
+              <p>装饰只在连接处出现；分区用 1px 实线，不用色块堆叠，也不用第二个强调色抢注意力。</p>
+            </div>
+          </div>
+
+          <div class="rules">
+            <div class="rule-item">
+              <span class="rule-num">R1</span>
+              <div>
+                <h3>浅色只做表面，深色只做内容</h3>
+                <p>
+                  四个浅色做文字时最高只有 2.41:1（白字压珊瑚粉）；拿浅色当 1px 边界同样最高
+                  2.41:1，都低于无障碍下限。文字、图标、控件边界一律走墨色阶或
+                  <code>--dio-*-deep</code>。
+                </p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-num">R2</span>
+              <div>
+                <h3>一个视图只有一个主色</h3>
+                <p>主色承担"重点"，其余退到纸面或 tint。两个饱和色并列，等于两个都没有重点。</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-num">R3</span>
+              <div>
+                <h3>虚线只在连接处出现</h3>
+                <p>
+                  多色虚线是标志里的路径，只用于步骤、进度、关系和分区标题的引导线。
+                  不做装饰边框，不做卡片花纹，不做背景底纹。
+                </p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-num">R4</span>
+              <div>
+                <h3>圆角表达"被包住"，不是万能友好</h3>
+                <p>
+                  卡片 22px、输入框 18px、按钮全圆；表格、代码块、数据图保持小圆角或直角，
+                  让"柔软的容器"和"要读准的数据"在形状上就分得开。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ratio-bar" aria-label="用色比例建议">
+            <div class="ratio-track">
+              <div class="ratio-seg ratio-70">纸面 70%</div>
+              <div class="ratio-seg ratio-22">浅色面 22%</div>
+              <div class="ratio-seg ratio-8">重点 8%</div>
+            </div>
+            <div class="ratio-legend">
+              <span><b>70%</b> 纸面 #FFFFFF（与白卡同色）</span>
+              <span><b>22%</b> tint 区与浅色卡</span>
+              <span><b>8%</b> 主按钮、心形、进度</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 02 色彩 ============ -->
+      <section class="section" id="color" aria-labelledby="color-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">02</span>
+            <h2 id="color-title">色彩系统</h2>
+            <span class="sec-rule" aria-hidden="true"></span>
+          </div>
+          <p class="lead">
+            五个色全部取自标志。每色三级：<b>tint 做表面</b>、<b>base 做图形</b>、
+            <b>deep 做文字与边界</b>。玫红只来自心形，是情感重音，不承担正文。
+            下方每个色块可点击复制色值。
+          </p>
+
+          <div class="hue-grid">
+            <article class="hue">
+              <div class="hue-bars">
+                <button class="hue-bar bg-mint-t" data-copy="#EAF6EF" type="button">
+                  <span class="hue-role">表面 tint</span><span class="hue-hex">#EAF6EF</span>
+                </button>
+                <button class="hue-bar bg-mint" data-copy="#4FBFA6" type="button">
+                  <span class="hue-role">图形 base</span><span class="hue-hex">#4FBFA6</span>
+                </button>
+                <button class="hue-bar bg-mint-d" data-copy="#136A5A" type="button">
+                  <span class="hue-role">文字 deep</span><span class="hue-hex">#136A5A</span>
+                </button>
+              </div>
+              <div class="hue-body">
+                <h3>薄荷绿 · 主色</h3>
+                <p>
+                  来自字母 D。用于"进行中、已完成、被照顾到"的状态，以及主视觉大面积铺色。
+                  深色在纸面 6.49:1，可做正文与图标。
+                </p>
+                <div class="hue-tokens">
+                  <code>--dio-mint</code><code>--dio-mint-deep</code><code>--accent</code>
+                </div>
+              </div>
+            </article>
+
+            <article class="hue">
+              <div class="hue-bars">
+                <button class="hue-bar bg-coral-t" data-copy="#FDEFEA" type="button">
+                  <span class="hue-role">表面 tint</span><span class="hue-hex">#FDEFEA</span>
+                </button>
+                <button class="hue-bar bg-coral" data-copy="#F08B7E" type="button">
+                  <span class="hue-role">图形 base</span><span class="hue-hex">#F08B7E</span>
+                </button>
+                <button class="hue-bar bg-coral-d" data-copy="#A63C2E" type="button">
+                  <span class="hue-role">文字 deep</span><span class="hue-hex">#A63C2E</span>
+                </button>
+              </div>
+              <div class="hue-body">
+                <h3>珊瑚粉 · 亲和色</h3>
+                <p>
+                  来自字母 i。主按钮的唯一填充色，配墨色文字（6.33:1）。
+                  白字压在这个浅色上只有 2.41:1，任何尺寸都不允许。
+                </p>
+                <div class="hue-tokens">
+                  <code>--dio-coral</code><code>--dio-coral-deep</code><code>--primary</code>
+                </div>
+              </div>
+            </article>
+
+            <article class="hue">
+              <div class="hue-bars">
+                <button class="hue-bar bg-sky-t" data-copy="#F2F8F8" type="button">
+                  <span class="hue-role">表面 tint</span><span class="hue-hex">#F2F8F8</span>
+                </button>
+                <button class="hue-bar bg-sky" data-copy="#8FD2EE" type="button">
+                  <span class="hue-role">图形 base</span><span class="hue-hex">#8FD2EE</span>
+                </button>
+                <button class="hue-bar bg-sky-d" data-copy="#1A5C79" type="button">
+                  <span class="hue-role">文字 deep</span><span class="hue-hex">#1A5C79</span>
+                </button>
+              </div>
+              <div class="hue-body">
+                <h3>天蓝 · 安放色</h3>
+                <p>
+                  来自字母 o 与其中的云。承载"信息、等待、安静的内容"，
+                  也是品牌插图与 favicon 的底。深色 7.25:1。
+                </p>
+                <div class="hue-tokens">
+                  <code>--dio-sky</code><code>--dio-sky-deep</code><code>--calm</code>
+                </div>
+              </div>
+            </article>
+
+            <article class="hue">
+              <div class="hue-bars">
+                <button class="hue-bar bg-amber-t" data-copy="#FEF7E1" type="button">
+                  <span class="hue-role">表面 tint</span><span class="hue-hex">#FEF7E1</span>
+                </button>
+                <button class="hue-bar bg-amber" data-copy="#FBD24B" type="button">
+                  <span class="hue-role">图形 base</span><span class="hue-hex">#FBD24B</span>
+                </button>
+                <button class="hue-bar bg-amber-d" data-copy="#6E4C00" type="button">
+                  <span class="hue-role">文字 deep</span><span class="hue-hex">#6E4C00</span>
+                </button>
+              </div>
+              <div class="hue-body">
+                <h3>暖黄 · 点亮色</h3>
+                <p>
+                  来自字母 i 下方的圆点。只出现在"当前一步、待处理、提醒"上，面积不超过一屏的 5%。
+                  深色 7.66:1，可做提示文字。
+                </p>
+                <div class="hue-tokens">
+                  <code>--dio-amber</code><code>--dio-amber-deep</code><code>--warm</code>
+                </div>
+              </div>
+            </article>
+
+            <article class="hue">
+              <div class="hue-bars">
+                <button class="hue-bar bg-rose-t" data-copy="#FDEAEB" type="button">
+                  <span class="hue-role">表面 tint</span><span class="hue-hex">#FDEAEB</span>
+                </button>
+                <button class="hue-bar bg-rose" data-copy="#E63A72" type="button">
+                  <span class="hue-role">重音 base</span><span class="hue-hex">#E63A72</span>
+                </button>
+                <button class="hue-bar bg-rose-d" data-copy="#9C1240" type="button">
+                  <span class="hue-role">文字 deep</span><span class="hue-hex">#9C1240</span>
+                </button>
+              </div>
+              <div class="hue-body">
+                <h3>玫红 · 情感重音</h3>
+                <p>
+                  只来自心形。用于收藏、喜欢、纪念日这类"有情绪"的标记，
+                  面积控制在图标级别；做正文时 4.03:1 不合格，只能用 deep。
+                </p>
+                <div class="hue-tokens">
+                  <code>--dio-rose</code><code>--dio-rose-deep</code><code>--emotion</code>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <h3 style="margin-top: var(--sp-7)">语义角色</h3>
+          <p class="lead">
+            组件只准引用语义层，不直接写 <code class="mono">--dio-*</code>。下表对比度为
+            WCAG 2.1 公式实测值，背景为纸面 #FFFFFF（另有标注者除外）。
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">
+                语义色彩角色与实测对比度
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">角色</th>
+                  <th scope="col">Token</th>
+                  <th scope="col">值</th>
+                  <th scope="col">用途</th>
+                  <th scope="col">实测</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>正文</td>
+                  <td><code>--text</code></td>
+                  <td><span class="dot-color dot-ink900"></span><code>#2A2422</code></td>
+                  <td>段落、标题、表单值</td>
+                  <td class="ratio-cell">15.28:1</td>
+                </tr>
+                <tr>
+                  <td>次级文字</td>
+                  <td><code>--text-secondary</code></td>
+                  <td><span class="dot-color dot-ink700"></span><code>#4A423E</code></td>
+                  <td>说明、卡片正文</td>
+                  <td class="ratio-cell">9.81:1</td>
+                </tr>
+                <tr>
+                  <td>弱化文字</td>
+                  <td><code>--text-muted</code></td>
+                  <td><span class="dot-color dot-ink500"></span><code>#6B625C</code></td>
+                  <td>辅助说明、元信息、占位符</td>
+                  <td class="ratio-cell">5.95:1</td>
+                </tr>
+                <tr>
+                  <td>分隔线</td>
+                  <td><code>--line</code></td>
+                  <td><span class="dot-color dot-ink100"></span><code>#EDE5DA</code></td>
+                  <td>分区、表格行线（非控件边界）</td>
+                  <td class="ratio-cell warn">1.25:1 · 仅装饰</td>
+                </tr>
+                <tr>
+                  <td>控件边界</td>
+                  <td><code>--line-strong</code></td>
+                  <td><span class="dot-color dot-line-strong"></span><code>#8C8178</code></td>
+                  <td>输入框、未选中单选、可点击轮廓</td>
+                  <td class="ratio-cell">3.80:1</td>
+                </tr>
+                <tr>
+                  <td>主按钮底</td>
+                  <td><code>--primary</code></td>
+                  <td><span class="dot-color bg-coral"></span><code>#F08B7E</code></td>
+                  <td>主操作填充（配 --text 墨字）</td>
+                  <td class="ratio-cell">墨字 6.33:1</td>
+                </tr>
+                <tr>
+                  <td>焦点外环</td>
+                  <td><code>--focus-ring</code></td>
+                  <td><span class="dot-color bg-mint-d"></span><code>#136A5A</code></td>
+                  <td>键盘焦点、当前输入框</td>
+                  <td class="ratio-cell">6.49:1</td>
+                </tr>
+                <tr>
+                  <td>错误 / 危险</td>
+                  <td><code>--danger</code></td>
+                  <td><span class="dot-color bg-coral-d"></span><code>#A63C2E</code></td>
+                  <td>错误文字、危险按钮底</td>
+                  <td class="ratio-cell">6.35:1</td>
+                </tr>
+                <tr>
+                  <td>成功 / 进行中</td>
+                  <td><code>--success</code></td>
+                  <td><span class="dot-color bg-mint-d"></span><code>#136A5A</code></td>
+                  <td>完成提示、进度填充</td>
+                  <td class="ratio-cell">6.49:1</td>
+                </tr>
+                <tr>
+                  <td>提醒</td>
+                  <td><code>--warning</code></td>
+                  <td><span class="dot-color bg-amber-d"></span><code>#6E4C00</code></td>
+                  <td>待处理、时间提醒</td>
+                  <td class="ratio-cell">7.79:1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 style="margin-top: var(--sp-7)">禁止组合</h3>
+          <p class="lead">以下三种是这套色板最容易犯的错，都是实测不达标，不因"看起来还行"而放行。</p>
+          <div class="dont-grid">
+            <div class="dont">
+              <div class="dont-visual bg-mint" style="color: var(--dio-white)">白色文字 · 浅色底</div>
+              <div class="dont-note">
+                <b>白字压薄荷绿</b>
+                实测 2.25:1。浅色的明度太高，白字在任何字号都不合格；浅底一律配墨色文字。
+              </div>
+            </div>
+            <div class="dont">
+              <div class="dont-visual" style="background: var(--bg)">
+                <span class="dont-control">浅色 1px 描边</span>
+              </div>
+              <div class="dont-note">
+                <b>浅色做控件边界</b>
+                薄荷绿在纸面上只有 2.25:1，低于非文本 3:1。控件边界必须用 --line-strong（3.80:1）。
+              </div>
+            </div>
+            <div class="dont">
+              <div class="dont-visual" style="background: var(--surface); color: var(--dio-rose)">玫红做正文 12 字</div>
+              <div class="dont-note">
+                <b>玫红当文字色</b>
+                实测 4.03:1，未达 4.5:1。玫红只做心形、收藏点这类图形，文字用 --emotion-deep。
+              </div>
+            </div>
+          </div>
+
+          <h3 style="margin-top: var(--sp-7)">对比度自测</h3>
+          <p class="lead">
+            改两个色值即时算比值。判定标准：正文 4.5:1、大字（≥24px 或 ≥19px 加粗）3:1、
+            非文本图形 3:1。
+          </p>
+          <div class="checker">
+            <div class="checker-controls">
+              <label class="checker-field">
+                文字色
+                <input id="fg-color" type="color" value="#2A2422" />
+              </label>
+              <label class="checker-field">
+                背景色
+                <input id="bg-color" type="color" value="#FFFFFF" />
+              </label>
+              <div class="checker-preview" id="contrast-preview">
+                陪伴不是一直说话，是知道什么时候在。
+              </div>
+            </div>
+            <div class="checker-readout" aria-live="polite">
+              <span class="checker-ratio" id="contrast-ratio">15.04 : 1</span>
+              <span class="badge badge-pass" id="badge-aa">AA 正文 通过</span>
+              <span class="badge badge-pass" id="badge-aaa">AAA 正文 通过</span>
+              <span class="badge badge-pass" id="badge-ui">非文本 通过</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 03 字体 ============ -->
+      <section class="section" id="type" aria-labelledby="type-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">03</span>
+            <h2 id="type-title">字体与排版</h2>
+            <span class="sec-rule" aria-hidden="true"></span>
+          </div>
+          <p class="lead">
+            全部使用系统字体，不发起任何外部字库请求：中文优先 PingFang、HarmonyOS Sans、MiSans、Noto Sans SC，
+            Windows 回落微软雅黑。品牌个性由标志、颜色和形状承担，不靠特殊字体；
+            这也意味着任何设备打开都不会出现字体闪烁或缺失。
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">角色</th>
+                  <th scope="col">Token</th>
+                  <th scope="col">字体栈</th>
+                  <th scope="col">用途与许可</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>显示 / 标题</td>
+                  <td><code>--font-display</code></td>
+                  <td>系统圆润优先（ui-rounded 回落）</td>
+                  <td>h1、h2、标志旁字；系统字体，无许可成本</td>
+                </tr>
+                <tr>
+                  <td>正文 / 界面</td>
+                  <td><code>--font-sans</code></td>
+                  <td>PingFang SC → HarmonyOS Sans → MiSans → Noto Sans SC → 微软雅黑</td>
+                  <td>正文、控件、表格；中文覆盖率优先</td>
+                </tr>
+                <tr>
+                  <td>等宽</td>
+                  <td><code>--font-mono</code></td>
+                  <td>SF Mono → Cascadia Mono → JetBrains Mono → Consolas</td>
+                  <td>色值、token、代码、版本号；功能性例外</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="specimen-list">
+            <div class="specimen">
+              <div class="specimen-meta"><b>Display</b>56 / 64 · 700<br />首屏大标题</div>
+              <p class="sp-display">D.I.O 视觉系统</p>
+            </div>
+            <div class="specimen">
+              <div class="specimen-meta"><b>H1</b>40 / 48 · 700<br />页面主标题</div>
+              <p class="sp-h1">先了解日常表现</p>
+            </div>
+            <div class="specimen">
+              <div class="specimen-meta"><b>H2</b>28 / 38 · 700<br />章节标题</div>
+              <p class="sp-h2">选择填写身份</p>
+            </div>
+            <div class="specimen">
+              <div class="specimen-meta"><b>H3</b>20 / 30 · 700<br />卡片标题</div>
+              <p class="sp-h3">可以从一件小事开始</p>
+            </div>
+            <div class="specimen">
+              <div class="specimen-meta"><b>Body</b>16 / 26 · 400<br />正文，行宽 ≤68ch</div>
+              <p class="sp-body">
+                可以从一个熟悉的场景开始，例如课堂、工作或家务。记下实际发生的事、出现频率，以及它是否影响了日常安排。
+              </p>
+            </div>
+            <div class="specimen">
+              <div class="specimen-meta"><b>Small</b>14 / 22 · 400<br />控件与卡片说明</div>
+              <p class="sp-sm">按实际观察填写。不清楚时，可以选择「不确定」。</p>
+            </div>
+            <div class="specimen">
+              <div class="specimen-meta"><b>Caption</b>12 / 18 · 400<br />元信息与标注</div>
+              <p class="sp-caption">第 03 / 12 题 · 日常表现</p>
+            </div>
+          </div>
+
+          <div class="mixed-demo">
+            <p class="sp-body">
+              混排示例：D.I.O · 学龄儿童 <span class="num">6–12</span> 岁 · 进度 <span class="num">03 / 12</span>。
+            </p>
+            <p class="sp-sm">
+              数字统一使用 tabular-nums：<span class="num">08:05 · 12,340 · ¥48.00 · 78%</span>
+            </p>
+            <p class="quote-line">
+              规则：字距恒为 0；正文行宽 ≤68ch；标题最多两行，超出改短文案而不是缩字号；
+              中英之间不手动加空格；金额、时间、步数等对齐数据用等宽数字。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 布局 ============ -->
+      <section class="section" id="layout" aria-labelledby="layout-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">04</span>
+            <h2 id="layout-title">布局、间距与细节</h2>
+            <span class="sec-rule" aria-hidden="true"></span>
+          </div>
+          <p class="lead">
+            4px 基准的间距阶、12 栏栅格、三类容器宽度。同一组内的间距永远小于组与组之间的间距，
+            分区之间用 1px 实线或 tint 底，不叠卡片、不套框。
+          </p>
+
+          <div class="twocol">
+            <div class="card">
+              <h3>间距阶</h3>
+              <p>4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96。组件内用 4–16，组件间 16–24，区块间 48–96。</p>
+              <div style="margin-top: var(--sp-4)">
+                <div class="scale-row"><span>4</span><i class="scale-bar" style="width: 4%"></i><span>--sp-1</span></div>
+                <div class="scale-row"><span>8</span><i class="scale-bar" style="width: 8%"></i><span>--sp-2</span></div>
+                <div class="scale-row"><span>12</span><i class="scale-bar" style="width: 12%"></i><span>--sp-3</span></div>
+                <div class="scale-row"><span>16</span><i class="scale-bar" style="width: 16%"></i><span>--sp-4</span></div>
+                <div class="scale-row"><span>24</span><i class="scale-bar" style="width: 24%"></i><span>--sp-5</span></div>
+                <div class="scale-row"><span>32</span><i class="scale-bar" style="width: 32%"></i><span>--sp-6</span></div>
+                <div class="scale-row"><span>48</span><i class="scale-bar" style="width: 48%"></i><span>--sp-7</span></div>
+                <div class="scale-row"><span>64</span><i class="scale-bar" style="width: 64%"></i><span>--sp-8</span></div>
+                <div class="scale-row"><span>96</span><i class="scale-bar" style="width: 96%"></i><span>--sp-9</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>12 栏栅格</h3>
+              <p>内容最大宽度 1120px，槽宽随视口收窄；正文列单独限宽 68ch，不跟随栅格拉满。</p>
+              <div class="grid-demo" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="cols-note">
+                <div><span>≥1440 视口</span><b>12 栏 · 槽 24 · 边距 40</b></div>
+                <div><span>1024</span><b>12 栏 · 槽 20 · 边距 32</b></div>
+                <div><span>768</span><b>8 栏 · 槽 16 · 边距 24</b></div>
+                <div><span>375</span><b>4 栏 · 槽 16 · 边距 20</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-box">
+              <h3 style="font-size: 14px">圆角</h3>
+              <div class="radius-demo" aria-hidden="true">
+                <span style="border-radius: 8px"></span>
+                <span style="border-radius: 12px"></span>
+                <span style="border-radius: 18px"></span>
+                <span style="border-radius: 22px"></span>
+                <span style="border-radius: 32px"></span>
+                <span style="border-radius: 999px"></span>
+              </div>
+              <p class="cap">8 标签 · 12 小控件 · 18 输入框 · 22 卡片 · 32 大容器 · full 按钮</p>
+            </div>
+            <div class="detail-box">
+              <h3 style="font-size: 14px">阴影</h3>
+              <div class="shadow-demo" aria-hidden="true">
+                <span style="box-shadow: var(--shadow-1)"></span>
+                <span style="box-shadow: var(--shadow-2)"></span>
+                <span style="box-shadow: var(--shadow-3)"></span>
+              </div>
+              <p class="cap">1 卡片 · 2 悬停/吸顶 · 3 弹层与 toast。阴影色相偏暖，不用纯黑。</p>
+            </div>
+            <div class="detail-box">
+              <h3 style="font-size: 14px">尺寸底线</h3>
+              <div class="cols-note">
+                <div><span>触控目标</span><b>≥ 44 × 44</b></div>
+                <div><span>正文最小字号</span><b>14px（次要）/ 16px（正文）</b></div>
+                <div><span>图标网格</span><b>24px，线宽 1.75</b></div>
+                <div><span>容器宽度</span><b>1120 / 960 / 680</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 05 组件 ============ -->
+      <section class="section" id="components" aria-labelledby="comp-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">05</span>
+            <h2 id="comp-title">组件与状态</h2>
+            <span class="sec-rule" aria-hidden="true"></span>
+          </div>
+          <p class="lead">
+            每个控件都要有：默认、悬停、按下、焦点、禁用，以及适用时的加载、成功、错误。
+            状态不只靠颜色，同时改文字、图标或形状——色觉差异和强光下才不会丢失信息。
+          </p>
+
+          <div class="demo-frame">
+            <p class="frame-label">按钮 · 变体与尺寸</p>
+            <div class="demo-row">
+              <button class="btn btn-primary" type="button">开始测试</button>
+              <button class="btn btn-accent" type="button">查看资源</button>
+              <button class="btn btn-secondary" type="button">返回上一题</button>
+              <button class="btn btn-ghost" type="button">跳过</button>
+              <button class="btn btn-danger" type="button">删除记录</button>
+              <button class="btn btn-primary" type="button" disabled>不可用</button>
+            </div>
+            <div class="demo-row">
+              <button class="btn btn-primary btn-lg" type="button">大号 · 52</button>
+              <button class="btn btn-primary" type="button">默认 · 44</button>
+              <button class="btn btn-primary btn-sm" type="button">紧凑 · 44</button>
+              <button class="btn btn-secondary" id="btn-demo" type="button" aria-live="polite">
+                <span class="btn-text">演示：加载与成功</span>
+              </button>
+              <button class="btn btn-secondary" id="toast-demo" type="button">演示：轻提示</button>
+            </div>
+            <p class="state-note">
+              主按钮为珊瑚粉实心 + 墨色文字（6.33:1）；按下时反转为深珊瑚 + 纸面色（6.35:1）。
+              所有按钮最小高度 44px，紧凑尺寸靠减小内边距实现，不缩小点击区。
+              焦点为 2px 薄荷深色外环 + 2px 偏移（6.49:1），键盘可见。
+            </p>
+          </div>
+
+          <div class="demo-frame">
+            <p class="frame-label">输入 · 默认 / 填写 / 错误 / 禁用</p>
+            <div class="field-grid">
+              <div class="field">
+                <label class="field-label" for="in-1">记录一个场景</label>
+                <input class="input" id="in-1" type="text" placeholder="例如：写作业时忘记做到哪一步" />
+                <span class="field-hint">一句话即可，写下你观察到的情况。</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="in-2">填写身份</label>
+                <input class="input" id="in-2" type="text" value="家长" />
+                <span class="field-hint">这是填写者的身份。</span>
+              </div>
+              <div class="field field-error">
+                <label class="field-label" for="in-3">被观察者年龄</label>
+                <input class="input" id="in-3" type="text" value="0" aria-invalid="true" aria-describedby="in-3-err" />
+                <span class="field-hint" id="in-3-err">请填写符合当前分区的年龄。</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="in-4">当前分区</label>
+                <input class="input" id="in-4" type="text" value="幼儿" disabled />
+                <span class="field-hint">在当前表单内固定。</span>
+              </div>
+            </div>
+            <p class="state-note">
+              输入框高 48px、圆角 18px，边界用 --line-strong（3.80:1）。错误态同时改边界色、底纹、
+              文字与提示语，并带 aria-invalid，不只靠红色。
+            </p>
+          </div>
+
+          <div class="demo-frame">
+            <p class="frame-label">卡片 · 三种表面</p>
+            <div class="sample-cards">
+              <div class="sample-card sc-mint">
+                <p class="sc-kicker">了解表现</p>
+                <p class="sc-title">从学习场景开始</p>
+                <p class="sc-line">先观察任务是否容易中断。</p>
+              </div>
+              <div class="sample-card sc-coral">
+                <p class="sc-kicker">初步测试</p>
+                <p class="sc-title">选择填写身份</p>
+                <p class="sc-line">按自己的体验或实际观察填写。</p>
+              </div>
+              <div class="sample-card sc-sky">
+                <p class="sc-kicker">更多帮助</p>
+                <p class="sc-title">整理沟通要点</p>
+                <p class="sc-line">从一个具体的日常例子说起。</p>
+              </div>
+            </div>
+            <p class="state-note">
+              浅色卡可以通篇用 deep 色文字（最低 5.55:1）。卡片圆角 22px，内部 16–24px 间距，
+              只在需要与背景分离时加 1px 边框，阴影保持一级。
+            </p>
+          </div>
+
+          <div class="demo-frame">
+            <p class="frame-label">标签与开关</p>
+            <div class="demo-row">
+              <span class="chip chip-on">已开启</span>
+              <span class="chip">大字模式</span>
+              <span class="chip">家长观察</span>
+              <span class="chip">学龄儿童 6–12 岁</span>
+            </div>
+            <div class="demo-row">
+              <label class="switch">
+                <input type="checkbox" checked />
+                <span class="switch-track" aria-hidden="true"></span>
+                使用大字显示
+              </label>
+              <label class="switch">
+                <input type="checkbox" />
+                <span class="switch-track" aria-hidden="true"></span>
+                播放练习提示音
+              </label>
+            </div>
+            <p class="state-note">
+              开关轨道 48×28，整体点击区 44px 高；开启态用薄荷深色实心，不靠位置单独表达状态，
+              文字标签始终可见。
+            </p>
+          </div>
+
+          <div class="demo-frame">
+            <p class="frame-label">提示 · 四种语义</p>
+            <div class="alerts">
+              <div class="alert alert-success">
+                <span class="alert-icon" aria-hidden="true">✓</span>
+                <div>
+                  <h4>已复制结果</h4>
+                  <p>可以粘贴到笔记中，留作后续沟通参考。</p>
+                </div>
+              </div>
+              <div class="alert alert-info">
+                <span class="alert-icon" aria-hidden="true">i</span>
+                <div>
+                  <h4>填写前</h4>
+                  <p>请回想近 6 个月的典型情况。</p>
+                </div>
+              </div>
+              <div class="alert alert-warning">
+                <span class="alert-icon" aria-hidden="true">!</span>
+                <div>
+                  <h4>还有一题未填</h4>
+                  <p>请选择一个选项，再继续下一题。</p>
+                </div>
+              </div>
+              <div class="alert alert-danger">
+                <span class="alert-icon" aria-hidden="true">×</span>
+                <div>
+                  <h4>未能复制</h4>
+                  <p>请选中结果摘要后手动复制。</p>
+                </div>
+              </div>
+            </div>
+            <p class="state-note">
+              提示条左侧 4px 实心竖条 + 图标 + 标题三层表达语义；文字始终给出下一步动作，
+              不只报告"出错了"。
+            </p>
+          </div>
+
+          <div class="demo-frame">
+            <p class="frame-label">品牌母题 · 虚线步骤条</p>
+            <div class="stepper">
+              <div class="step done">
+                <span class="step-dot" aria-hidden="true">1</span>
+                <span class="step-label">选择年龄</span>
+                <span class="step-state">完成</span>
+              </div>
+              <div class="step done">
+                <span class="step-dot" aria-hidden="true">2</span>
+                <span class="step-label">选择身份</span>
+                <span class="step-state">完成</span>
+              </div>
+              <div class="step current">
+                <span class="step-dot" aria-hidden="true">3</span>
+                <span class="step-label">完成答题</span>
+                <span class="step-state">当前</span>
+              </div>
+              <div class="step">
+                <span class="step-dot" aria-hidden="true">4</span>
+                <span class="step-label">查看建议</span>
+                <span class="step-state">待开始</span>
+              </div>
+            </div>
+            <p class="state-note">
+              虚线是标志里的路径，只在这里出现：已走过的段用深薄荷，未走过的段用浅薄荷，
+              当前节点用暖黄。节点用数字而非纯色点，色觉差异下仍可读。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 标志 ============ -->
+      <section class="section" id="logo" aria-labelledby="logo-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">06</span>
+            <h2 id="logo-title">标志与母题</h2>
+            <span class="sec-rule" aria-hidden="true"></span>
+          </div>
+          <p class="lead">
+            品牌名称在标题、正文和替代文本中统一写作 <b>D.I.O</b>。
+            手绘字标使用原始文件并等比缩放。单色或深底场景使用品牌方提供的正式版本。
+          </p>
+
+          <div class="logo-rules">
+            <div class="clearspace">
+              <span class="safe" aria-hidden="true"></span>
+              <span class="safe-x safe-x-top" aria-hidden="true">安全区 1X</span>
+              <img src="assets/dio-logo.jpg" alt="D.I.O 主标志" width="220" height="220" />
+              <span class="safe-x safe-x-bottom" aria-hidden="true">X = 心形宽度</span>
+            </div>
+            <div class="card">
+              <h3>使用参数</h3>
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th scope="col">项目</th>
+                    <th scope="col">规定</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>安全区</td>
+                    <td>≥ 1X（X = 心形宽度）</td>
+                  </tr>
+                  <tr>
+                    <td>屏幕最小宽度</td>
+                    <td>96px</td>
+                  </tr>
+                  <tr>
+                    <td>印刷最小宽度</td>
+                    <td>22mm</td>
+                  </tr>
+                  <tr>
+                    <td>允许背景</td>
+                    <td>#FFFFFF（页面底色即纯白）</td>
+                  </tr>
+                  <tr>
+                    <td>原始文件</td>
+                    <td>dio-logo.jpg · 640×640</td>
+                  </tr>
+                  <tr>
+                    <td>深底使用</td>
+                    <td>需反白版（尚未提供）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="derived-mark">
+            <img src="assets/favicon.svg" alt="D.I.O 派生图标：天蓝圆底内的白色云朵" width="48" height="48" />
+            <div>
+              <h3 style="font-size: 14px">派生图标 · 云朵圆标</h3>
+              <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px">
+                从字母 o 里的云提取，仅用于 favicon、通知图标和 App 图标。
+                它不替代主标志，也不单独出现在对外物料上。
+              </p>
+            </div>
+          </div>
+
+          <h3 style="margin-top: var(--sp-7)">禁止用法</h3>
+          <div class="misuse-grid">
+            <figure class="misuse">
+              <div class="misuse-visual stretch"><img src="assets/dio-logo.jpg" alt="错误示例：横向拉伸的标志" /></div>
+              <figcaption><b>×</b>拉伸或压扁，改变比例</figcaption>
+            </figure>
+            <figure class="misuse">
+              <div class="misuse-visual recolor"><img src="assets/dio-logo.jpg" alt="错误示例：去色后的标志" /></div>
+              <figcaption><b>×</b>自行去色或改色相</figcaption>
+            </figure>
+            <figure class="misuse">
+              <div class="misuse-visual outline"><img src="assets/dio-logo.jpg" alt="错误示例：加描边的标志" /></div>
+              <figcaption><b>×</b>加描边、投影或外发光</figcaption>
+            </figure>
+            <figure class="misuse">
+              <div class="misuse-visual rotate"><img src="assets/dio-logo.jpg" alt="错误示例：旋转后的标志" /></div>
+              <figcaption><b>×</b>旋转、倾斜、重排字母</figcaption>
+            </figure>
+          </div>
+          <p class="state-note">
+            以上四种是实际最容易出现的破坏方式。判断标准很简单：如果这个版本无法从原始文件等比还原，
+            它就是错的。
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ 07 动效 ============ -->
+      <section class="section" id="motion" aria-labelledby="motion-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">07</span>
+            <h2 id="motion-title">动效</h2>
+            <span class="sec-rule" aria-hidden="true"></span>
+          </div>
+          <p class="lead">
+            动效只做三件事：确认操作、说明位置变化、提示正在处理。不做装饰性循环动画，
+            所有动画在系统开启"减少动态效果"时降为瞬时切换。
+          </p>
+
+          <div class="table-wrap">
+            <table class="motion-table">
+              <thead>
+                <tr>
+                  <th scope="col">Token</th>
+                  <th scope="col">值</th>
+                  <th scope="col">用在哪</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>--dur-fast</td>
+                  <td>120ms</td>
+                  <td>按下、悬停、焦点出现</td>
+                </tr>
+                <tr>
+                  <td>--dur</td>
+                  <td>200ms</td>
+                  <td>状态切换、颜色过渡、展开</td>
+                </tr>
+                <tr>
+                  <td>--dur-slow</td>
+                  <td>320ms</td>
+                  <td>入场、位置移动、页面切换</td>
+                </tr>
+                <tr>
+                  <td>--ease</td>
+                  <td>cubic-bezier(.22,.8,.32,1)</td>
+                  <td>默认曲线：快出慢收</td>
+                </tr>
+                <tr>
+                  <td>--ease-soft</td>
+                  <td>cubic-bezier(.34,1.26,.64,1)</td>
+                  <td>仅用于出现与弹入，回弹不超过 1 次</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="motion-demo">
+            <div class="motion-track">
+              <span class="mt-label">--dur-fast</span>
+              <div class="track"><span class="ball" id="ball-fast"></span></div>
+              <span class="mt-label">120ms</span>
+            </div>
+            <div class="motion-track">
+              <span class="mt-label">--dur</span>
+              <div class="track"><span class="ball" id="ball-base"></span></div>
+              <span class="mt-label">200ms</span>
+            </div>
+            <div class="motion-track">
+              <span class="mt-label">--dur-slow</span>
+              <div class="track"><span class="ball" id="ball-slow"></span></div>
+              <span class="mt-label">320ms</span>
+            </div>
+            <div class="demo-row">
+              <button class="btn btn-secondary btn-sm" id="motion-replay" type="button">重播</button>
+              <span class="state-note" style="margin: 0">
+                三条轨道同时出发，只差时长与曲线：短交互用 fast，不要把 320ms 用在按下反馈上。
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 08 交付 ============ -->
+      <section class="section" id="deliver" aria-labelledby="deliver-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">08</span>
+            <h2 id="deliver-title">交付与检查</h2>
+            <span class="sec-rule" aria-hidden="true"></span>
+          </div>
+          <p class="lead">
+            tokens.css 提供基础色板、字阶和组件变量。网站在此基础上定义年龄主题和暗色对应值。
+            新组件应引用语义变量，完整的网站用法见 DESIGN.md。
+          </p>
+
+          <div class="deliver">
+            <div class="dl-card">
+              <h3>tokens.css</h3>
+              <p>全部颜色、字阶、间距、圆角、阴影、动效与断点。直接 link 或在现有样式表里 @import。</p>
+              <a class="btn btn-secondary btn-sm" href="tokens.css" download>下载 tokens.css</a>
+            </div>
+            <div class="dl-card">
+              <h3>DESIGN.md</h3>
+              <p>完整规范：品牌、网站用法、色板、字体、布局、组件状态和验收要求。</p>
+              <a class="btn btn-secondary btn-sm" href="DESIGN.md" download>下载 DESIGN.md</a>
+            </div>
+            <div class="dl-card">
+              <h3>接入一段</h3>
+              <p>任何新页面从这三行开始，之后只引用语义变量（--text / --primary / --surface）。</p>
+              <div class="code">
+                <span class="cm">&lt;!-- 1. 引入 --&gt;</span><br />
+                <span class="key">@import</span> <span class="val">"tokens.css"</span>;<br />
+                <span class="cm">/* 2. 只用语义层 */</span><br />
+                <span class="key">.card</span> { background: <span class="val">var(--surface)</span>; }
+              </div>
+            </div>
+          </div>
+
+          <h3 style="margin-top: var(--sp-7)">验收清单</h3>
+          <div class="checklist">
+            <div class="check-item">
+              <span class="ok" aria-hidden="true">✓</span>
+              <span>正文与次要文字对比度实测 15.28:1 / 5.95:1，均高于 4.5:1。</span>
+            </div>
+            <div class="check-item">
+              <span class="ok" aria-hidden="true">✓</span>
+              <span>四种浅色禁止承载白字（实测 1.46–2.41:1），浅底一律配墨色文字。</span>
+            </div>
+            <div class="check-item">
+              <span class="ok" aria-hidden="true">✓</span>
+              <span>控件边界 3.80:1、焦点外环 6.49:1，键盘 Tab 全程可见焦点。</span>
+            </div>
+            <div class="check-item">
+              <span class="ok" aria-hidden="true">✓</span>
+              <span>所有可点击元素最小 44×44，紧凑按钮靠内边距收缩而非缩小点击区。</span>
+            </div>
+            <div class="check-item">
+              <span class="ok" aria-hidden="true">✓</span>
+              <span>1440px 与 390px 两档渲染检查完成（Chromium 内核）；滚动、锚点、复制、演示按钮可用。</span>
+            </div>
+            <div class="check-item">
+              <span class="ok todo" aria-hidden="true">!</span>
+              <span>正式反白标志待提供，Safari / Firefox 实机尚未复核。</span>
+            </div>
+            <div class="check-item">
+              <span class="ok todo" aria-hidden="true">!</span>
+              <span>未完成：高对比模式、200% 缩放下的排版复核，建议上线前补一次。</span>
+            </div>
+          </div>
+
+          <h3 style="margin-top: var(--sp-7)">版本记录</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">版本</th>
+                  <th scope="col">日期</th>
+                  <th scope="col">变更</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>v1.1</td>
+                  <td>2026-11-29</td>
+                  <td>补充网站页首、年龄主题、暗色和测试流程，组件示例更新为站内场景。</td>
+                </tr>
+                <tr>
+                  <td>v1.0</td>
+                  <td>2026-11-06</td>
+                  <td>首版：五色三级色板、墨色阶、七级字阶、组件与状态、标志安全区、动效 token。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap foot-inner">
+        <div class="foot-brand">
+          <img src="assets/favicon.svg" alt="" width="24" height="24" style="border-radius: 999px" />
+          <span>D.I.O 视觉系统 v1.1</span>
+        </div>
+        <span>标志与品牌资产版权归品牌方所有 · 本页独立于 ssevn 游戏站，不共用样式与脚本</span>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span class="toast-dot" aria-hidden="true"></span>
+      <span id="toast-text">已复制</span>
+    </div>
+
+    <script src="app.js?v=20261129X" defer></script>
+  </body>
+</html>

@@ -16,7 +16,7 @@ from fastapi import Body, Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, delete, func, select
@@ -83,6 +83,7 @@ from .services import (
     ensure_default_admin,
     ensure_demo_seed_if_enabled,
     export_records_csv,
+    get_version_breakdown,
     purge_expired_records,
     record_audit_log,
     serialize_feedback_record,
@@ -93,6 +94,7 @@ from .services import (
 )
 
 load_dotenv()
+FRONTEND_ROOT = Path(__file__).resolve().parent.parent.parent / "frontend"
 
 OPENAPI_TAGS = [
     {
@@ -328,11 +330,14 @@ def health_check(session: Session = Depends(get_session)):
     catalog_total = session.exec(select(func.count()).select_from(CatalogItem)).one()
     audit_count = session.exec(select(func.count()).select_from(AuditLog)).one()
     catalog_counts = get_catalog_summary(session)["counts"]
+    noise_dir = FRONTEND_ROOT / "workbench" / "dio-home-demo-v1.2" / "assets" / "noise"
+    noise_tracks = len(list(noise_dir.glob("*.mp3"))) if noise_dir.is_dir() else 0
     return {
         "ok": True,
         "service": "dio-v1.2-backend",
-        "version": "1.2.3",
+        "version": "1.2.4",
         "appVersion": "v1.2",
+        "supportedAppVersions": ["v1.2", "v1.1"],
         "database": {
             "dialect": get_db_dialect_name(session.get_bind()),
             "latencyMs": latency_ms,
@@ -348,8 +353,78 @@ def health_check(session: Session = Depends(get_session)):
             "catalogItems": catalog_total,
             "auditLogs": audit_count,
         },
+        "versionCounts": get_version_breakdown(session),
         "catalog": catalog_counts,
+        "assets": {
+            "brownNoiseTracks": noise_tracks,
+            "designSystemMounted": (FRONTEND_ROOT / "dio" / "ui" / "index.html").is_file(),
+            "v11ArchiveMounted": (FRONTEND_ROOT / "workbench" / "dio-home-demo-v1.1" / "index.html").is_file(),
+        },
         "serverTimeUtc": utc_now().isoformat().replace("+00:00", "Z"),
+    }
+
+
+@app.get(
+    "/api/workbench/config",
+    tags=["1. 系统观测与健康检查"],
+    summary="工作台多版本导航配置（兼容前端工作台入口）",
+    description="返回 D.I.O Lab 当前版（v1.2）、历史归档版（v1.1）、视觉设计系统（/dio/ui/）与 API 文档中心的结构化导航配置。",
+)
+def workbench_config(session: Session = Depends(get_session)):
+    return {
+        "ok": True,
+        "service": "dio-v1.2-backend",
+        "version": "1.2.4",
+        "projects": [
+            {
+                "id": "dio-v1.2",
+                "group": "D.I.O 当前版 (v1.2)",
+                "name": "D.I.O 网页 · v1.2",
+                "url": "/workbench/dio-home-demo-v1.2/",
+                "appVersion": "v1.2",
+                "status": "current",
+            },
+            {
+                "id": "dio-v1.2-collect",
+                "group": "D.I.O 当前版 (v1.2)",
+                "name": "D.I.O 数据管理与动态资源后台 · v1.2",
+                "url": "/workbench/dio-home-demo-v1.2/collect.html",
+                "appVersion": "v1.2",
+                "status": "admin",
+            },
+            {
+                "id": "dio-ui",
+                "group": "D.I.O 当前版 (v1.2)",
+                "name": "D.I.O 设计系统 (v1.1 UI Tokens)",
+                "url": "/dio/ui/",
+                "status": "design_system",
+            },
+            {
+                "id": "dio-v1.1",
+                "group": "D.I.O 版本归档 (v1.1)",
+                "name": "D.I.O 网页 · v1.1（历史归档）",
+                "url": "/workbench/dio-home-demo-v1.1/",
+                "appVersion": "v1.1",
+                "status": "archive",
+            },
+            {
+                "id": "dio-v1.1-collect",
+                "group": "D.I.O 版本归档 (v1.1)",
+                "name": "D.I.O 数据管理 · v1.1",
+                "url": "/workbench/dio-home-demo-v1.1/collect.html",
+                "appVersion": "v1.1",
+                "status": "archive_admin",
+            },
+            {
+                "id": "dio-api-docs",
+                "group": "开发者与接口文档",
+                "name": "Swagger 调试台 & Scalar 文档",
+                "url": "/docs",
+                "referenceUrl": "/reference",
+                "status": "docs",
+            },
+        ],
+        "versionCounts": get_version_breakdown(session),
     }
 
 
@@ -713,9 +788,14 @@ def admin_list_records(
 ):
     purge_expired_records(session)
 
-    tests = session.exec(select(TestSubmission).where(TestSubmission.app_version == appVersion)).all()
-    games = session.exec(select(GameRecord).where(GameRecord.app_version == appVersion)).all()
-    feedbacks = session.exec(select(FeedbackMessage).where(FeedbackMessage.app_version == appVersion)).all()
+    if appVersion.lower() == "all":
+        tests = session.exec(select(TestSubmission)).all()
+        games = session.exec(select(GameRecord)).all()
+        feedbacks = session.exec(select(FeedbackMessage)).all()
+    else:
+        tests = session.exec(select(TestSubmission).where(TestSubmission.app_version == appVersion)).all()
+        games = session.exec(select(GameRecord).where(GameRecord.app_version == appVersion)).all()
+        feedbacks = session.exec(select(FeedbackMessage).where(FeedbackMessage.app_version == appVersion)).all()
 
     merged = (
         [serialize_test_record(r) for r in tests]
@@ -871,10 +951,27 @@ def admin_export_dataset(
             headers={"Content-Disposition": f'attachment; filename="dio_{appVersion}_{scope}_{stamp}.csv"'},
         )
 
-    tests = session.exec(select(TestSubmission).where(TestSubmission.app_version == appVersion)).all() if scope in ("all", "test") else []
-    games = session.exec(select(GameRecord).where(GameRecord.app_version == appVersion)).all() if scope in ("all", "game") else []
-    feedbacks = session.exec(select(FeedbackMessage).where(FeedbackMessage.app_version == appVersion)).all() if scope in ("all", "feedback") else []
-    events = session.exec(select(InteractionEvent).where(InteractionEvent.app_version == appVersion)).all() if scope == "telemetry" else []
+    is_all = appVersion.lower() == "all"
+    tests = (
+        session.exec(select(TestSubmission) if is_all else select(TestSubmission).where(TestSubmission.app_version == appVersion)).all()
+        if scope in ("all", "test")
+        else []
+    )
+    games = (
+        session.exec(select(GameRecord) if is_all else select(GameRecord).where(GameRecord.app_version == appVersion)).all()
+        if scope in ("all", "game")
+        else []
+    )
+    feedbacks = (
+        session.exec(select(FeedbackMessage) if is_all else select(FeedbackMessage).where(FeedbackMessage.app_version == appVersion)).all()
+        if scope in ("all", "feedback")
+        else []
+    )
+    events = (
+        session.exec(select(InteractionEvent) if is_all else select(InteractionEvent).where(InteractionEvent.app_version == appVersion)).all()
+        if scope == "telemetry"
+        else []
+    )
     bundle = {
         "exportedAt": utc_now().isoformat().replace("+00:00", "Z"),
         "appVersion": appVersion,
@@ -1125,10 +1222,8 @@ def admin_catalog_unpublish(
 
 
 # =====================================================================
-# 6. 前端静态资源托管（/ 跳转至 v1.2 首页，/collect 跳转至管理后台）
+# 6. 前端静态资源托管（/ 跳转至 v1.2 首页，/collect 跳转至管理后台，/workbench 多版本入口）
 # =====================================================================
-
-FRONTEND_ROOT = Path(__file__).resolve().parent.parent.parent / "frontend"
 
 if FRONTEND_ROOT.is_dir():
     @app.get("/", include_in_schema=False)
@@ -1138,6 +1233,62 @@ if FRONTEND_ROOT.is_dir():
     @app.get("/collect", include_in_schema=False)
     def _collect_redirect():
         return RedirectResponse(url="/workbench/dio-home-demo-v1.2/collect.html")
+
+    @app.get("/workbench", include_in_schema=False)
+    @app.get("/workbench/", include_in_schema=False)
+    def _workbench_hub():
+        html = """<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>D.I.O Lab 多版本工作台入口</title>
+  <style>
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#faf8f4;color:#252321;padding:40px 20px}
+    .wrap{max-width:860px;margin:0 auto}
+    h1{margin:0 0 8px;font-size:28px}
+    p.sub{margin:0 0 28px;color:#655d56;line-height:1.7}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+    a.card{display:block;padding:20px;border-radius:16px;background:#fff;border:1px solid #e7e2d9;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+    a.card:hover{transform:translateY(-2px);border-color:#245b47}
+    .tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:#eaf4ef;color:#245b47;font-weight:600;margin-bottom:10px}
+    .tag.arch{background:#f1efea;color:#655d56}
+    h2{margin:0 0 6px;font-size:17px}
+    .desc{font-size:13.5px;color:#655d56;line-height:1.6}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>D.I.O Lab 全栈工作台</h1>
+    <p class="sub">前后端一体化部署入口 · 支持 v1.2 当前版、v1.1 历史归档版、视觉设计系统及 API 接口文档中心。</p>
+    <div class="grid">
+      <a class="card" href="/workbench/dio-home-demo-v1.2/index.html"><span class="tag">当前版 · v1.2</span><h2>D.I.O 官网主页</h2><div class="desc">四年龄段科普、12 题自测、5 款专注力小游戏、9 轨本地布朗噪音与动态资源中心。</div></a>
+      <a class="card" href="/workbench/dio-home-demo-v1.2/collect.html"><span class="tag">后台治理 · v1.2</span><h2>数据管理与资源 CMS</h2><div class="desc">多维科研大盘、资源文章在线编辑发布、反馈工单处理与 Excel 导出。</div></a>
+      <a class="card" href="/dio/ui/index.html"><span class="tag">Design System</span><h2>D.I.O 视觉规范</h2><div class="desc">全站色彩 Token、字体层级与组件规范文档（v1.1 设计系统）。</div></a>
+      <a class="card" href="/workbench/dio-home-demo-v1.1/index.html"><span class="tag arch">历史归档 · v1.1</span><h2>D.I.O 网页 · v1.1</h2><div class="desc">保留 v1.1 完整页面与独立数据版本隔离（支持共用本地布朗噪音音频）。</div></a>
+      <a class="card" href="/workbench/dio-home-demo-v1.1/collect.html"><span class="tag arch">历史后台 · v1.1</span><h2>D.I.O 数据管理 · v1.1</h2><div class="desc">查看归档在 v1.1 版本下的测试、游戏与反馈记录。</div></a>
+      <a class="card" href="/docs"><span class="tag arch">OpenAPI</span><h2>Swagger &amp; Scalar 文档</h2><div class="desc">在线调试全部 26+ REST API 接口与实时数据库探针。</div></a>
+    </div>
+  </div>
+</body>
+</html>"""
+        return HTMLResponse(content=html)
+
+    @app.get("/workbench/dio-home-demo-v1.1/assets/noise/{filename}", include_in_schema=False)
+    def _v11_shared_noise_audio(filename: str):
+        """Deduplicate 58MB of brown-noise MP3s by serving v1.1 audio from v1.2 local assets."""
+        clean = Path(filename).name
+        if clean != filename or not clean.lower().endswith(".mp3"):
+            raise DioApiError(404, "音频文件不存在")
+        noise_dir = (FRONTEND_ROOT / "workbench" / "dio-home-demo-v1.2" / "assets" / "noise").resolve()
+        target = (noise_dir / clean).resolve()
+        try:
+            target.relative_to(noise_dir)
+        except ValueError as exc:
+            raise DioApiError(403, "非法音频路径") from exc
+        if not target.is_file():
+            raise DioApiError(404, "音频文件不存在")
+        return FileResponse(path=str(target), media_type="audio/mpeg")
 
     if (FRONTEND_ROOT / "workbench").is_dir():
         app.mount("/workbench", StaticFiles(directory=str(FRONTEND_ROOT / "workbench"), html=True), name="v12-workbench")

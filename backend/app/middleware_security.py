@@ -79,6 +79,7 @@ Disallow: /docs
 Disallow: /reference
 Disallow: /openapi.json
 Disallow: /workbench/dio-home-demo-v1.2/collect.html
+Disallow: /workbench/dio-home-demo-v1.1/collect.html
 Allow: /workbench/dio-home-demo-v1.2/index.html
 """
 

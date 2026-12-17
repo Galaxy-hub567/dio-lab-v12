@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>首屏位置关系 · 示范调版页</title>
+<style>
+  :root{
+    --bg:#F7F5F1; --canvas:#FFFFFF; --ink:#2A2422; --mute:#7A716A;
+    --line:#E2DCD3; --accent:#E4533B; --accent-soft:#FDECE8;
+    --c1:#F2C230; --c2:#3FB39A; --c3:#E4715C; --c4:#5FB6D6;
+    --grid:rgba(42,36,34,.055);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"PingFang SC","HarmonyOS Sans SC","Noto Sans SC",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink);
+    display:grid; grid-template-columns:288px minmax(0,1fr);
+    font-size:13px; -webkit-font-smoothing:antialiased;
+  }
+  /* ---------- 左侧面板 ---------- */
+  aside{
+    border-right:1px solid var(--line); background:#FFF;
+    display:flex; flex-direction:column; min-height:0;
+  }
+  .side-head{padding:18px 18px 14px; border-bottom:1px solid var(--line)}
+  .side-head h1{margin:0 0 4px; font-size:14px; letter-spacing:.01em}
+  .side-head p{margin:0; font-size:11.5px; line-height:1.7; color:var(--mute)}
+  .side-body{padding:14px 18px; overflow:auto; flex:1; min-height:0}
+  .row{display:flex; gap:6px; margin-bottom:8px}
+  button{
+    flex:1; padding:7px 9px; border:1px solid var(--line); background:#FFF;
+    border-radius:8px; font:inherit; font-size:11.5px; cursor:pointer; color:var(--ink);
+    transition:.15s;
+  }
+  button:hover{background:#FAF8F5; border-color:#CFC7BC}
+  button.primary{background:var(--ink); color:#FFF; border-color:var(--ink)}
+  button.primary:hover{background:#000}
+  .grp{margin:16px 0 6px; font-size:10.5px; letter-spacing:.14em; color:var(--mute);
+       text-transform:uppercase; font-family:ui-monospace,monospace}
+  label.f{display:flex; align-items:center; gap:8px; margin-bottom:6px}
+  label.f span{width:44px; color:var(--mute); font-size:11px;
+                font-family:ui-monospace,monospace}
+  input[type=number]{
+    width:100%; padding:5px 7px; border:1px solid var(--line); border-radius:7px;
+    font:inherit; font-size:11.5px; font-family:ui-monospace,monospace; background:#FFF;
+  }
+  input[type=range]{width:100%}
+  .taglist{margin-top:6px}
+  .taglist div{display:flex; align-items:center; gap:7px; padding:4px 0;
+               font-size:11.5px; color:var(--mute)}
+  .dot{width:9px;height:9px;border-radius:2px;flex:0 0 auto}
+  .note{margin-top:14px; padding:10px 11px; background:#FAF8F5; border-radius:9px;
+        font-size:11px; line-height:1.75; color:var(--mute)}
+  .out{margin-top:10px; width:100%; height:96px; resize:vertical; padding:9px;
+       border:1px solid var(--line); border-radius:8px;
+       font-family:ui-monospace,monospace; font-size:10.5px; line-height:1.6;
+       color:#3A3330; background:#FCFBF9}
+  /* ---------- 右侧舞台 ---------- */
+  .stage{display:flex; flex-direction:column; min-width:0; min-height:0}
+  .bar{
+    display:flex; align-items:center; gap:12px; padding:10px 18px;
+    border-bottom:1px solid var(--line); background:#FFF; font-size:11.5px; color:var(--mute);
+    flex:0 0 auto;
+  }
+  .bar b{color:var(--ink); font-weight:600}
+  .bar .sp{flex:1}
+  .vp-label{font-family:ui-monospace,monospace; letter-spacing:.04em}
+  .scroll{overflow:auto; padding:26px; flex:1; min-height:0}
+  #canvas{
+    position:relative; width:1440px; height:1000px; margin:0 auto;
+    background:var(--canvas);
+    box-shadow:0 2px 34px rgba(60,48,40,.11);
+    border-radius:3px;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:40px 40px;
+    transform-origin:top left;
+  }
+  /* 顶栏占位 */
+  .hdr{
+    position:absolute; left:0; right:0; top:0; height:88px;
+    border-bottom:1px dashed #D6CEC4; display:flex; align-items:center;
+    padding:0 96px; gap:14px; color:#A79E95; font-size:11px;
+    font-family:ui-monospace,monospace; letter-spacing:.1em;
+  }
+  .hdr em{font-style:normal; color:#C9C1B8}
+  /* 方块 */
+  .blk{
+    position:absolute; border:1.5px solid var(--accent);
+    background:rgba(228,83,59,.045); border-radius:4px;
+    cursor:move; user-select:none; touch-action:none;
+  }
+  .blk[data-kind=brief]{border-color:#B9AFA4; background:rgba(120,110,100,.045)}
+  .blk.is-sel{border-color:var(--accent); box-shadow:0 0 0 3px rgba(228,83,59,.14)}
+  .blk[data-kind=brief].is-sel{border-color:var(--accent)}
+  .blk-tag{
+    position:absolute; left:-1.5px; top:-19px;
+    font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.08em;
+    padding:1px 6px; border-radius:3px 3px 0 0;
+    background:var(--accent); color:#FFF; white-space:nowrap;
+  }
+  .blk[data-kind=brief] .blk-tag{background:#8E8378}
+  .blk[data-kind=brief].is-sel .blk-tag{background:var(--accent)}
+  .blk-in{padding:8px 10px; height:100%; overflow:hidden;
+          font-size:10.5px; line-height:1.6; color:#9A9088;
+          font-family:ui-monospace,monospace}
+  .blk[data-kind=logo] .blk-in{display:flex; align-items:center; justify-content:center}
+  .blk[data-kind=logo] img{width:100%; height:100%; object-fit:contain; opacity:.92}
+  .blk[data-kind=intro] .blk-in{color:#8B8179}
+  .blk-in b{display:block; color:#7C736B; font-weight:600; margin-bottom:3px}
+  .handle{
+    position:absolute; right:-6px; bottom:-6px; width:12px; height:12px;
+    background:#FFF; border:1.5px solid var(--accent); border-radius:2px; cursor:nwse-resize;
+  }
+  .guide{position:absolute; background:#E4533B; opacity:.5; pointer-events:none; display:none}
+  .guide.v{width:1px; top:0; bottom:0}
+  .guide.h{height:1px; left:0; right:0}
+  .dim{position:absolute; inset:0; pointer-events:none; display:none}
+  .dim.on{display:block}
+  .measure{
+    position:absolute; pointer-events:none; display:none;
+    font-family:ui-monospace,monospace; font-size:10px; color:#E4533B;
+    background:#FFF; padding:1px 5px; border-radius:3px;
+    border:1px solid rgba(228,83,59,.4); white-space:nowrap;
+  }
+  @media (max-width:900px){
+    body{grid-template-columns:1fr}
+    aside{display:none}
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="side-head">
+    <h1>首屏位置关系 · 调版</h1>
+    <p>拖动彩色方框 = 移动；右下小方块 = 改尺寸。数字框可直接输入，箭头键微调（Shift 加速）。</p>
+  </div>
+
+  <div class="side-body">
+    <div class="grp">选中</div>
+    <div id="selName" style="font-family:ui-monospace,monospace;font-size:12px;margin-bottom:8px">— LOGO —</div>
+
+    <label class="f"><span>X</span><input id="px" type="number" step="1"></label>
+    <label class="f"><span>Y</span><input id="py" type="number" step="1"></label>
+    <label class="f"><span>W</span><input id="pw" type="number" step="1"></label>
+    <label class="f"><span>H</span><input id="ph" type="number" step="1"></label>
+
+    <div class="grp">对齐</div>
+    <div class="row">
+      <button data-al="left">左对齐 96</button>
+      <button data-al="center">水平居中</button>
+    </div>
+    <div class="row">
+      <button data-al="row">四框横排均分</button>
+      <button data-al="rowbottom">四框贴底</button>
+    </div>
+
+    <div class="grp">整体</div>
+    <div class="row">
+      <button data-al="hero">整块垂直居中</button>
+    </div>
+    <div class="row">
+      <button id="toggleImg">显示真实 logo</button>
+    </div>
+
+    <div class="grp">图层</div>
+    <div class="taglist">
+      <div><i class="dot" style="background:#E4533B"></i>A · LOGO</div>
+      <div><i class="dot" style="background:#E4533B"></i>B · 简介</div>
+      <div><i class="dot" style="background:#8E8378"></i>C1–C4 · 需求框</div>
+    </div>
+
+    <div class="grp">导出</div>
+    <div class="row">
+      <button id="copy" class="primary">复制坐标</button>
+      <button id="reset">复位</button>
+    </div>
+    <textarea class="out" id="out" readonly placeholder="点“复制坐标”后这里出现 JSON / CSS"></textarea>
+
+    <div class="note">
+      视口 <b>1440 × 1000</b>。页面实际为响应式：把 X/Y/W 当成设计参考值，我会换算成 <code>clamp()</code> / 百分比，移动端另出断点。
+    </div>
+  </div>
+</aside>
+
+<div class="stage">
+  <div class="bar">
+    <b>示范页</b>
+    <span class="vp-label">1440 × 1000</span>
+    <span class="sp"></span>
+    <span>方向键微调 · Shift 10px · Alt 关闭吸附</span>
+  </div>
+  <div class="scroll">
+    <div id="canvas">
+      <div class="hdr">顶栏区 <em>SITE HEAD · 88px</em></div>
+
+      <div class="blk" data-kind="logo" data-id="logo">
+        <span class="blk-tag">A · LOGO</span>
+        <div class="blk-in">logo</div>
+        <span class="handle"></span>
+      </div>
+
+      <div class="blk" data-kind="intro" data-id="intro">
+        <span class="blk-tag">B · 简介</span>
+        <div class="blk-in"><b>D.I.O Lab 发展 · 提升 · 优化</b>简介正文…</div>
+        <span class="handle"></span>
+      </div>
+
+      <div class="blk" data-kind="brief" data-id="b1">
+        <span class="blk-tag">C1 幼儿</span><div class="blk-in">需求框</div><span class="handle"></span>
+      </div>
+      <div class="blk" data-kind="brief" data-id="b2">
+        <span class="blk-tag">C2 青少年</span><div class="blk-in">需求框</div><span class="handle"></span>
+      </div>
+      <div class="blk" data-kind="brief" data-id="b3">
+        <span class="blk-tag">C3 成人</span><div class="blk-in">需求框</div><span class="handle"></span>
+      </div>
+      <div class="blk" data-kind="brief" data-id="b4">
+        <span class="blk-tag">C4 老年</span><div class="blk-in">需求框</div><span class="handle"></span>
+      </div>
+
+      <div class="guide v" id="gv"></div>
+      <div class="guide h" id="gh"></div>
+      <div class="measure" id="ms"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById('canvas');
+  var blocks = Array.prototype.slice.call(canvas.querySelectorAll('.blk'));
+  var DEFAULTS = {
+    logo:  { x: 120, y: 240, w: 376, h: 216 },
+    intro: { x: 552, y: 224, w: 624, h: 256 },
+    b1:    { x: 96,  y: 680, w: 306, h: 120 },
+    b2:    { x: 410, y: 680, w: 306, h: 120 },
+    b3:    { x: 724, y: 680, w: 306, h: 120 },
+    b4:    { x: 1038,y: 680, w: 306, h: 120 }
+  };
+  var MIN_W = 40, MIN_H = 28, GRID = 8;
+  var sel = 'logo';
+  var showImg = false;
+  var state = JSON.parse(JSON.stringify(DEFAULTS));
+
+  function el(id) { return canvas.querySelector('[data-id="' + id + '"]'); }
+
+  function apply() {
+    blocks.forEach(function (b) {
+      var s = state[b.dataset.id];
+      b.style.left = s.x + 'px';
+      b.style.top = s.y + 'px';
+      b.style.width = s.w + 'px';
+      b.style.height = s.h + 'px';
+      b.classList.toggle('is-sel', b.dataset.id === sel);
+    });
+    syncInputs();
+  }
+
+  function syncInputs() {
+    var s = state[sel];
+    ['px: x'.split(':')[0]].length; // noop
+    document.getElementById('px').value = Math.round(s.x);
+    document.getElementById('py').value = Math.round(s.y);
+    document.getElementById('pw').value = Math.round(s.w);
+    document.getElementById('ph').value = Math.round(s.h);
+    var names = { logo: 'A · LOGO', intro: 'B · 简介', b1: 'C1 · 幼儿需求框', b2: 'C2 · 青少年需求框', b3: 'C3 · 成人需求框', b4: 'C4 · 老年需求框' };
+    document.getElementById('selName').textContent = '— ' + names[sel] + ' —';
+  }
+
+  function select(id) { sel = id; apply(); }
+
+  blocks.forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) {
+      if (e.target.classList.contains('handle')) return;
+      select(b.dataset.id);
+      startDrag(e, b, 'move');
+    });
+    var h = b.querySelector('.handle');
+    h.addEventListener('pointerdown', function (e) {
+      select(b.dataset.id);
+      e.stopPropagation();
+      startDrag(e, b, 'size');
+    });
+  });
+
+  var drag = null;
+  function startDrag(e, b, mode) {
+    e.preventDefault();
+    var s = state[b.dataset.id];
+    drag = { id: b.dataset.id, mode: mode, sx: e.clientX, sy: e.clientY, ox: s.x, oy: s.y, ow: s.w, oh: s.h, scale: scaleFactor() };
+    b.setPointerCapture(e.pointerId);
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+  }
+  function scaleFactor() {
+    var w = canvas.getBoundingClientRect().width;
+    return w / 1440;
+  }
+  function snap(v, on) {
+    if (!on) return Math.round(v);
+    return Math.round(v / GRID) * GRID;
+  }
+  function onMove(e) {
+    if (!drag) return;
+    var sc = drag.scale || 1;
+    var dx = (e.clientX - drag.sx) / sc;
+    var dy = (e.clientY - drag.sy) / sc;
+    var noSnap = e.altKey;
+    var s = state[drag.id];
+    if (drag.mode === 'move') {
+      s.x = Math.max(-40, Math.min(1440 - 20, snap(drag.ox + dx, !noSnap)));
+      s.y = Math.max(70, Math.min(1000 - 20, snap(drag.oy + dy, !noSnap)));
+      alignHint(s);
+    } else {
+      s.w = Math.max(MIN_W, snap(drag.ow + dx, !noSnap));
+      s.h = Math.max(MIN_H, snap(drag.oh + dy, !noSnap));
+    }
+    apply();
+    var ms = document.getElementById('ms');
+    ms.style.display = 'block';
+    ms.style.left = (s.x + 6) + 'px';
+    ms.style.top = (s.y - 16) + 'px';
+    ms.textContent = Math.round(s.w) + ' × ' + Math.round(s.h);
+  }
+  function onUp() {
+    drag = null;
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    document.getElementById('gv').style.display = 'none';
+    document.getElementById('gh').style.display = 'none';
+    setTimeout(function () { document.getElementById('ms').style.display = 'none'; }, 550);
+  }
+  function alignHint(s) {
+    var gv = document.getElementById('gv'), gh = document.getElementById('gh');
+    var cx = s.x + s.w / 2;
+    if (Math.abs(cx - 720) < 6) { gv.style.display = 'block'; gv.style.left = '720px'; } else gv.style.display = 'none';
+    var cy = s.y + s.h / 2;
+    if (Math.abs(cy - 500) < 6) { gh.style.display = 'block'; gh.style.top = '500px'; } else gh.style.display = 'none';
+  }
+
+  ['px', 'py', 'pw', 'ph'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () {
+      var v = Number(this.value);
+      if (isNaN(v)) return;
+      var s = state[sel];
+      if (id === 'px') s.x = v;
+      if (id === 'py') s.y = v;
+      if (id === 'pw') s.w = Math.max(MIN_W, v);
+      if (id === 'ph') s.h = Math.max(MIN_H, v);
+      apply();
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (/input|textarea/i.test(e.target.tagName)) return;
+    var step = e.shiftKey ? 10 : 1;
+    var s = state[sel];
+    if (e.key === 'ArrowLeft') { s.x -= step; e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { s.x += step; e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { s.y -= step; e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { s.y += step; e.preventDefault(); }
+    else if (e.key === 'Tab') {
+      var ids = ['logo', 'intro', 'b1', 'b2', 'b3', 'b4'];
+      var i = ids.indexOf(sel);
+      select(ids[(i + (e.shiftKey ? ids.length - 1 : 1)) % ids.length]);
+      e.preventDefault();
+      return;
+    } else return;
+    apply();
+  });
+
+  document.querySelectorAll('[data-al]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var a = btn.dataset.al;
+      if (a === 'left') { state[sel].x = 96; }
+      if (a === 'center') { state[sel].x = Math.round(720 - state[sel].w / 2); }
+      if (a === 'row') {
+        var w = state.b1.w, gap = Math.round((1440 - 192 - 4 * w) / 3);
+        var y = state.b1.y;
+        ['b1', 'b2', 'b3', 'b4'].forEach(function (id, i) {
+          state[id].x = 96 + i * (w + gap);
+          state[id].y = y;
+          state[id].w = w;
+          state[id].h = state.b1.h;
+        });
+      }
+      if (a === 'rowbottom') {
+        ['b1', 'b2', 'b3', 'b4'].forEach(function (id) {
+          state[id].y = 1000 - 96 - state[id].h;
+        });
+      }
+      if (a === 'hero') {
+        var ids = ['logo', 'intro', 'b1', 'b2', 'b3', 'b4'];
+        var top = Math.min.apply(null, ids.map(function (i) { return state[i].y; }));
+        var bot = Math.max.apply(null, ids.map(function (i) { return state[i].y + state[i].h; }));
+        var shift = Math.round(((1000 + 88) / 2) - ((top + bot) / 2));
+        ids.forEach(function (i) { state[i].y += shift; });
+      }
+      apply();
+    });
+  });
+
+  document.getElementById('toggleImg').addEventListener('click', function () {
+    showImg = !showImg;
+    var box = el('logo').querySelector('.blk-in');
+    if (showImg) {
+      box.innerHTML = '<img src="assets/dio-wordmark.png" alt="">';
+      this.textContent = '隐藏真实 logo';
+    } else {
+      box.innerHTML = 'logo';
+      this.textContent = '显示真实 logo';
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(DEFAULTS));
+    apply();
+  });
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var lines = [];
+    lines.push('/* 首屏坐标（视口 1440×1000，left/top/width/height） */');
+    ['logo', 'intro', 'b1', 'b2', 'b3', 'b4'].forEach(function (id) {
+      var s = state[id];
+      lines.push('.w-' + id + ' { left:' + Math.round(s.x) + 'px; top:' + Math.round(s.y) + 'px; width:' + Math.round(s.w) + 'px; height:' + Math.round(s.h) + 'px; }');
+    });
+    lines.push('');
+    lines.push(JSON.stringify(state, null, 2));
+    var txt = lines.join('\n');
+    document.getElementById('out').value = txt;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
+    var b = this; var old = b.textContent;
+    b.textContent = '已复制 ✓';
+    setTimeout(function () { b.textContent = old; }, 1300);
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>

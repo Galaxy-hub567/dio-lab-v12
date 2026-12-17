@@ -1,0 +1,208 @@
+/* [R] 资源中心 —— 只依赖 tokens.css + patterns.css 的 token */
+body.rdbody {
+  --zone: var(--sky);
+  --zone-deep: var(--sky-deep);
+  --zone-tint: var(--sky-tint);
+  background: var(--paper);
+  color: var(--text);
+}
+
+.rmain { padding-top: var(--sp-5); padding-bottom: var(--sp-9); }
+
+/* 粘性分类条 */
+.rjump {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: var(--sp-3) 0;
+  margin: var(--sp-5) 0 var(--sp-6);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.rjump a {
+  flex: 0 0 auto;
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.rjump a:hover, .rjump a.is-active {
+  background: var(--zone-tint);
+  color: var(--zone-deep);
+  border-color: var(--zone);
+}
+.rjump a:focus-visible { outline: 2px solid var(--zone-deep); outline-offset: 2px; }
+
+/* 分区 */
+.rsec { margin-bottom: var(--sp-8); scroll-margin-top: 64px; }
+.rsec:target { animation: rflash 900ms ease; }
+@keyframes rflash {
+  0% { background: var(--zone-tint); }
+  100% { background: transparent; }
+}
+.p-lead-sm { font-size: var(--fs-body); line-height: 1.75; color: var(--text-secondary); margin: var(--sp-2) 0 var(--sp-4); }
+
+/* 卡片网格（复用 patterns.css .rgrid/.rcard，补卡片内部件） */
+.rgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+@media (max-width: 900px) { .rgrid { grid-template-columns: 1fr; } }
+
+.rcard-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: var(--sp-2); }
+.rcard-t { font-size: 19px; line-height: 1.45; margin: 0 0 8px; color: var(--text); font-weight: 700; }
+.rcard-d { font-size: 15px; line-height: 1.7; color: var(--text-secondary); margin: 0 0 var(--sp-3); }
+.rcard .rmeta { font-size: 13px; color: var(--text-muted); margin: 0 0 var(--sp-3); }
+.rcard-foot { margin-top: auto; display: flex; align-items: center; }
+.rcard-act {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 15px; font-weight: 700; color: var(--zone-deep);
+  text-decoration: none; min-height: 44px;
+}
+.rcard-act:hover { text-decoration: underline; }
+.rcard-act:focus-visible { outline: 2px solid var(--zone-deep); outline-offset: 3px; border-radius: 4px; }
+.rcard-detail {
+  margin-left: auto;
+  font-size: 13px; color: var(--text-muted);
+  text-decoration: none; min-height: 44px;
+  display: inline-flex; align-items: center;
+  padding-left: 10px;
+}
+.rcard-detail:hover { color: var(--zone-deep); text-decoration: underline; }
+.rcard-detail:focus-visible { outline: 2px solid var(--zone-deep); outline-offset: 2px; border-radius: 4px; }
+.rcard-foot { justify-content: flex-start; }
+.ext { font-size: 13px; opacity: 0.8; }
+.rcard-muted { font-size: 13px; color: var(--text-muted); }
+.rcard-note { border-style: dashed; }
+
+/* 人群标签配色 */
+.rtag-youth { background: var(--mint-tint); color: var(--mint-deep); }
+.rtag-adult { background: var(--coral-tint); color: var(--coral-deep); }
+.rtag-senior { background: var(--sky-tint); color: var(--sky-deep); }
+.rkind {
+  font-size: 12px; color: var(--text-muted);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 2px 8px;
+}
+
+/* 页中转化带 */
+.rconversion {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5);
+  background: var(--zone-tint);
+  border-radius: var(--radius-panel);
+  padding: var(--sp-5) var(--sp-6);
+  margin: var(--sp-8) 0;
+}
+.rconversion h2 { margin: 0 0 8px; }
+.rconversion p { margin: 0; color: var(--text-secondary); line-height: 1.7; }
+.rconversion .btn { flex: 0 0 auto; }
+
+/* 免责 / 投稿 */
+.rdisclaimer, .rcontribute {
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-5);
+  margin-top: var(--sp-7);
+}
+.rdisclaimer p, .rcontribute p { color: var(--text-secondary); line-height: 1.8; max-width: 72ch; }
+.rcontribute-notice {
+  font-size: 14px; font-weight: 700; color: var(--coral-deep);
+  background: var(--coral-tint); border-radius: 8px;
+  padding: 10px 14px; display: inline-block;
+}
+.rform { display: grid; gap: 10px; max-width: 560px; margin-top: var(--sp-4); }
+.rform label { font-size: 14px; font-weight: 700; color: var(--text); }
+.rform input, .rform textarea {
+  font: inherit; font-size: 15px; color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--radius-input);
+  padding: 12px 14px; background: var(--paper);
+  width: 100%;
+}
+.rform input:focus-visible, .rform textarea:focus-visible { outline: 2px solid var(--zone-deep); outline-offset: 1px; }
+.rform .btn { justify-self: start; min-height: 44px; }
+.rform-receipt {
+  font-size: 14px; color: var(--mint-deep); background: var(--mint-tint);
+  border-radius: 8px; padding: 10px 14px;
+}
+
+@media (max-width: 640px) {
+  .rjump { margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter)); padding-left: var(--gutter); padding-right: var(--gutter); }
+  .rconversion { flex-direction: column; align-items: flex-start; padding: var(--sp-4); }
+  .rconversion .btn { width: 100%; justify-content: center; }
+  .rsec { scroll-margin-top: 56px; }
+}
+
+/* P1-2：为什么推荐 短理由 + 老年友好角标 */
+.rcard-why {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--zone-deep);
+  background: var(--zone-tint);
+  border-left: 3px solid var(--zone);
+  border-radius: 0 8px 8px 0;
+  padding: 6px 10px;
+  margin: 0 0 var(--sp-3);
+}
+.rtag-senior-focus { background: var(--sky-tint); color: var(--sky-deep); }
+
+/* P1-3：站内内嵌播放器（懒加载） */
+.rcard-embed { margin: 0 0 var(--sp-3); }
+.rcard-embed summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--zone-deep);
+  cursor: pointer;
+  font-weight: 600;
+}
+.rcard-embed summary::-webkit-details-marker { display: none; }
+.rcard-embed summary:focus-visible { outline: 2px solid var(--zone-deep); outline-offset: 2px; }
+.rcard-embed iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+  background: #000;
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  .rcard-embed summary { font-size: 16px; }
+}
+
+/* 为什么推荐这条：卡片内的挑选理由（与 resources/detail.html 的 .d-why 同源同语气） */
+.rwhy {
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-3);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  background: var(--zone-tint);
+  border-left: 3px solid var(--zone-deep);
+  border-radius: 0 8px 8px 0;
+}
+.rwhy-k {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--zone-deep);
+}
+
+/* v4：语言/成本/家长标签 + 语言诚实说明 */
+.rlang-note { margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line); border-left: 3px solid var(--zone-deep);
+  border-radius: var(--r-card); background: var(--paper-soft);
+  font-size: var(--fs-small); color: var(--text-secondary); }
+.rlang-note b { color: var(--text); }
+.rtag-zh { background: var(--mint-tint); color: var(--mint-deep); }
+.rtag-paid { background: var(--sun-tint); color: var(--sun-deep); }
+.rtag-parent { background: var(--coral-tint); color: var(--coral-deep); }

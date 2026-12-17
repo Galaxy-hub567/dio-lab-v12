@@ -1,0 +1,339 @@
+/* =========================================================
+   成人专区 · /zh/adult
+   规则：一个视图一个主色（珊瑚粉）；纸面恒为纯白
+   结构：进场（双身份分叉）→ 在职线 / 自我理解线
+   说明：基础样式复用 youth.css 的组件语言（yhead / ysec / yid / yjump），
+         本文件只做「主色收口 + 成人线专属组件」，不另起一套视觉。
+   ========================================================= */
+
+/* ---------------- 主色收口：珊瑚粉 ----------------
+   youth.css 的常驻组件把主色写死为薄荷（--mint / --mint-deep / --mint-tint）。
+   本页在 :root 上把这三个变量重定向到珊瑚三级色，等于全页换成珊瑚主色，
+   且满足 R1：浅色只做表面，深色只做文字与边界。 */
+
+body.abody {
+  --accent:      var(--coral);
+  --accent-deep: var(--coral-deep);
+  --accent-tint: var(--coral-tint);
+
+  /* 覆盖 youth.css 中直接引用薄荷的常驻组件 */
+  --mint:       var(--coral);
+  --mint-deep:  var(--coral-deep);
+  --mint-tint:  var(--coral-tint);
+}
+
+/* 顶栏分区名、kicker */
+.yhead-title { color: var(--coral-deep); }
+.yenter-kicker { color: var(--coral-deep); }
+.yenter-kicker i { background: var(--coral); }
+.yenter h1 em { color: var(--coral-deep); }
+.yswitch:hover { background: var(--coral-tint); border-color: var(--coral); color: var(--coral-deep); }
+.ysec-kicker { color: var(--coral-deep); }
+.ymyth h2 em { color: var(--coral-deep); }
+.yid-chosen { background: var(--coral-tint); color: var(--coral-deep); }
+.yid-chosen button { color: var(--coral-deep); }
+.yid-chosen button:hover { background: rgba(166, 60, 46, .08); }
+.yanchor { scroll-margin-top: 88px; }
+
+/* 身份卡配色：在职（珊瑚）/ 自我理解（天蓝） */
+.yid-worker { --accent: var(--coral); --accent-deep: var(--coral-deep); --accent-tint: var(--coral-tint); }
+.yid-selfer { --accent: var(--sky);   --accent-deep: var(--sky-deep);   --accent-tint: var(--sky-tint); }
+
+/* ---------------- 成人线专属：工作场景切分条 ---------------- */
+.awork {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-7);
+}
+.awork-card {
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--paper);
+}
+.awork-t {
+  margin: 0 0 6px;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--coral-deep);
+}
+.awork-d {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* ---------------- 成人线专属：时间管理四步 ---------------- */
+.asteps {
+  list-style: none;
+  margin: 0 0 var(--sp-6);
+  padding: 0;
+  counter-reset: as;
+  display: grid;
+  gap: var(--sp-3);
+}
+.asteps li {
+  counter-increment: as;
+  position: relative;
+  padding: var(--sp-4) var(--sp-4) var(--sp-4) 54px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.asteps li::before {
+  content: counter(as, decimal-leading-zero);
+  position: absolute;
+  left: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--coral-tint);
+  color: var(--coral-deep);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.asteps li b { color: var(--text); font-weight: 600; }
+
+/* ---------------- 成人线专属：就医流程时间线 ---------------- */
+.acare {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--sp-4) 0 var(--sp-6);
+  border-left: 2px dashed var(--line-strong);
+  display: grid;
+  gap: var(--sp-5);
+}
+.acare li {
+  position: relative;
+  font-size: var(--fs-small);
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+.acare li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--sp-6) - 6px);
+  top: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--coral);
+}
+.acare li b { display: block; color: var(--text); font-size: 15px; margin-bottom: 2px; }
+
+/* ---------------- 成人线专属：一句话卡片（看诊时怎么说） ---------------- */
+.acards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+.acard {
+  padding: var(--sp-5);
+  border-radius: var(--r-card);
+  background: var(--coral-tint);
+  border: 1px solid color-mix(in srgb, var(--coral) 26%, var(--line));
+}
+.acard-t {
+  margin: 0 0 6px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--coral-deep);
+}
+.acard-say { margin: 0; font-size: 15px; line-height: 1.7; color: var(--text); }
+
+/* ---------------- 自我理解线专属：不是什么的对照表 ---------------- */
+.anot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  margin-bottom: var(--sp-6);
+}
+.anot div {
+  padding: var(--sp-4) var(--sp-5);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+}
+.anot div:nth-child(4n+1),
+.anot div:nth-child(4n+2) { background: var(--paper-soft); }
+.anot div:nth-child(odd) { border-right: 1px solid var(--line); color: var(--text-muted); }
+.anot div:nth-child(even) { color: var(--text); }
+.anot div:nth-child(n+3) { border-top: 1px solid var(--line); }
+
+/* ---------------- 自我理解线专属：优势清单 ---------------- */
+.aplus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.aplus li {
+  position: relative;
+  padding: var(--sp-4) var(--sp-4) var(--sp-4) 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.aplus li::before {
+  content: "";
+  position: absolute;
+  left: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sky-tint);
+  border: 2px solid var(--sky);
+}
+.aplus li b { color: var(--text); font-weight: 600; }
+
+/* ---------------- 两条线共用：CTA 区块 ---------------- */
+.acta-block {
+  margin-top: var(--sp-6);
+  padding: var(--sp-6);
+  border-radius: var(--r-panel);
+  background: var(--coral-tint);
+  border: 1px solid color-mix(in srgb, var(--coral) 22%, var(--line));
+}
+.acta-block h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+.acta-note {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.acta-acts { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+
+/* ---------------- 断点 ---------------- */
+@media (max-width: 900px) {
+  .awork, .acards, .aplus { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .yenter { padding: var(--sp-7) 0 var(--sp-6); }
+  .anot { grid-template-columns: 1fr; }
+  .anot div:nth-child(odd) { border-right: 0; }
+  .anot div:nth-child(even) { border-top: 1px solid var(--line); background: var(--paper); }
+  .anot div:nth-child(4n+1), .anot div:nth-child(4n+2) { background: var(--paper-soft); }
+  .anot div:nth-child(4n+2) { background: var(--paper); }
+  .asteps li { padding-left: 48px; }
+  .acta-block { padding: var(--sp-5); }
+  .acta-acts .btn { width: 100%; justify-content: center; }
+}
+
+@media print {
+  .yhead, .yquiz, .yjump, .yenter .yids, .acta-block { display: none !important; }
+}
+/* ---------------- 弹层：成人页只保留珊瑚主色，去掉薄荷残留 ---------------- */
+.abody .yopt:hover,
+.abody .yopt.is-picked { border-color: var(--coral); background: var(--coral-tint); }
+.abody .yopt.is-picked { border-color: var(--coral-deep); }
+.abody .yquiz-bar span { background: var(--coral); }
+.abody .yquiz-nav:hover:not(:disabled) { color: var(--coral-deep); }
+.abody .yres-decl { border-left-color: var(--coral); }
+
+/* 结果页（复用 youth.css 的色阶变量命名，改为本页写法） */
+.yres { border-radius: var(--r-panel); padding: var(--sp-6); margin-bottom: var(--sp-5); border: 1px solid var(--line); }
+.yres-watch   { background: var(--coral-tint); border-color: color-mix(in srgb, var(--coral) 42%, var(--line)); }
+.yres-observe { background: var(--sun-tint);   border-color: color-mix(in srgb, var(--sun) 42%, var(--line)); }
+.yres-low     { background: var(--sky-tint);   border-color: color-mix(in srgb, var(--sky) 42%, var(--line)); }
+.yres-t {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-display); font-size: 26px; font-weight: 700;
+  color: var(--text);
+}
+.yres-t::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--coral-deep); }
+.yres-observe .yres-t::before { background: var(--sun-deep); }
+.yres-low .yres-t::before { background: var(--sky-deep); }
+.yres-d { margin: 0; font-size: 15px; line-height: 1.75; color: var(--text-secondary); }
+.yres-sub { margin: var(--sp-5) 0 var(--sp-3); font-size: 15px; font-weight: 700; color: var(--text); }
+.yres-hits { list-style: none; margin: 0 0 var(--sp-5); padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.yres-hits li {
+  padding: 7px 12px; border-radius: var(--r-tag);
+  background: var(--paper-soft); border: 1px solid var(--line);
+  font-size: 13px; line-height: 1.6; color: var(--text-secondary);
+}
+.yres-todo {
+  padding: var(--sp-4) var(--sp-5); border-radius: var(--r-card);
+  background: var(--paper-soft); font-size: var(--fs-small); line-height: 1.75; color: var(--text-secondary);
+}
+.yres-todo b { display: block; color: var(--text); margin-bottom: 2px; }
+.yres-note { margin: var(--sp-4) 0 0; font-size: var(--fs-caption); line-height: 1.7; color: var(--text-muted); }
+.yquiz-hint { font-size: var(--fs-caption); color: var(--text-muted); }
+.abody .yquiz-step { color: var(--text-muted); }
+
+/* ---------------- 状态：身份 → 收卡开线 ----------------
+   youth.css 的状态选择器写死为 student/parent，
+   本页在 adult.css 里按 worker/selfer 重新声明同一组状态。 */
+
+body[data-identity="worker"] .yids,
+body[data-identity="selfer"] .yids { display: none; }
+
+body[data-identity="worker"] .ychosen-row,
+body[data-identity="selfer"] .ychosen-row { display: flex; }
+
+body[data-identity="worker"] .yid-chosen,
+body[data-identity="selfer"] .yid-chosen { display: inline-flex; flex: 0 0 auto; }
+
+body[data-identity="worker"] .yjump-a[data-for="worker"],
+body[data-identity="selfer"] .yjump-a[data-for="selfer"] { display: inline-flex; }
+
+body[data-identity="worker"] .yjump-back,
+body[data-identity="selfer"] .yjump-back { display: inline-flex; }
+
+body[data-identity="worker"] .yenter h1,
+body[data-identity="selfer"] .yenter h1,
+body[data-identity="worker"] .yenter-kicker,
+body[data-identity="selfer"] .yenter-kicker,
+body[data-identity="worker"] .yenter-sub,
+body[data-identity="selfer"] .yenter-sub,
+body[data-identity="worker"] .yenter-foot,
+body[data-identity="selfer"] .yenter-foot { display: none; }
+
+body[data-identity="worker"] .yenter,
+body[data-identity="selfer"] .yenter {
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+body[data-identity="worker"] .yline-worker,
+body[data-identity="selfer"] .yline-selfer { display: block; }
+
+body[data-identity="worker"] .yline > .ysec:first-child,
+body[data-identity="selfer"] .yline > .ysec:first-child { padding-top: var(--sp-5); }
+
+@media (max-width: 640px) {
+  body[data-identity="worker"] .ychosen-row,
+  body[data-identity="selfer"] .ychosen-row { padding: 8px 0; }
+}
+
+/* 主按钮跟随本区 deep（白字压 deep 均 ≥6.33:1） */
+.abody { --zone-deep: var(--coral-deep); }

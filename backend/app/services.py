@@ -445,6 +445,7 @@ def serialize_test_record(row: TestSubmission) -> Dict[str, Any]:
     return {
         "id": row.id,
         "subject": row.subject_hash,
+        "appVersion": row.app_version,
         "type": "test",
         "age": row.age_group,
         "createdAt": _iso_utc(row.created_at),
@@ -456,6 +457,7 @@ def serialize_game_record(row: GameRecord) -> Dict[str, Any]:
     return {
         "id": row.id,
         "subject": row.subject_hash,
+        "appVersion": row.app_version,
         "type": "game",
         "age": row.age_group,
         "createdAt": _iso_utc(row.created_at),
@@ -472,6 +474,7 @@ def serialize_feedback_record(row: FeedbackMessage) -> Dict[str, Any]:
     return {
         "id": row.id,
         "subject": row.subject_hash,
+        "appVersion": row.app_version,
         "type": "feedback",
         "age": None,
         "createdAt": _iso_utc(row.created_at),
@@ -502,14 +505,43 @@ def serialize_telemetry_event(row: InteractionEvent) -> Dict[str, Any]:
     }
 
 
+def _version_filter(stmt, model_cls, app_version: str):
+    if app_version and app_version.lower() != "all":
+        return stmt.where(model_cls.app_version == app_version)
+    return stmt
+
+
+def get_version_breakdown(session: Session) -> Dict[str, Dict[str, int]]:
+    """Aggregate record counts grouped by app_version (v1.2 / v1.1 / etc.)."""
+    out: Dict[str, Dict[str, int]] = {}
+
+    def _bump(ver: str, key: str, cnt: int) -> None:
+        v = (ver or "v1.2").strip() or "v1.2"
+        if v not in out:
+            out[v] = {"tests": 0, "games": 0, "feedbacks": 0, "events": 0, "total": 0}
+        out[v][key] += cnt
+        out[v]["total"] += cnt
+
+    for model_cls, key in (
+        (TestSubmission, "tests"),
+        (GameRecord, "games"),
+        (FeedbackMessage, "feedbacks"),
+        (InteractionEvent, "events"),
+    ):
+        rows = session.exec(select(model_cls.app_version, func.count()).group_by(model_cls.app_version)).all()
+        for ver, cnt in rows:
+            _bump(str(ver), key, int(cnt))
+    return out
+
+
 def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Dict[str, Any]:
     latency_ms = measure_db_latency_ms(session)
     retention_days = int(os.getenv("DIO_RETENTION_DAYS", "180"))
 
-    tests = session.exec(select(TestSubmission).where(TestSubmission.app_version == app_version)).all()
-    games = session.exec(select(GameRecord).where(GameRecord.app_version == app_version)).all()
-    feedbacks = session.exec(select(FeedbackMessage).where(FeedbackMessage.app_version == app_version)).all()
-    events = session.exec(select(InteractionEvent).where(InteractionEvent.app_version == app_version)).all()
+    tests = session.exec(_version_filter(select(TestSubmission), TestSubmission, app_version)).all()
+    games = session.exec(_version_filter(select(GameRecord), GameRecord, app_version)).all()
+    feedbacks = session.exec(_version_filter(select(FeedbackMessage), FeedbackMessage, app_version)).all()
+    events = session.exec(_version_filter(select(InteractionEvent), InteractionEvent, app_version)).all()
     active_sessions = session.exec(
         select(func.count()).select_from(AdminSession).where(AdminSession.expires_at > utc_now())
     ).one()
@@ -698,6 +730,7 @@ def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Di
         "feedbackByTopic": fb_by_topic,
         "feedbackByStatus": fb_by_status,
         "contentCatalog": catalog_summary["counts"],
+        "versionBreakdown": get_version_breakdown(session),
         "telemetryInsights": {
             "totalEvents": len(events),
             "toolkitCompletions": toolkit_completions,
@@ -737,7 +770,7 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
 
     if scope in ("all", "test"):
         for r in session.exec(
-            select(TestSubmission).where(TestSubmission.app_version == app_version).order_by(TestSubmission.created_at.desc())
+            _version_filter(select(TestSubmission), TestSubmission, app_version).order_by(TestSubmission.created_at.desc())
         ).all():
             ser = serialize_test_record(r)
             subtype = f"{r.child_range or ''}/{r.respondent_role or ''}".strip("/")
@@ -759,7 +792,7 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
 
     if scope in ("all", "game"):
         for r in session.exec(
-            select(GameRecord).where(GameRecord.app_version == app_version).order_by(GameRecord.created_at.desc())
+            _version_filter(select(GameRecord), GameRecord, app_version).order_by(GameRecord.created_at.desc())
         ).all():
             ser = serialize_game_record(r)
             m = ser["payload"]["metrics"]
@@ -780,7 +813,7 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
 
     if scope in ("all", "feedback"):
         for r in session.exec(
-            select(FeedbackMessage).where(FeedbackMessage.app_version == app_version).order_by(FeedbackMessage.created_at.desc())
+            _version_filter(select(FeedbackMessage), FeedbackMessage, app_version).order_by(FeedbackMessage.created_at.desc())
         ).all():
             ser = serialize_feedback_record(r)
             writer.writerow(
@@ -800,7 +833,7 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
 
     if scope == "telemetry":
         for r in session.exec(
-            select(InteractionEvent).where(InteractionEvent.app_version == app_version).order_by(InteractionEvent.created_at.desc())
+            _version_filter(select(InteractionEvent), InteractionEvent, app_version).order_by(InteractionEvent.created_at.desc())
         ).all():
             ser = serialize_telemetry_event(r)
             writer.writerow(

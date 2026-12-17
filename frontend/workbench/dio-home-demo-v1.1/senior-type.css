@@ -1,0 +1,146 @@
+body.sbody,
+:root[data-age="senior"] {
+  --senior-text: 1.1875rem;
+  --senior-secondary: 1.0625rem;
+  --senior-subheading: 1.375rem;
+  --senior-target: 52px;
+}
+
+/* Keep the same reading scale in the age page, quiz and games. */
+.sbody.age-page,
+.sbody.test-page,
+:root[data-age="senior"] body {
+  font-size: var(--senior-text);
+}
+
+.sbody .age-card-intro p:not(.age-kicker),
+.sbody .age-panel-body,
+.sbody .age-panel-body .ysec-lead,
+.sbody .age-panel-body .age-section-lead,
+.sbody .age-panel-body > .age-games-description,
+.sbody .age-topic-link strong,
+.sbody .age-help-guidance > p:not(.age-help-eyebrow),
+.sbody .age-help-guidance ul {
+  font-size: var(--senior-text);
+  line-height: 1.75;
+}
+
+.sbody .age-card-head,
+.sbody .age-card-head > span,
+.sbody .age-kicker,
+.sbody .age-panel-number,
+.sbody .age-topic-kicker,
+.sbody .age-topic-index,
+.sbody .age-topic-link small,
+.sbody .age-help-prompt,
+.sbody .age-help-eyebrow,
+.sbody .age-contact-note,
+.sbody .age-card-note,
+.sbody.age-page .yfoot-base,
+.sbody .site-menu-list a .site-menu-hint {
+  font-size: var(--senior-secondary);
+  letter-spacing: normal;
+}
+
+.sbody .age-help-guidance h3 {
+  font-size: var(--senior-subheading);
+}
+
+.sbody .age-card-tabs button,
+.sbody .age-card-intro .age-primary,
+.sbody .age-help-option,
+.sbody .age-back-top,
+.sbody.age-page .site-menu > summary,
+.sbody.age-page .yhead-actions .btn {
+  font-size: var(--senior-secondary);
+  min-height: var(--senior-target);
+}
+
+.sbody .site-menu-list {
+  font-size: var(--senior-text);
+}
+
+.sbody.test-page .test-description,
+.sbody.test-page fieldset label,
+.sbody.test-page .test-pills button,
+.sbody.test-page .result-overview,
+.sbody.test-page .result-card > p:not(.test-kicker):not(.result-evidence),
+.sbody.test-page .result-trial p,
+.sbody.test-page .result-feelings p:not(.test-kicker),
+.sbody.test-page .result-plan li,
+.sbody.test-page .result-plan li strong,
+.sbody.test-page .result-followup p {
+  font-size: var(--senior-text);
+}
+
+.sbody.test-page :is(.test-header > span, .test-exit, .test-ages small, .test-kicker, .test-small,
+  .test-notice, .test-notice strong, .test-progress-meta, .test-error, .test-text-button,
+  .result-perspective, .result-limits, .result-card .result-evidence,
+  .result-trial strong, .result-observe strong, .test-answer, .result-basis p) {
+  font-size: var(--senior-secondary);
+}
+
+.sbody.test-page .test-ages button {
+  font-size: var(--senior-text);
+}
+
+.sbody.test-page :is(.test-field h2, .result-section > h2, .result-feelings h2, .result-card h3),
+.sbody.test-embedded #setup-title {
+  font-size: var(--senior-subheading);
+}
+
+.sbody.test-page :is(.test-primary, .test-secondary, .test-pills button, fieldset label) {
+  min-height: var(--senior-target);
+}
+
+.sbody.test-page fieldset input[type="radio"] {
+  width: 21px;
+  height: 21px;
+}
+
+.sbody.test-page .test-actions {
+  flex-wrap: wrap;
+}
+
+:root[data-age="senior"] :is(.focus-meta p, .focus-big, .focus-choice small, .focus-params,
+  .focus-note, .focus-play .text-xs, .focus-play .text-sm) {
+  font-size: var(--senior-secondary);
+  line-height: 1.55;
+}
+
+:root[data-age="senior"] :is(.focus-choice span:not(.focus-emoji), .focus-how, .focus-inactive,
+  .focus-play .text-base, .focus-play.is-big .text-sm) {
+  font-size: var(--senior-text);
+}
+
+:root[data-age="senior"] .focus-big {
+  min-height: var(--senior-target);
+}
+
+@media (max-width: 760px) {
+  .sbody .age-card-head {
+    gap: 8px 16px;
+    flex-wrap: wrap;
+  }
+
+  .sbody .site-menu-list {
+    top: var(--age-site-head, 76px);
+  }
+
+  .sbody .age-topic-link {
+    grid-template-columns: 22px minmax(0, 1fr) 16px;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sbody.test-page .test-ages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-age="senior"] .focus-play .size-36 {
+    width: 9rem;
+    height: 9rem;
+  }
+}
