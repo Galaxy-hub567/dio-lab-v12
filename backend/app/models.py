@@ -14,7 +14,7 @@ D.I.O Lab v1.2 关系型数据库模型与接口请求/响应 Schema 定义
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field as PydanticField
+from pydantic import BaseModel, Field as PydanticField, field_validator
 from sqlalchemy import Column, Index, Text
 from sqlmodel import Field, SQLModel
 
@@ -330,6 +330,13 @@ class SubmitRecordRequest(BaseModel):
     topic: Optional[str] = PydanticField(default="other", max_length=24, description="反馈分类：resource | correction | privacy | other")
     message: Optional[str] = PydanticField(default="", max_length=4000, description="反馈正文内容")
 
+    @field_validator("age", "range", "game", "role", "submissionId", mode="before")
+    @classmethod
+    def _empty_str_to_none(cls, v: Any) -> Any:
+        if isinstance(v, str) and not v.strip():
+            return None
+        return v
+
 
 class TelemetryEventItem(BaseModel):
     """单条匿名行为与工具包事件（如视觉计时器完成、布朗噪音切换、资源场景筛选、长文阅读）"""
@@ -340,6 +347,13 @@ class TelemetryEventItem(BaseModel):
     targetId: Optional[str] = PydanticField(default=None, max_length=128, description="操作对象（如 Calm-Waters-Brown / 25m / video-what / 文章 slug）")
     durationSec: Optional[int] = PydanticField(default=None, ge=0, le=86400, description="可选持续秒数")
     meta: Optional[Dict[str, Any]] = PydanticField(default=None, description="可选脱敏扩展属性（最大 2KB，零 PII）")
+
+    @field_validator("age", "scene", mode="before")
+    @classmethod
+    def _empty_telemetry_opt_to_none(cls, v: Any) -> Any:
+        if isinstance(v, str) and not v.strip():
+            return None
+        return v
 
 
 class TelemetryBatchRequest(BaseModel):

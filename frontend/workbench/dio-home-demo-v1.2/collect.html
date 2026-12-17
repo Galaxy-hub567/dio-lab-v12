@@ -158,8 +158,9 @@
           <span id="sidebar-db-text">数据库已连接</span>
         </div>
         <div class="sidebar-ext-links">
+          <a href="/workbench/" target="_blank">多版本工作台</a>
+          <a href="/dio/ui/" target="_blank">视觉规范</a>
           <a href="/docs" target="_blank">Swagger API</a>
-          <a href="/reference" target="_blank">Scalar 文档</a>
           <a href="index.html">官网首页</a>
         </div>
         <div class="sidebar-user">
@@ -189,6 +190,12 @@
         </div>
 
         <div class="topbar-right">
+          <select id="version-select" class="btn btn-outline btn-sm" aria-label="切换数据版本" title="切换 v1.2 / v1.1 / 全部版本匿名数据">
+            <option value="v1.2">数据版本：v1.2</option>
+            <option value="v1.1">数据版本：v1.1</option>
+            <option value="all">全部版本 (all)</option>
+          </select>
+
           <div class="search-box" id="global-search-wrap">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input id="global-search" type="search" placeholder="搜索主体 ID、内容、游戏… (按 / 聚焦)" aria-label="搜索记录">
@@ -239,6 +246,6 @@
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <script src="test-data.js?v=20261129N"></script>
-  <script src="collect.js?v=20261210CMS"></script>
+  <script src="collect.js?v=20261217SYNC"></script>
 </body>
 </html>

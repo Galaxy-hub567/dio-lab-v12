@@ -879,7 +879,8 @@ def admin_delete_single_record(
     }[payload.type]
 
     row = session.get(model_cls, payload.id)
-    if not row or row.subject_hash != payload.subject or row.app_version != payload.appVersion:
+    version_ok = payload.appVersion.lower() == "all" or (row is not None and row.app_version == payload.appVersion)
+    if not row or row.subject_hash != payload.subject or not version_ok:
         raise DioApiError(404, "未找到要删除的记录")
 
     session.delete(row)
@@ -913,7 +914,8 @@ def admin_batch_delete_records(
     deleted_count = 0
     for item in payload.records:
         row = session.get(model_map[item.type], item.id)
-        if row and row.subject_hash == item.subject and row.app_version == item.appVersion:
+        version_ok = item.appVersion.lower() == "all" or (row is not None and row.app_version == item.appVersion)
+        if row and row.subject_hash == item.subject and version_ok:
             session.delete(row)
             deleted_count += 1
     session.commit()

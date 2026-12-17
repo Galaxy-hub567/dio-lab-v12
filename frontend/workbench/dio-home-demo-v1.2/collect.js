@@ -4,9 +4,10 @@
 (function () {
   'use strict';
 
-  const SITE_VERSION = 'v1.2';
+  const DEFAULT_VERSION = 'v1.2';
   const SESSION_TOKEN_KEY = 'dio.admin.token.v1.2';
   const SESSION_USER_KEY = 'dio.admin.user.v1.2';
+  let currentAppVersion = DEFAULT_VERSION;
 
   const $ = (id) => document.getElementById(id);
 
@@ -261,8 +262,8 @@
 
   async function loadAllData() {
     const [listRes, analyticsRes, auditRes, catRes] = await Promise.all([
-      api('admin?appVersion=' + encodeURIComponent(SITE_VERSION)),
-      api('admin/analytics?appVersion=' + encodeURIComponent(SITE_VERSION)),
+      api('admin?appVersion=' + encodeURIComponent(currentAppVersion)),
+      api('admin/analytics?appVersion=' + encodeURIComponent(currentAppVersion)),
       api('admin/audit-logs?limit=50'),
       api('admin/catalog/items?limit=100&offset=0'),
     ]);
@@ -1148,7 +1149,7 @@
     try {
       await api('admin/record', {
         method: 'DELETE',
-        body: { id: rec.id, subject: rec.subject, type: rec.type, appVersion: SITE_VERSION },
+        body: { id: rec.id, subject: rec.subject, type: rec.type, appVersion: rec.appVersion || currentAppVersion },
       });
       await loadAllData();
       renderCurrentView();
@@ -1166,7 +1167,7 @@
       const res = await api('admin/records/batch-delete', {
         method: 'POST',
         body: {
-          records: targets.map((r) => ({ id: r.id, subject: r.subject, type: r.type, appVersion: SITE_VERSION })),
+          records: targets.map((r) => ({ id: r.id, subject: r.subject, type: r.type, appVersion: r.appVersion || currentAppVersion })),
         },
       });
       state.selectedKeys.clear();
@@ -1183,7 +1184,7 @@
   async function triggerExport(format, scope = 'all') {
     try {
       const res = await fetch(
-        `/api/dio-data/admin/export?appVersion=${encodeURIComponent(SITE_VERSION)}&format=${format}&scope=${scope}`,
+        `/api/dio-data/admin/export?appVersion=${encodeURIComponent(currentAppVersion)}&format=${format}&scope=${scope}`,
         { headers: { Authorization: 'Bearer ' + state.token }, cache: 'no-store' },
       );
       if (!res.ok) throw new Error('导出失败，请稍后重试');
@@ -1191,7 +1192,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `dio_${SITE_VERSION}_${scope}.${format}`;
+      a.download = `dio_${currentAppVersion}_${scope}.${format}`;
       document.body.append(a);
       a.click();
       a.remove();
@@ -2050,6 +2051,22 @@
     const scope = ['test', 'game', 'feedback'].includes(v) ? v : 'all';
     triggerExport('csv', scope);
   });
+
+  const verSel = $('version-select');
+  if (verSel) {
+    verSel.addEventListener('change', async () => {
+      currentAppVersion = verSel.value || DEFAULT_VERSION;
+      state.selectedKeys.clear();
+      if (!state.token) return;
+      try {
+        await loadAllData();
+        renderCurrentView();
+        toast(`已切换至 ${currentAppVersion === 'all' ? '全部版本' : currentAppVersion} 数据视图`);
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+  }
 
   $('theme-toggle').addEventListener('click', toggleTheme);
   $('auth-theme-toggle').addEventListener('click', toggleTheme);

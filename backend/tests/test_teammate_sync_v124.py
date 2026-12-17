@@ -151,3 +151,135 @@ def test_workbench_config_design_system_guides_and_shared_audio(client: TestClie
     # Path traversal on v1.1 shared audio blocked
     bad = client.get("/workbench/dio-home-demo-v1.1/assets/noise/not-exist.mp3", headers=BROWSER_HDRS)
     assert bad.status_code == 404
+
+
+def test_full_teammate_frontend_contract_alignment(client: TestClient):
+    """Replay every exact payload emitted by Oversadtrue/D.I.O-page (v1.2 & v1.1) and verify exact response contracts."""
+    anon_v12 = str(uuid4())
+    anon_v11 = str(uuid4())
+    sub_id_1 = str(uuid4())
+    sub_id_2 = str(uuid4())
+
+    # 1. quiz.js uploadTest (adult with empty-string range resilience + youth with preschool default)
+    r_test = client.post(
+        "/api/dio-data/submit",
+        json={
+            "type": "test",
+            "appVersion": "v1.2",
+            "anonymousId": anon_v12,
+            "researchConsent": True,
+            "submissionId": sub_id_1,
+            "version": "20261129-1",
+            "age": "adult",
+            "range": "",
+            "role": "self",
+            "answers": [0, 1, 2, 3, 4, 5, 2, 1, 3, 2, 1, 0],
+        },
+        headers=BROWSER_HDRS,
+    )
+    assert r_test.status_code == 201, r_test.text
+    assert r_test.json()["uploadStatus"] == "uploaded"
+
+    # 2. quiz.js saveTestStatus (not_uploaded)
+    r_status = client.post(
+        "/api/dio-data/submit",
+        json={
+            "type": "test",
+            "appVersion": "v1.2",
+            "anonymousId": anon_v12,
+            "submissionId": sub_id_2,
+            "researchConsent": False,
+        },
+        headers=BROWSER_HDRS,
+    )
+    assert r_status.status_code == 201
+    assert r_status.json()["uploadStatus"] == "not_uploaded"
+
+    # 3. dio-collection.js testHistory -> POST /api/dio-data/own/tests
+    hist = client.post(
+        "/api/dio-data/own/tests",
+        json={"anonymousId": anon_v12, "appVersion": "v1.2"},
+        headers=BROWSER_HDRS,
+    )
+    assert hist.status_code == 200
+    items = hist.json()["items"]
+    assert len(items) == 2
+    uploaded_item = next(x for x in items if x["payload"].get("uploadStatus") != "not_uploaded")
+    status_item = next(x for x in items if x["payload"].get("uploadStatus") == "not_uploaded")
+    assert uploaded_item["age"] == "adult"
+    assert uploaded_item["payload"]["version"] == "20261129-1"
+    assert uploaded_item["payload"]["role"] == "self"
+    assert uploaded_item["payload"]["answers"] == [0, 1, 2, 3, 4, 5, 2, 1, 3, 2, 1, 0]
+    assert uploaded_item["payload"]["purpose"] == "research"
+    assert status_item["payload"] == {"uploadStatus": "not_uploaded"}
+
+    # 4. game/focus.js + vendor.js exact payloads for all 5 games
+    game_payloads = [
+        ("young", "schulte", {"elapsedMs": 12450, "errors": 1}),
+        ("youth", "gonogo", {"hits": 10, "misses": 2, "falseAlarms": 1, "correctRejections": 11, "reactionTimesMs": [320, 355, 298]}),
+        ("adult", "memory", {"elapsedMs": 42100, "moves": 24}),
+        ("senior", "stroop", {"correct": 18, "incorrect": 2}),
+        ("young", "breath", {"rounds": 3}),
+    ]
+    for age_g, g_code, g_metrics in game_payloads:
+        rg = client.post(
+            "/api/dio-data/submit",
+            json={
+                "type": "game",
+                "appVersion": "v1.2",
+                "anonymousId": anon_v12,
+                "age": age_g,
+                "game": g_code,
+                "completed": True,
+                "metricsVersion": 1,
+                "metrics": g_metrics,
+                "submissionId": str(uuid4()),
+            },
+            headers=BROWSER_HDRS,
+        )
+        assert rg.status_code == 201, (g_code, rg.text)
+
+    # 5. legal.js feedback in v1.1 + verify collect.js admin listing & deletion across v1.1/v1.2/all
+    rf = client.post(
+        "/api/dio-data/submit",
+        json={"type": "feedback", "appVersion": "v1.1", "anonymousId": anon_v11, "topic": "correction", "message": "v1.1 纠错反馈"},
+        headers=BROWSER_HDRS,
+    )
+    assert rf.status_code == 201
+
+    hdrs = _admin_headers(client)
+    res_v12 = client.get("/api/dio-data/admin?appVersion=v1.2", headers=hdrs).json()
+    assert res_v12["total"] == 7  # 2 tests + 5 games
+    games_by_code = {r["payload"]["game"]: r for r in res_v12["items"] if r["type"] == "game"}
+    assert games_by_code["schulte"]["payload"]["difficulty"]["gridSize"] == 3
+    assert games_by_code["gonogo"]["payload"]["difficulty"] == {"trials": 24, "stimulusMs": 850}
+    assert games_by_code["gonogo"]["payload"]["metrics"]["averageReactionMs"] == 324
+    assert games_by_code["memory"]["payload"]["difficulty"] == {"pairs": 10, "previewMs": 0}
+    assert games_by_code["stroop"]["payload"]["difficulty"] == {"colors": 4, "limitSeconds": 60}
+    assert games_by_code["stroop"]["payload"]["metrics"]["accuracy"] == 90
+    assert games_by_code["breath"]["payload"]["difficulty"] == {"phases": [3, 1, 3, 0], "rounds": 3}
+    assert games_by_code["breath"]["payload"]["metrics"] == {"rounds": 3, "practiceSeconds": 21}
+
+    # Delete v1.1 record using appVersion="all" works cleanly
+    res_v11 = client.get("/api/dio-data/admin?appVersion=v1.1", headers=hdrs).json()
+    assert res_v11["total"] == 1
+    rec_v11 = res_v11["items"][0]
+    del_r = client.request(
+        "DELETE",
+        "/api/dio-data/admin/record",
+        json={"id": rec_v11["id"], "subject": rec_v11["subject"], "type": "feedback", "appVersion": "all"},
+        headers=hdrs,
+    )
+    assert del_r.status_code == 200
+    assert client.get("/api/dio-data/admin?appVersion=v1.1", headers=hdrs).json()["total"] == 0
+
+    # 6. privacy.html erase -> DELETE /api/dio-data/own
+    erase_r = client.request(
+        "DELETE",
+        "/api/dio-data/own",
+        json={"anonymousId": anon_v12, "appVersion": "v1.2"},
+        headers=BROWSER_HDRS,
+    )
+    assert erase_r.status_code == 200
+    assert client.post("/api/dio-data/own/tests", json={"anonymousId": anon_v12, "appVersion": "v1.2"}, headers=BROWSER_HDRS).json()["items"] == []
+
