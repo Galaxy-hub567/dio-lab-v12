@@ -11,6 +11,7 @@ D.I.O Lab v1.2 企业级纵深安全防护中间件（Application WAF · 限流 
 6. 管理员登录防爆破指数锁定（5 次连续失败锁定 15 分钟）
 7. 全站 OWASP 标准安全响应头（CSP / HSTS / X-Frame-Options / nosniff / Permissions-Policy / X-Robots-Tag）
 """
+import ipaddress
 import os
 import re
 import time
@@ -84,17 +85,48 @@ Allow: /workbench/dio-home-demo-v1.2/index.html
 """
 
 
+_TRUSTED_PROXY_NETS = (
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("100.64.0.0/10"),  # CGNAT / Render internal proxy mesh
+    ipaddress.ip_network("::1/128"),
+    ipaddress.ip_network("fc00::/7"),
+)
+
+
+def _is_trusted_proxy_peer(peer: str) -> bool:
+    """Only trust X-Forwarded-For / X-Real-IP when direct peer is a reverse proxy or Starlette TestClient."""
+    if not peer:
+        return False
+    if peer == "testclient":
+        return True
+    try:
+        addr = ipaddress.ip_address(peer)
+        return any(addr in net for net in _TRUSTED_PROXY_NETS)
+    except ValueError:
+        return False
+
+
 def extract_client_ip(request: Request) -> str:
-    """安全提取真实客户端 IP（适配 Render / Nginx 反向代理 X-Forwarded-For）"""
-    xff = request.headers.get("x-forwarded-for", "")
-    if xff:
-        first = xff.split(",")[0].strip()
-        if first:
-            return first[:64]
-    xri = request.headers.get("x-real-ip", "").strip()
-    if xri:
-        return xri[:64]
-    return (request.client.host if request.client else "unknown")[:64]
+    """安全提取真实客户端 IP：仅在直连对端为可信反代时解析 X-Forwarded-For，并按可信跳数从右向左提取防伪造。"""
+    peer = (request.client.host if request.client else "").strip()
+    if _is_trusted_proxy_peer(peer):
+        xff = request.headers.get("x-forwarded-for", "")
+        if xff:
+            parts = [p.strip() for p in xff.split(",") if p.strip()]
+            if parts:
+                try:
+                    hops = max(1, int(os.getenv("DIO_TRUST_PROXY_HOPS", "1")))
+                except ValueError:
+                    hops = 1
+                idx = max(0, len(parts) - hops)
+                return parts[idx][:64]
+        xri = request.headers.get("x-real-ip", "").strip()
+        if xri:
+            return xri[:64]
+    return (peer or "unknown")[:64]
 
 
 class SecurityTracker:
@@ -286,7 +318,8 @@ class DioSecurityMiddleware(BaseHTTPMiddleware):
         ip = extract_client_ip(request)
         ua = (request.headers.get("user-agent") or "").strip()
         has_bearer = (request.headers.get("authorization") or "").lower().startswith("bearer ")
-        is_test_client = ua.lower() == "testclient"
+        peer_host = (request.client.host if request.client else "").strip().lower()
+        is_test_client = (peer_host == "testclient") and (ua.lower() == "testclient")
         is_health_probe = path == "/api/dio-data/health" and method == "GET"
 
         # 1. 放行 Render 健康检查，避免误伤容器存活探测

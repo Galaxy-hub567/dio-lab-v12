@@ -93,7 +93,7 @@ def test_multiversion_v11_v12_isolation_and_all_query(client: TestClient):
     h = client.get("/api/dio-data/health", headers=BROWSER_HDRS)
     assert h.status_code == 200
     hj = h.json()
-    assert hj["version"] == "1.3.0"
+    assert hj["version"] == "1.4.0"
     assert "v1.1" in hj["supportedAppVersions"]
     assert hj["versionCounts"]["v1.1"]["feedbacks"] == 1
     assert hj["versionCounts"]["v1.2"]["feedbacks"] == 1

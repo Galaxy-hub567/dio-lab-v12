@@ -33,6 +33,7 @@ from .models import (
     TestSubmission,
     utc_now,
 )
+from .psychometrics import evaluate_game_record, evaluate_test_record
 from .security import hash_anonymous_id, hash_password, sanitize_csv_cell
 
 GAME_AGE_CONFIG: Dict[str, Dict[str, Any]] = {
@@ -433,6 +434,7 @@ def _iso_utc(dt: datetime) -> str:
 
 
 def serialize_test_record(row: TestSubmission) -> Dict[str, Any]:
+    ev = evaluate_test_record(row)
     if not row.research_consent or row.upload_status == "not_uploaded":
         payload: Dict[str, Any] = {"uploadStatus": "not_uploaded"}
     else:
@@ -451,11 +453,21 @@ def serialize_test_record(row: TestSubmission) -> Dict[str, Any]:
         "type": "test",
         "age": row.age_group,
         "createdAt": _iso_utc(row.created_at),
+        "validity": {
+            "tier": ev["tier"],
+            "tierCode": ev["tierCode"],
+            "tierLabel": ev["tierLabel"],
+            "flags": ev["flags"],
+            "coreMean": ev["coreMean"],
+            "coreSumProrated": ev["coreSumProrated"],
+            "nUnknown12": ev["nUnknown12"],
+        },
         "payload": payload,
     }
 
 
 def serialize_game_record(row: GameRecord) -> Dict[str, Any]:
+    ev = evaluate_game_record(row)
     return {
         "id": row.id,
         "subject": row.subject_hash,
@@ -463,6 +475,15 @@ def serialize_game_record(row: GameRecord) -> Dict[str, Any]:
         "type": "game",
         "age": row.age_group,
         "createdAt": _iso_utc(row.created_at),
+        "validity": {
+            "tier": ev["tier"],
+            "tierCode": ev["tierCode"],
+            "tierLabel": ev["tierLabel"],
+            "flags": ev["flags"],
+            "rtMeanMs": ev["rtMeanMs"],
+            "sdtDPrime": ev["sdtDPrime"],
+            "sdtCriterionC": ev["sdtCriterionC"],
+        },
         "payload": {
             "game": row.game_code,
             "completed": row.completed,
@@ -805,11 +826,14 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
             "record_type",
             "id",
             "app_version",
-            "subject_hash_prefix",
+            "subject_hash",
             "created_at_utc",
             "age_group",
             "subtype_or_topic",
             "status_or_consent",
+            "validity_tier",
+            "validity_tier_label",
+            "validity_flags",
             "summary_detail",
             "raw_payload_json",
         ]
@@ -820,20 +844,24 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
             _version_filter(select(TestSubmission), TestSubmission, app_version).order_by(TestSubmission.created_at.desc())
         ).all():
             ser = serialize_test_record(r)
+            val = ser["validity"]
             subtype = f"{r.child_range or ''}/{r.respondent_role or ''}".strip("/")
             detail = f"{r.question_count} 题 ({r.questionnaire_version or ''})" if r.research_consent else "未上传答案（仅存完成状态）"
             writer.writerow(
                 [
                     "test",
                     r.id,
-                    r.app_version,
-                    r.subject_hash[:12],
+                    sanitize_csv_cell(r.app_version),
+                    r.subject_hash,
                     ser["createdAt"],
-                    r.age_group or "",
-                    subtype,
-                    r.upload_status,
-                    detail,
-                    json.dumps(ser["payload"], ensure_ascii=False),
+                    sanitize_csv_cell(r.age_group or ""),
+                    sanitize_csv_cell(subtype),
+                    sanitize_csv_cell(r.upload_status),
+                    val["tier"],
+                    sanitize_csv_cell(val["tierLabel"]),
+                    sanitize_csv_cell(";".join(val["flags"])),
+                    sanitize_csv_cell(detail),
+                    sanitize_csv_cell(json.dumps(ser["payload"], ensure_ascii=False)),
                 ]
             )
 
@@ -842,19 +870,23 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
             _version_filter(select(GameRecord), GameRecord, app_version).order_by(GameRecord.created_at.desc())
         ).all():
             ser = serialize_game_record(r)
+            val = ser["validity"]
             m = ser["payload"]["metrics"]
             writer.writerow(
                 [
                     "game",
                     r.id,
-                    r.app_version,
-                    r.subject_hash[:12],
+                    sanitize_csv_cell(r.app_version),
+                    r.subject_hash,
                     ser["createdAt"],
-                    r.age_group,
-                    r.game_code,
+                    sanitize_csv_cell(r.age_group),
+                    sanitize_csv_cell(r.game_code),
                     "completed" if r.completed else "incomplete",
-                    json.dumps(m, ensure_ascii=False),
-                    json.dumps(ser["payload"], ensure_ascii=False),
+                    val["tier"],
+                    sanitize_csv_cell(val["tierLabel"]),
+                    sanitize_csv_cell(";".join(val["flags"])),
+                    sanitize_csv_cell(json.dumps(m, ensure_ascii=False)),
+                    sanitize_csv_cell(json.dumps(ser["payload"], ensure_ascii=False)),
                 ]
             )
 
@@ -867,12 +899,15 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
                 [
                     "feedback",
                     r.id,
-                    r.app_version,
-                    r.subject_hash[:12],
+                    sanitize_csv_cell(r.app_version),
+                    r.subject_hash,
                     ser["createdAt"],
                     "",
-                    r.topic,
-                    r.status or "pending",
+                    sanitize_csv_cell(r.topic),
+                    sanitize_csv_cell(r.status or "pending"),
+                    "",
+                    "",
+                    "",
                     sanitize_csv_cell(r.message),
                     sanitize_csv_cell(json.dumps(ser["payload"], ensure_ascii=False)),
                 ]
@@ -887,12 +922,15 @@ def export_records_csv(session: Session, app_version: str = "v1.2", scope: str =
                 [
                     "telemetry",
                     r.id,
-                    r.app_version,
-                    r.subject_hash[:12],
+                    sanitize_csv_cell(r.app_version),
+                    r.subject_hash,
                     ser["createdAt"],
-                    r.age_group or "",
-                    f"{r.page_code}/{r.event_name}",
-                    r.scene or "",
+                    sanitize_csv_cell(r.age_group or ""),
+                    sanitize_csv_cell(f"{r.page_code}/{r.event_name}"),
+                    sanitize_csv_cell(r.scene or ""),
+                    "",
+                    "",
+                    "",
                     sanitize_csv_cell(f"{r.target_id or ''} ({r.duration_sec or 0}s)"),
                     sanitize_csv_cell(json.dumps(ser["payload"], ensure_ascii=False)),
                 ]

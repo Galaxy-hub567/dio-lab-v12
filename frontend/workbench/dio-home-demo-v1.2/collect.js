@@ -50,6 +50,8 @@
     logout: { label: '退出注销', pill: 'pill-stone' },
     export_csv: { label: '导出 CSV', pill: 'pill-sky' },
     export_json: { label: '导出 JSON', pill: 'pill-sky' },
+    export_sav: { label: '导出 SPSS (.sav)', pill: 'pill-mint' },
+    export_codebook: { label: '导出科研字典', pill: 'pill-sky' },
     update_feedback: { label: '反馈工单更新', pill: 'pill-sun' },
     delete_record: { label: '删除单条记录', pill: 'pill-coral' },
     batch_delete: { label: '批量删除记录', pill: 'pill-coral' },
@@ -111,6 +113,7 @@
     records: [],
     total: 0,
     analytics: null,
+    psychometrics: null,
     auditLogs: [],
     search: '',
     ageFilter: 'all',
@@ -271,9 +274,10 @@
   }
 
   async function loadAllData() {
-    const [listRes, analyticsRes, auditRes, catRes, gameDefRes] = await Promise.all([
+    const [listRes, analyticsRes, psychoRes, auditRes, catRes, gameDefRes] = await Promise.all([
       api('admin?appVersion=' + encodeURIComponent(currentAppVersion)),
       api('admin/analytics?appVersion=' + encodeURIComponent(currentAppVersion)),
+      api('admin/psychometrics?appVersion=' + encodeURIComponent(currentAppVersion)).catch(() => null),
       api('admin/audit-logs?limit=50'),
       api('admin/catalog/items?limit=100&offset=0'),
       api('admin/games?status=all').catch(() => ({ items: [], statusCounts: { published: 0, draft: 0, archived: 0 } })),
@@ -281,6 +285,7 @@
     state.records = listRes.items || [];
     state.total = listRes.total || 0;
     state.analytics = analyticsRes;
+    state.psychometrics = psychoRes;
     state.auditLogs = auditRes.items || [];
     state.catalogItems = catRes.items || [];
     state.catalogTotal = catRes.total || 0;
@@ -600,6 +605,65 @@
       kpiGrid.append(card);
     });
     root.append(kpiGrid);
+
+    // 1.5 心理测量信效度与多层次效度分层（v1.4.0 SPSS 科研质控卡片）
+    const psy = state.psychometrics;
+    if (psy && psy.validityFunnel) {
+      const psyPanel = el('section', 'panel');
+      psyPanel.style.marginBottom = '18px';
+      const ph = el('div', 'panel-head');
+      const phL = el('div');
+      phL.append(
+        el('h2', '', '心理测量信效度与多层次效度分层（SPSS 科研质控 · v1.4）'),
+        el('p', '', psy.methodologyNote || '自动将 5=不确定 标为 SPSS 离散用户缺失值，核心 10 题与情绪 2 题分离计分'),
+      );
+      const phBtns = el('div', 'cms-row-actions');
+      [
+        ['sav', 'test_wide', '答卷宽表 .sav'],
+        ['sav', 'game_wide', '游戏宽表 .sav'],
+        ['sav', 'subject_panel', '主体面板 .sav'],
+        ['codebook', 'test_wide', '数据字典 + .sps'],
+      ].forEach(([fmt, sc, label]) => {
+        const b = el('button', fmt === 'sav' && sc === 'test_wide' ? 'btn btn-primary btn-xs' : 'btn btn-outline btn-xs', label);
+        b.type = 'button';
+        b.addEventListener('click', () => triggerExport(fmt, sc, 'all'));
+        phBtns.append(b);
+      });
+      ph.append(phL, phBtns);
+      psyPanel.append(ph);
+
+      const tf = psy.validityFunnel.tests || {};
+      const gf = psy.validityFunnel.games || {};
+      const rel = psy.scaleReliability || {};
+      const alphaTxt = rel.coreCronbachAlpha != null ? String(rel.coreCronbachAlpha) : `样本不足 (N=${rel.listwiseCoreN || 0})`;
+      const sbTxt = rel.splitHalfSpearmanBrown != null ? String(rel.splitHalfSpearmanBrown) : `样本不足 (N=${rel.listwiseCoreN || 0})`;
+
+      const pGrid = el('dl', 'metrics-grid');
+      pGrid.style.marginBottom = '12px';
+      [
+        ['答卷 Tier 1 核心样本', `${tf.tier1 || 0} 份 (${tf.tier1Pct || 0}%)`],
+        ['答卷 Tier 2 敏感性复核', `${tf.tier2 || 0} 份 (${tf.tier2Pct || 0}%)`],
+        ['答卷 Tier 3 质控排除', `${tf.tier3 || 0} 份 (${tf.tier3Pct || 0}%)`],
+        ['核心 10 题 Cronbach\'s α', alphaTxt],
+        ['折半信度 Spearman-Brown', sbTxt],
+        ['游戏 Tier 1+2 有效局', `${(gf.tier1 || 0) + (gf.tier2 || 0)} / ${gf.total || 0} 局`],
+      ].forEach(([k, v]) => {
+        const box = el('div', 'metric-box');
+        box.append(el('dt', '', k), el('dd', '', v));
+        pGrid.append(box);
+      });
+      psyPanel.append(pGrid);
+
+      const subRow = el('div', 'col-pills');
+      (rel.subscales || []).forEach((s) => {
+        const metricName = s.recommendedMetric === 'spearman_brown' ? 'SB' : 'α';
+        const vStr = s.recommendedValue != null ? `${metricName}=${s.recommendedValue}` : `N=${s.validN}`;
+        const mStr = s.mean != null ? `均分 ${s.mean}` : '无有效分';
+        subRow.append(el('span', 'col-pill', `${s.title}(${s.itemCount}题)：${mStr} · ${vStr}`));
+      });
+      psyPanel.append(subRow);
+      root.append(psyPanel);
+    }
 
     // 2. 中部双栏图表（14 天堆叠趋势图 + 四年龄分区分布）
     const mid = el('div', 'panel-grid-2');
@@ -1131,6 +1195,15 @@
 
     meta.append(el('span', 'pill pill-stone mono', `主体 ${rec.subject.slice(0, 12)}`));
 
+    if (rec.validity && rec.validity.tier) {
+      const vPill = rec.validity.tier === 1 ? 'pill-mint' : rec.validity.tier === 2 ? 'pill-sun' : 'pill-coral';
+      const vShort = rec.validity.tier === 1 ? 'Tier 1 核心' : rec.validity.tier === 2 ? 'Tier 2 复核' : 'Tier 3 排除';
+      const flagTxt = (rec.validity.flags || []).length ? ` · ${rec.validity.flags.join(',')}` : '';
+      const badge = el('span', `pill ${vPill}`, vShort + flagTxt);
+      badge.title = rec.validity.tierLabel || vShort;
+      meta.append(badge);
+    }
+
     if (rec.type === 'test') {
       if (statusOnly(rec)) {
         meta.append(el('span', 'pill pill-stone', '未上传答案（仅存状态）'));
@@ -1282,13 +1355,57 @@
           ],
         };
       case 'breath':
-      default:
         return {
           difficulty: `${(d.phases || []).filter(Boolean).join('–')} 秒 · ${d.rounds} 轮`,
           fields: [
             ['完成轮数', `${m.rounds} 轮`],
             ['累计练习', `${m.practiceSeconds} 秒`],
           ],
+        };
+      case 'grid_span':
+      case 'digit_span':
+        return {
+          difficulty: `起始广度 ${d.startSpan || 3} · ${d.trials || 8} 轮${d.reverse ? ' · 逆序' : ''}`,
+          fields: [
+            ['最高广度', `${m.maxSpan ?? '—'}`],
+            ['正确率', `${m.accuracy ?? '—'}%`],
+            ['平均反应', m.avgResponseMs != null ? `${m.avgResponseMs} ms` : '—'],
+          ],
+        };
+      case 'flanker':
+        return {
+          difficulty: `${d.trials || 24} 轮 · 限时 ${d.stimulusMs || 1500} ms`,
+          fields: [
+            ['正确率', `${m.accuracy ?? '—'}%`],
+            ['侧翼冲突代价', m.flankerEffectMs != null ? `${m.flankerEffectMs} ms` : '—'],
+            ['一致/冲突 RT', `${m.congruentRtMs ?? '—'} / ${m.incongruentRtMs ?? '—'} ms`],
+          ],
+        };
+      case 'speed_match':
+        return {
+          difficulty: `${d.nBack || 1}-Back · ${d.limitSeconds || 45} 秒`,
+          fields: [
+            ['得分', `${m.score ?? '—'}`],
+            ['正确率', `${m.accuracy ?? '—'}%`],
+            ['平均反应', m.avgReactionMs != null ? `${m.avgReactionMs} ms` : '—'],
+          ],
+        };
+      case 'rule_switch':
+        return {
+          difficulty: `${d.trials || 24} 轮 · 双轨规则切换`,
+          fields: [
+            ['正确率', `${m.accuracy ?? '—'}%`],
+            ['切换代价', m.switchCostMs != null ? `${m.switchCostMs} ms` : '—'],
+            ['重复/切换 RT', `${m.repeatRtMs ?? '—'} / ${m.switchRtMs ?? '—'} ms`],
+          ],
+        };
+      default:
+        return {
+          difficulty: JSON.stringify(d || {}).slice(0, 60),
+          fields: Object.entries(m || {})
+            .filter(([, v]) => typeof v !== 'object')
+            .slice(0, 4)
+            .map(([k, v]) => [k, String(v)]),
         };
     }
   }
@@ -1383,24 +1500,36 @@
     }
   }
 
-  /* ---------------- 导出 CSV / JSON ---------------- */
-  async function triggerExport(format, scope = 'all') {
+  /* ---------------- 导出 SPSS (.sav) / CSV / JSON / Codebook ---------------- */
+  async function triggerExport(format, scope = 'all', validityTier = 'all') {
     try {
-      const res = await fetch(
-        `/api/dio-data/admin/export?appVersion=${encodeURIComponent(currentAppVersion)}&format=${format}&scope=${scope}`,
-        { headers: { Authorization: 'Bearer ' + state.token }, cache: 'no-store' },
-      );
+      const qs = new URLSearchParams({
+        appVersion: currentAppVersion,
+        format,
+        scope,
+        validityTier,
+      });
+      const res = await fetch(`/api/dio-data/admin/export?${qs.toString()}`, {
+        headers: { Authorization: 'Bearer ' + state.token },
+        cache: 'no-store',
+      });
       if (!res.ok) throw new Error('导出失败，请稍后重试');
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
+      const ext = format === 'codebook' ? 'json' : format;
       a.href = url;
-      a.download = `dio_${currentAppVersion}_${scope}.${format}`;
+      a.download = `dio_${currentAppVersion}_${scope}_${validityTier}.${ext}`;
       document.body.append(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toast(`已开始下载 ${format.toUpperCase()} 匿名科研数据集`);
+      const sha = res.headers.get('X-Dataset-SHA256');
+      toast(
+        format === 'sav'
+          ? `已下载原生 SPSS (.sav) 数据集${sha ? ' · SHA256 ' + sha.slice(0, 10) : ''}`
+          : `已开始下载 ${format.toUpperCase()} 匿名科研数据集`,
+      );
       loadAllData().then(() => {
         if (activeView() === 'system') renderSystemView();
       });
@@ -2041,32 +2170,51 @@
     // 2. 双栏治理卡片（数据导出 + 180 天留存清理与改密）
     const govGrid = el('div', 'gov-grid');
 
-    // 左：科研数据导出
+    // 左：科研数据导出（原生 SPSS .sav + 多层次效度过滤 + CSV/JSON/Codebook）
     const expPanel = el('section', 'panel');
     expPanel.append(
-      el('h2', '', '匿名科研数据集一键导出'),
-      el('p', '', '导出的 CSV 自动写入 UTF-8 BOM 头，保证 Excel 打开中文零乱码；所有操作均写入审计日志。'),
+      el('h2', '', '科研级数据集一键导出（SPSS .sav · CSV · Codebook）'),
+      el('p', '', '原生 SPSS .sav 自动写入中文变量标签、值标签、测量尺度、多层次效度 Tier 1/2/3 与 5=不确定 离散用户缺失值；每次导出写入审计日志与 SHA-256 摘要。'),
     );
     const expForm = el('div', 'inline-form');
     const scopeSel = el('select');
     [
-      ['all', '导出范围：全量记录（答卷 + 游戏 + 反馈）'],
-      ['test', '仅导出：测试答卷'],
-      ['game', '仅导出：专注小游戏成绩'],
-      ['feedback', '仅导出：站内反馈工单'],
-      ['telemetry', '仅导出：工具包与站内交互遥测'],
+      ['test_wide', '科研宽表：12 题自测答卷（含 4 维分 + 效度分层）'],
+      ['game_wide', '科研宽表：认知训练游戏（含 RT + SDT d\'/c + 效度分层）'],
+      ['subject_panel', '科研宽表：主体级跨模态面板（T0 / 末次 / Delta + 游戏汇总）'],
+      ['all', '扁平长表：全量记录（答卷 + 游戏 + 反馈）'],
+      ['test', '扁平长表：仅测试答卷'],
+      ['game', '扁平长表：仅专注小游戏成绩'],
+      ['feedback', '扁平长表：仅站内反馈工单'],
+      ['telemetry', '扁平长表：仅工具包与站内交互遥测'],
     ].forEach(([v, l]) => {
       const o = el('option', '', l);
       o.value = v;
       scopeSel.append(o);
     });
-    const csvBtn = el('button', 'btn btn-primary btn-sm', '导出 CSV (Excel)');
+    const tierSel = el('select');
+    [
+      ['all', '效度筛选：保留全部（含 Tier 1/2/3 标记列）'],
+      ['tier1_and_2', '效度筛选：仅导出 Tier 1 + Tier 2（敏感性分析集）'],
+      ['tier1_high', '效度筛选：仅导出 Tier 1 高信效度核心样本'],
+    ].forEach(([v, l]) => {
+      const o = el('option', '', l);
+      o.value = v;
+      tierSel.append(o);
+    });
+    const savBtn = el('button', 'btn btn-primary btn-sm', '导出原生 SPSS (.sav)');
+    savBtn.type = 'button';
+    savBtn.addEventListener('click', () => triggerExport('sav', scopeSel.value, tierSel.value));
+    const csvBtn = el('button', 'btn btn-outline btn-sm', '导出 CSV (Excel)');
     csvBtn.type = 'button';
-    csvBtn.addEventListener('click', () => triggerExport('csv', scopeSel.value));
+    csvBtn.addEventListener('click', () => triggerExport('csv', scopeSel.value, tierSel.value));
+    const cbBtn = el('button', 'btn btn-outline btn-sm', '导出数据字典 (.sps)');
+    cbBtn.type = 'button';
+    cbBtn.addEventListener('click', () => triggerExport('codebook', scopeSel.value, tierSel.value));
     const jsonBtn = el('button', 'btn btn-outline btn-sm', '导出 JSON');
     jsonBtn.type = 'button';
-    jsonBtn.addEventListener('click', () => triggerExport('json', scopeSel.value));
-    expForm.append(scopeSel, csvBtn, jsonBtn);
+    jsonBtn.addEventListener('click', () => triggerExport('json', scopeSel.value, tierSel.value));
+    expForm.append(scopeSel, tierSel, savBtn, csvBtn, cbBtn, jsonBtn);
     expPanel.append(expForm);
 
     // 密码轮换区
@@ -2249,10 +2397,19 @@
     }
   });
 
+  const savTopBtn = $('quick-export-sav');
+  if (savTopBtn) {
+    savTopBtn.addEventListener('click', () => {
+      const v = activeView();
+      const scope = v === 'game' ? 'game_wide' : v === 'users' ? 'subject_panel' : 'test_wide';
+      triggerExport('sav', scope, 'all');
+    });
+  }
+
   $('quick-export-csv').addEventListener('click', () => {
     const v = activeView();
     const scope = ['test', 'game', 'feedback'].includes(v) ? v : 'all';
-    triggerExport('csv', scope);
+    triggerExport('csv', scope, 'all');
   });
 
   const verSel = $('version-select');

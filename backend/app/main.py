@@ -84,6 +84,12 @@ from .models import (
     TestSubmission,
     utc_now,
 )
+from .psychometrics import (
+    build_research_codebook,
+    compute_psychometrics_report,
+    export_spss_sav_bytes,
+    export_wide_csv,
+)
 from .security import (
     dummy_verify_password,
     generate_admin_token,
@@ -223,14 +229,14 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="D.I.O Lab v1.3 Backend & Cognitive Game Platform API",
-    version="1.3.0",
+    title="D.I.O Lab v1.4 Psychometrics, SPSS Research & Cognitive Platform API",
+    version="1.4.0",
     description=(
-        "D.I.O Lab（Development, Improvement, Optimize）中文 ADHD 自我筛查、动态资源中心与专注训练平台后端接口服务。\n\n"
-        "- **数据库驱动动态内容中心**：资源中心的博客文章、视频播客、社区、外部应用与书籍统一由 `catalog_items` 数据库表驱动，支持管理员在 `/collect` 新建、编辑、发布与下架并立即生效。\n"
-        "- **隐私优先架构**：所有匿名主体经 `HMAC-SHA256` 单向加盐脱敏，不收集手机号、邮箱或任何 PII。\n"
-        "- **数据生命周期治理**：9 张规范化核心表，匿名科研数据支持自助一键擦除与 180 天自动清理，内容目录独立治理。\n"
-        "- **安全与性能**：7 层 WAF/限流/OWASP 安全头、`nh3` 白名单 HTML 净化、GZip 压缩传输与不可变审计日志。"
+        "D.I.O Lab（Development, Improvement, Optimize）中文 ADHD 非诊断性日常注意力行为自评参考、动态资源中心与认知训练平台后端接口服务。\n\n"
+        "- **科研级心理测量与原生 SPSS (.sav) 导出（v1.4.0）**：内置三层效度标定（Tier 1 核心 / Tier 2 敏感性复核 / Tier 3 排除）、Cronbach's α / Spearman-Brown / r_it / 信号检测论 d' 与 c，一键导出含中文变量标签、值标签及离散用户缺失值（`5=不确定`）的原生 SPSS `.sav` 宽表。\n"
+        "- **数据库驱动动态内容中心与认知游戏库**：10 张规范化核心表，支持管理员在线管理资源文章与 Cogmed × Lumosity 认知游戏包。\n"
+        "- **隐私优先架构**：所有匿名主体经 `HMAC-SHA256` 单向加盐脱敏，零 PII，支持自助一键擦除与 180 天自动清理。\n"
+        "- **纵深安全与可追溯审计**：防伪造反代 IP 解析、跨主体幂等防覆写、CSV 公式注入全列消毒、`nh3` 白名单净化与不可变审计日志。"
     ),
     openapi_tags=OPENAPI_TAGS,
     docs_url=None,
@@ -363,7 +369,7 @@ def health_check(session: Session = Depends(get_session)):
     return {
         "ok": True,
         "service": "dio-v1.2-backend",
-        "version": "1.3.0",
+        "version": "1.4.0",
         "appVersion": "v1.2",
         "supportedAppVersions": ["v1.2", "v1.1"],
         "database": {
@@ -403,7 +409,7 @@ def workbench_config(session: Session = Depends(get_session)):
     return {
         "ok": True,
         "service": "dio-v1.2-backend",
-        "version": "1.2.4",
+        "version": "1.4.0",
         "projects": [
             {
                 "id": "dio-v1.2",
@@ -489,6 +495,8 @@ def submit_record(
 
         if payload.researchConsent is False:
             if existing:
+                if existing.subject_hash != subject_hash:
+                    raise DioApiError(409, "该提交编号已被其他匿名主体占用，禁止跨主体访问或覆盖")
                 return {"ok": True, "id": existing.id, "uploadStatus": existing.upload_status}
             row = TestSubmission(
                 submission_id=sub_id,
@@ -513,6 +521,8 @@ def submit_record(
             child_range = "preschool"
 
         if existing:
+            if existing.subject_hash != subject_hash:
+                raise DioApiError(409, "该提交编号已被其他匿名主体占用，禁止跨主体覆盖")
             existing.research_consent = True
             existing.upload_status = "uploaded"
             existing.purpose = "research"
@@ -552,6 +562,8 @@ def submit_record(
         sub_id = (payload.submissionId or str(uuid4())).strip()
         existing_game = session.exec(select(GameRecord).where(GameRecord.submission_id == sub_id)).first()
         if existing_game:
+            if existing_game.subject_hash != subject_hash:
+                raise DioApiError(409, "该游戏提交编号已被其他匿名主体占用，禁止跨主体访问")
             return {"ok": True, "id": existing_game.id}
 
         game_code = payload.game.strip().lower()
@@ -858,7 +870,7 @@ def admin_list_records(
 @app.get(
     "/api/dio-data/admin/analytics",
     tags=["4. 数据分析、导出与治理后台"],
-    summary="获取多维科研分析指标、14 天趋势、五款游戏表现与 7 表数据库探针",
+    summary="获取多维科研分析指标、14 天趋势、认知游戏表现与 10 表数据库探针",
 )
 def admin_analytics(
     appVersion: str = Query(default="v1.2", max_length=16),
@@ -866,6 +878,27 @@ def admin_analytics(
     session: Session = Depends(get_session),
 ):
     return build_analytics_dashboard(session, app_version=appVersion)
+
+
+@app.get(
+    "/api/dio-data/admin/psychometrics",
+    tags=["4. 数据分析、导出与治理后台"],
+    summary="实时心理测量信效度引擎（三层效度漏斗、Cronbach's α、Spearman-Brown、r_it 与信号检测论 d'/c）",
+    description="对 12 题分年龄自评量表与 10 款认知训练游戏执行实时质量分层（Tier 1 核心 / Tier 2 敏感性复核 / Tier 3 排除），自动将 5=不确定 设为缺失值排除，避免统计污染。",
+)
+def admin_psychometrics(
+    appVersion: str = Query(default="v1.2", max_length=16),
+    ageGroup: Literal["all", "young", "youth", "adult", "senior"] = Query(default="all"),
+    validityTier: Literal["tier1_high", "tier1_and_2", "all"] = Query(default="tier1_and_2"),
+    _admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    return compute_psychometrics_report(
+        session=session,
+        app_version=appVersion,
+        age_group=ageGroup,
+        validity_tier=validityTier,
+    )
 
 
 @app.patch(
@@ -971,21 +1004,77 @@ def admin_batch_delete_records(
 @app.get(
     "/api/dio-data/admin/export",
     tags=["4. 数据分析、导出与治理后台"],
-    summary="一键导出匿名科研数据集（UTF-8 BOM CSV 或结构化 JSON）",
-    description="CSV 自动写入 UTF-8 BOM 头，保证 Windows Excel 双击打开中文零乱码；每次导出均写入管理员审计日志。",
+    summary="一键导出匿名科研数据集（原生 SPSS .sav / UTF-8 BOM CSV / JSON / 科研数据字典 Codebook）",
+    description=(
+        "支持原生 IBM SPSS `.sav` 二进制格式（含完整中文变量标签、值标签、测量尺度、多层次效度 Tier 1/2/3 与 `5=不确定` 离散用户缺失值）、"
+        "宽表与长表 UTF-8 BOM CSV（全列防公式注入）及 JSON/SPSS 语法字典；每次导出均写入管理员审计日志。"
+    ),
 )
 def admin_export_dataset(
     request: Request,
     appVersion: str = Query(default="v1.2", max_length=16),
-    format: Literal["csv", "json"] = Query(default="csv"),
-    scope: Literal["all", "test", "game", "feedback", "telemetry"] = Query(default="all"),
+    format: Literal["csv", "json", "sav", "codebook"] = Query(default="csv"),
+    scope: Literal["all", "test", "game", "feedback", "telemetry", "test_wide", "game_wide", "subject_panel"] = Query(default="all"),
+    validityTier: Literal["all", "tier1_high", "tier1_and_2"] = Query(default="all"),
     admin: AdminUser = Depends(require_admin_user),
     session: Session = Depends(get_session),
 ):
     stamp = utc_now().strftime("%Y%m%d_%H%M")
+    wide_scope = scope if scope in ("test_wide", "game_wide", "subject_panel") else ("game_wide" if scope == "game" else "test_wide")
+
+    if format == "sav":
+        sav_bytes, manifest = export_spss_sav_bytes(
+            session=session,
+            scope=wide_scope,
+            app_version=appVersion,
+            validity_tier=validityTier,
+        )
+        record_audit_log(
+            session,
+            admin.username,
+            "export_sav",
+            f"导出 SPSS .sav（version={appVersion}, scope={wide_scope}, tier={validityTier}, rows={manifest['rows']}, sha256={manifest['sha256'][:12]}）",
+            _client_ip(request),
+        )
+        return Response(
+            content=sav_bytes,
+            media_type="application/octet-stream",
+            headers={
+                "Content-Disposition": f'attachment; filename="dio_{appVersion}_{wide_scope}_{validityTier}_{stamp}.sav"',
+                "X-Dataset-SHA256": manifest["sha256"],
+                "X-Dataset-Rows": str(manifest["rows"]),
+                "X-Dataset-Columns": str(manifest["columns"]),
+            },
+        )
+
+    if format == "codebook":
+        cb = build_research_codebook(
+            session=session,
+            scope=wide_scope,
+            app_version=appVersion,
+            validity_tier=validityTier,
+        )
+        record_audit_log(
+            session,
+            admin.username,
+            "export_codebook",
+            f"导出科研数据字典与 SPSS 语法（version={appVersion}, scope={wide_scope}, tier={validityTier}）",
+            _client_ip(request),
+        )
+        return Response(
+            content=json.dumps(cb, ensure_ascii=False, indent=2).encode("utf-8"),
+            media_type="application/json; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="dio_{appVersion}_{wide_scope}_codebook_{stamp}.json"',
+            },
+        )
+
     if format == "csv":
-        csv_text = export_records_csv(session, app_version=appVersion, scope=scope)
-        record_audit_log(session, admin.username, "export_csv", f"导出 CSV 数据集（version={appVersion}, scope={scope}）", _client_ip(request))
+        if scope in ("test_wide", "game_wide", "subject_panel"):
+            csv_text = export_wide_csv(session, scope=scope, app_version=appVersion, validity_tier=validityTier)
+        else:
+            csv_text = export_records_csv(session, app_version=appVersion, scope=scope)
+        record_audit_log(session, admin.username, "export_csv", f"导出 CSV 数据集（version={appVersion}, scope={scope}, tier={validityTier}）", _client_ip(request))
         return Response(
             content=csv_text.encode("utf-8"),
             media_type="text/csv; charset=utf-8",
