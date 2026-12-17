@@ -26,6 +26,11 @@
     memory: '记忆翻牌',
     stroop: '颜色干扰',
     breath: '呼吸气泡',
+    grid_span: '空间矩阵回溯 (Cogmed)',
+    digit_span: '逆序数字序列 (Cogmed)',
+    flanker: '候鸟定向追踪 (Lumosity)',
+    speed_match: '极速符号匹配 (Lumosity)',
+    rule_switch: '双轨规则切换 (Lumosity)',
   };
   const TOPIC_LABELS = {
     resource: '推荐资源',
@@ -54,6 +59,11 @@
     catalog_update: { label: '编辑资源内容', pill: 'pill-sun' },
     catalog_publish: { label: '发布资源上线', pill: 'pill-mint' },
     catalog_unpublish: { label: '下架资源归档', pill: 'pill-stone' },
+    game_create: { label: '新建认知游戏', pill: 'pill-sky' },
+    game_update: { label: '编辑游戏配置', pill: 'pill-sun' },
+    game_publish: { label: '发布游戏上线', pill: 'pill-mint' },
+    game_unpublish: { label: '下架游戏归档', pill: 'pill-stone' },
+    game_import: { label: '导入游戏包', pill: 'pill-mint' },
   };
   const CATALOG_TYPE_LABELS = {
     blog: { label: '博客文章', pill: 'pill-mint' },
@@ -261,11 +271,12 @@
   }
 
   async function loadAllData() {
-    const [listRes, analyticsRes, auditRes, catRes] = await Promise.all([
+    const [listRes, analyticsRes, auditRes, catRes, gameDefRes] = await Promise.all([
       api('admin?appVersion=' + encodeURIComponent(currentAppVersion)),
       api('admin/analytics?appVersion=' + encodeURIComponent(currentAppVersion)),
       api('admin/audit-logs?limit=50'),
       api('admin/catalog/items?limit=100&offset=0'),
+      api('admin/games?status=all').catch(() => ({ items: [], statusCounts: { published: 0, draft: 0, archived: 0 } })),
     ]);
     state.records = listRes.items || [];
     state.total = listRes.total || 0;
@@ -274,6 +285,8 @@
     state.catalogItems = catRes.items || [];
     state.catalogTotal = catRes.total || 0;
     state.catalogStatusCounts = catRes.statusCounts || { draft: 0, published: 0, archived: 0 };
+    state.gameDefs = gameDefRes.items || [];
+    state.gameStatusCounts = gameDefRes.statusCounts || { published: 0, draft: 0, archived: 0 };
     updateSidebarBadges();
   }
 
@@ -286,6 +299,7 @@
       (state.catalogStatusCounts.archived || 0);
     const map = {
       catalog: catTotal,
+      games: (state.gameDefs || []).length,
       test: kpi.totalTests,
       game: kpi.totalGames,
       feedback: kpi.totalFeedbacks,
@@ -304,17 +318,18 @@
   /* ---------------- 路由视图切换 ---------------- */
   function activeView() {
     const h = location.hash.slice(1);
-    return ['overview', 'catalog', 'test', 'game', 'feedback', 'users', 'system'].includes(h) ? h : 'overview';
+    return ['overview', 'catalog', 'games', 'test', 'game', 'feedback', 'users', 'system'].includes(h) ? h : 'overview';
   }
 
   const VIEW_META = {
     overview: ['数据总览', '全站四年龄分区科研统计、14 天采集趋势与认知小游戏汇总'],
     catalog: ['动态资源中心管理', '在线新建、编辑、发布与下架博客文章、视频播客、社区、外部应用与书籍（实时生效）'],
+    games: ['认知训练游戏库与动态导入', '参考 Cogmed × Lumosity 范式，支持一键导入扩展游戏包或上传自定义 JSON 游戏定义'],
     test: ['测试答卷档案', '查看分年龄 12 题研究答卷与「未上传」完成状态记录'],
-    game: ['专注小游戏记录', '舒尔特方格、红绿灯反应、记忆翻牌、颜色干扰与呼吸气泡表现'],
+    game: ['专注小游戏记录', '舒尔特方格、红绿灯反应、记忆翻牌、颜色干扰、呼吸气泡及 Cogmed/Lumosity 扩展训练表现'],
     feedback: ['站内反馈工单', '匿名用户纠错、资源推荐与隐私建议处理工作流'],
     users: ['匿名主体档案', '按 HMAC-SHA256 匿名编号纵览同一浏览器的全周期轨迹'],
-    system: ['数据库与治理中心', '实时 9 表结构探针、CSV/JSON 科研导出、180 天留存清理与操作审计'],
+    system: ['数据库与治理中心', '实时 10 表结构探针、CSV/JSON 科研导出、180 天留存清理与操作审计'],
   };
 
   function renderCurrentView() {
@@ -327,16 +342,204 @@
       a.classList.toggle('is-active', a.dataset.view === view);
     });
 
-    $('global-search-wrap').hidden = view === 'overview' || view === 'system' || view === 'catalog';
+    $('global-search-wrap').hidden = view === 'overview' || view === 'system' || view === 'catalog' || view === 'games';
     $('view-overview').hidden = view !== 'overview';
     $('view-catalog').hidden = view !== 'catalog';
+    $('view-games').hidden = view !== 'games';
     $('view-records').hidden = !['test', 'game', 'feedback', 'users'].includes(view);
     $('view-system').hidden = view !== 'system';
 
     if (view === 'overview') renderOverview();
     else if (view === 'catalog') renderCatalogView();
+    else if (view === 'games') renderGamesView();
     else if (view === 'system') renderSystemView();
     else renderRecordsView(view);
+  }
+
+  /* ---------------- 视图 1.5：Cogmed × Lumosity 游戏库与动态导入 ---------------- */
+  const SAMPLE_IMPORT_JSON = JSON.stringify({
+    overwrite: true,
+    autoPublish: true,
+    games: [
+      {
+        code: 'custom_nback_focus',
+        name: '自定义 · 专注 N-Back 挑战',
+        emoji: '🔥',
+        domain: 'working_memory',
+        inspiration: 'custom',
+        engineType: 'speed_match',
+        tagline: '通过后端 JSON 一键导入的自定义 N-Back 训练任务',
+        howToPlay: '判断当前符号与前 2 张是否一致，训练持续注意与工作记忆更新。',
+        scientificRationale: '基于 Lumosity Speed Match / Cogmed 工作记忆更新范式参数化配置。',
+        targetAges: ['youth', 'adult'],
+        ageConfig: {
+          youth: { nBack: 2, limitSeconds: 45, symbolCount: 5 },
+          adult: { nBack: 2, limitSeconds: 60, symbolCount: 6 },
+        },
+        scoringSchema: { primaryMetric: 'score', direction: 'higher_better', unit: '分' },
+        sortOrder: 40,
+      },
+    ],
+  }, null, 2);
+
+  function renderGamesView() {
+    const root = $('view-games');
+    root.replaceChildren();
+    const defs = state.gameDefs || [];
+    const sc = state.gameStatusCounts || { published: 0, draft: 0, archived: 0 };
+
+    const topCard = el('div', 'panel-card');
+    topCard.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:17px">Cogmed × Lumosity 动态游戏库（共 ${defs.length} 款）</h2>
+          <p style="margin:0;font-size:13px;color:var(--muted)">已上线 ${sc.published} · 草稿 ${sc.draft} · 已下架 ${sc.archived} —— 任何导入并发布的游戏会立即在「认知训练实验室」可玩并写入数据库！</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <a href="game/cog-lab.html" target="_blank" class="btn btn-primary btn-sm">打开认知训练实验室试玩 →</a>
+          <button type="button" id="btn-export-games" class="btn btn-outline btn-sm">导出游戏包 JSON</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid var(--border)">
+        <button type="button" class="btn btn-outline btn-sm" data-pack="cogmed_advanced">+ 一键导入 Cogmed 进阶包（5×5 逆序星阵 / 极速倒背）</button>
+        <button type="button" class="btn btn-outline btn-sm" data-pack="lumosity_advanced">+ 一键导入 Lumosity 进阶包（2-Back 闪电战 / 高冲突领航）</button>
+        <button type="button" class="btn btn-outline btn-sm" data-pack="all_presets">+ 一键导入全部进阶扩展包</button>
+      </div>
+    `;
+    root.appendChild(topCard);
+
+    topCard.querySelector('#btn-export-games').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/dio-data/admin/games/export', { headers: { Authorization: 'Bearer ' + state.token }, cache: 'no-store' });
+        if (!res.ok) throw new Error('导出失败');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'dio_games_pack_v1.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast('已导出全部游戏定义 JSON 包');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    topCard.querySelectorAll('[data-pack]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          const res = await api('admin/games/import', {
+            method: 'POST',
+            body: { presetPack: btn.dataset.pack, overwrite: false, autoPublish: true },
+          });
+          await loadAllData();
+          renderGamesView();
+          toast(`扩展包导入完成：新增 ${res.createdCount} 款，跳过已存在 ${res.skippedCount} 款！`);
+        } catch (err) {
+          toast(err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    // 自定义 JSON 导入卡片
+    const importCard = el('div', 'panel-card');
+    importCard.style.marginTop = '16px';
+    importCard.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+        <div>
+          <h3 style="margin:0 0 2px;font-size:15px">自定义 JSON 游戏导入器</h3>
+          <p style="margin:0;font-size:12.5px;color:var(--muted)">支持选择本地 <code>.json</code> 游戏包或直接编辑下方 JSON，绑定 <code>grid_span / digit_span / flanker / speed_match / rule_switch / custom_metrics</code> 任意引擎模板。</p>
+        </div>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer">
+          选择 .json 文件
+          <input type="file" id="game-json-file" accept="application/json,.json" hidden />
+        </label>
+      </div>
+      <textarea id="game-import-json" rows="9" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--ink)"></textarea>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">
+        <span style="font-size:12px;color:var(--muted)">导入采用幂等事务，并写入审计日志（<code>game_import</code>）。</span>
+        <button type="button" id="btn-run-json-import" class="btn btn-primary btn-sm">校验并导入到后端游戏库</button>
+      </div>
+    `;
+    root.appendChild(importCard);
+    const ta = importCard.querySelector('#game-import-json');
+    ta.value = SAMPLE_IMPORT_JSON;
+
+    importCard.querySelector('#game-json-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      ta.value = await f.text();
+      toast(`已载入文件 ${f.name}，点击「校验并导入」即可入库`);
+    });
+
+    importCard.querySelector('#btn-run-json-import').addEventListener('click', async () => {
+      try {
+        const parsed = JSON.parse(ta.value);
+        const body = Array.isArray(parsed) ? { games: parsed, overwrite: true, autoPublish: true } : parsed;
+        const res = await api('admin/games/import', { method: 'POST', body });
+        await loadAllData();
+        renderGamesView();
+        toast(`JSON 导入成功：新增 ${res.createdCount} · 更新 ${res.updatedCount} · 跳过 ${res.skippedCount}`);
+      } catch (err) {
+        toast('导入失败：' + (err?.message || err), true);
+      }
+    });
+
+    // 已注册游戏清单表格
+    const listCard = el('div', 'panel-card');
+    listCard.style.marginTop = '16px';
+    const inspTag = { cogmed: 'pill-sky', lumosity: 'pill-sun', custom: 'pill-coral', dio_core: 'pill-mint' };
+    listCard.innerHTML = `
+      <h3 style="margin:0 0 12px;font-size:15px">数据库已注册游戏清单（<code>game_definitions</code>）</h3>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead>
+            <tr style="text-align:left;border-bottom:1px solid var(--border);color:var(--muted)">
+              <th style="padding:8px">游戏</th>
+              <th style="padding:8px">编码 / 引擎</th>
+              <th style="padding:8px">来源范式</th>
+              <th style="padding:8px">状态</th>
+              <th style="padding:8px;text-align:right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="games-tbody"></tbody>
+        </table>
+      </div>
+    `;
+    root.appendChild(listCard);
+    const tbody = listCard.querySelector('#games-tbody');
+    defs.forEach((g) => {
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid var(--border)';
+      const stMeta = CATALOG_STATUS_LABELS[g.status] || { label: g.status, pill: 'pill-stone' };
+      tr.innerHTML = `
+        <td style="padding:10px 8px"><strong>${g.emoji || '🧠'} ${g.name}</strong><div style="font-size:12px;color:var(--muted)">${g.tagline || ''}</div></td>
+        <td style="padding:10px 8px"><code>${g.code}</code><div style="font-size:11.5px;color:var(--muted)">${g.engineType}</div></td>
+        <td style="padding:10px 8px"><span class="pill ${inspTag[g.inspiration] || 'pill-stone'}">${g.inspiration}</span></td>
+        <td style="padding:10px 8px"><span class="pill ${stMeta.pill}">${stMeta.label}</span></td>
+        <td style="padding:10px 8px;text-align:right;white-space:nowrap">
+          <a href="game/cog-lab.html?game=${encodeURIComponent(g.code)}" target="_blank" class="btn btn-outline btn-sm" style="margin-right:6px">试玩</a>
+          <button type="button" class="btn btn-outline btn-sm" data-toggle="${g.id}" data-status="${g.status}">${g.status === 'published' ? '下架' : '发布'}</button>
+        </td>
+      `;
+      tr.querySelector('[data-toggle]').addEventListener('click', async () => {
+        const ep = g.status === 'published' ? `admin/games/${g.id}/unpublish` : `admin/games/${g.id}/publish`;
+        try {
+          await api(ep, { method: 'POST' });
+          await loadAllData();
+          renderGamesView();
+          toast(g.status === 'published' ? `已下架 ${g.name}` : `已发布上线 ${g.name}`);
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
+      tbody.appendChild(tr);
+    });
   }
 
   /* ---------------- 视图 1：数据总览大屏 ---------------- */

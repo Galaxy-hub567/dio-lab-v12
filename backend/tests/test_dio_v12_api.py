@@ -284,8 +284,8 @@ def test_analytics_feedback_triage_export_batch_delete_audit_and_docs(client: Te
     assert an["kpi"]["totalFeedbacks"] == 2
     assert an["kpi"]["totalEvents"] == 4
     assert len(an["dailyTrend"]) == 14
-    assert len(an["gamePerformance"]) == 5
-    assert len(an["databaseInspector"]["tables"]) == 9
+    assert len(an["gamePerformance"]) >= 10
+    assert len(an["databaseInspector"]["tables"]) == 10
     assert an["contentCatalog"]["articles"] == 39
     assert an["telemetryInsights"]["toolkitCompletions"] == 1
     assert an["telemetryInsights"]["toolkitFocusMinutes"] == 35.0
@@ -474,7 +474,7 @@ def test_telemetry_ingestion_privacy_erasure_and_retention(client: TestClient):
     assert r.json()["ingested"] == 2
 
     health = client.get("/api/dio-data/health").json()
-    assert health["database"]["tableCount"] == 9
+    assert health["database"]["tableCount"] == 10
     assert health["counts"]["interactionEvents"] == 2
 
     # 撤回同意并物理擦除：interaction_events 与 anonymous_subjects 必须彻底清空

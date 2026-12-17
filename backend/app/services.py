@@ -27,6 +27,7 @@ from .models import (
     AuditLog,
     CatalogItem,
     FeedbackMessage,
+    GameDefinition,
     GameRecord,
     InteractionEvent,
     TestSubmission,
@@ -88,6 +89,7 @@ TABLE_META = [
     ("feedback_messages", "站内反馈与工单表", "FK: subject_hash · 状态机 pending/reviewed/resolved", FeedbackMessage),
     ("interaction_events", "匿名工具包与交互遥测表", "FK: subject_hash · 计时器/噪音/资源/阅读 180 天清理", InteractionEvent),
     ("catalog_items", "动态资源中心与博客内容表", "UK: key · 复合索引 (status, type, sort_order) · 独立于科研清理", CatalogItem),
+    ("game_definitions", "认知训练游戏定义与动态导入表", "UK: code · 支持 Cogmed/Lumosity 与自定义 JSON 游戏导入", GameDefinition),
     ("admin_users", "管理员账号表", "UK: username · PBKDF2-HMAC-SHA256 200k 轮", AdminUser),
     ("admin_sessions", "管理员安全会话表", "PK: token_hash (SHA-256) · 12h 自动过期", AdminSession),
     ("audit_logs", "高敏操作审计日志表", "不可变审计轨迹（登录/内容发布编辑/导出/删除/清理/改密）", AuditLog),
@@ -618,7 +620,34 @@ def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Di
         "stroop": ("颜色干扰", "抗干扰力"),
         "breath": ("呼吸气泡", "情绪节律"),
     }
-    for code, (cn_name, skill) in game_labels.items():
+    domain_cn = {
+        "working_memory": "工作记忆",
+        "attention": "选择性注意",
+        "flexibility": "认知灵活",
+        "processing_speed": "加工速度",
+        "inhibition": "冲动抑制",
+        "emotion": "情绪节律",
+    }
+    db_game_defs = {
+        gd.code: gd
+        for gd in session.exec(select(GameDefinition).order_by(GameDefinition.sort_order.asc())).all()
+    }
+    ordered_codes = list(game_labels.keys())
+    for c in db_game_defs:
+        if c not in ordered_codes and (c in game_groups or db_game_defs[c].inspiration in ("cogmed", "lumosity", "custom")):
+            ordered_codes.append(c)
+    for c in game_groups:
+        if c not in ordered_codes:
+            ordered_codes.append(c)
+
+    for code in ordered_codes:
+        if code in game_labels:
+            cn_name, skill = game_labels[code]
+        elif code in db_game_defs:
+            cn_name = db_game_defs[code].name
+            skill = domain_cn.get(db_game_defs[code].domain, db_game_defs[code].domain)
+        else:
+            cn_name, skill = code, "自定义训练"
         items = game_groups.get(code, [])
         count = len(items)
         summary_metric = "暂无练习"
@@ -650,11 +679,29 @@ def build_analytics_dashboard(session: Session, app_version: str = "v1.2") -> Di
                 avg_rounds = round(sum(m.get("rounds", 0) for m in items) / count, 1)
                 summary_metric = f"累计练习 {total_sec} 秒 · 均 {avg_rounds} 轮"
                 avg_primary = total_sec
+            elif any("maxSpan" in m for m in items):
+                avg_span = round(sum(m.get("maxSpan", 0) for m in items) / count, 1)
+                avg_acc = round(sum(m.get("accuracy", 0) for m in items) / count, 1)
+                summary_metric = f"均最高广度 {avg_span} · 均正确率 {avg_acc}%"
+                avg_primary = avg_span
+            elif any("score" in m for m in items):
+                avg_score = round(sum(m.get("score", 0) for m in items) / count, 1)
+                avg_acc = round(sum(m.get("accuracy", 0) for m in items) / count, 1)
+                summary_metric = f"均得分 {avg_score} · 均正确率 {avg_acc}%"
+                avg_primary = avg_score
+            elif any("accuracy" in m for m in items):
+                avg_acc = round(sum(m.get("accuracy", 0) for m in items) / count, 1)
+                summary_metric = f"均正确率 {avg_acc}% · 共 {count} 次"
+                avg_primary = avg_acc
+            else:
+                summary_metric = f"累计完成 {count} 轮训练"
+                avg_primary = count
         game_perf.append(
             {
                 "game": code,
                 "name": cn_name,
                 "skill": skill,
+                "inspiration": db_game_defs[code].inspiration if code in db_game_defs else "dio_core",
                 "count": count,
                 "summary": summary_metric,
                 "avgPrimary": avg_primary,

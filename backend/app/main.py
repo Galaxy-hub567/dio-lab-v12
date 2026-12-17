@@ -44,12 +44,28 @@ from .middleware_security import (
     extract_client_ip,
     security_tracker,
 )
+from .game_registry import (
+    GameRegistryError,
+    compute_dynamic_game_result,
+    create_game_definition,
+    ensure_games_bootstrapped_if_empty,
+    export_games_pack,
+    get_public_game,
+    import_games_pack,
+    list_admin_games,
+    list_public_games,
+    set_game_status,
+    update_game_definition,
+)
 from .models import (
     AdminBatchDeleteRequest,
     AdminCatalogCreateRequest,
     AdminCatalogUpdateRequest,
     AdminDeleteRecordRequest,
     AdminFeedbackUpdateRequest,
+    AdminGameCreateRequest,
+    AdminGameImportRequest,
+    AdminGameUpdateRequest,
     AdminLoginRequest,
     AdminPasswordChangeRequest,
     AdminSession,
@@ -58,6 +74,7 @@ from .models import (
     AuditLog,
     CatalogItem,
     FeedbackMessage,
+    GameDefinition,
     GameRecord,
     InteractionEvent,
     OwnDataRequest,
@@ -116,6 +133,10 @@ OPENAPI_TAGS = [
     {
         "name": "5. 动态资源中心与全文检索（Content Catalog）",
         "description": "由数据库 `catalog_items` 实时驱动的公开资源列表、博客全文检索、单篇详情，以及管理员新建、编辑、发布与下架内容管理接口。",
+    },
+    {
+        "name": "6. 认知训练游戏库与动态导入（Cogmed × Lumosity）",
+        "description": "参考 Cogmed（自适应工作记忆）与 Lumosity（注意过滤 / 极速匹配 / 规则切换）打造的数据库驱动游戏引擎，支持管理员通过 JSON 包或预置扩展包动态导入新游戏并即时在 `/workbench/dio-home-demo-v1.2/game/cog-lab.html` 试玩与入库。",
     },
 ]
 
@@ -190,6 +211,7 @@ async def lifespan(_app: FastAPI):
     init_db()
     with Session(db.engine) as session:
         ensure_default_admin(session)
+        ensure_games_bootstrapped_if_empty(session)
         ensure_demo_seed_if_enabled(session)
         auto_cat = os.getenv("DIO_AUTO_IMPORT_CATALOG", "").strip().lower()
         if auto_cat in ("1", "true", "yes") or (
@@ -201,8 +223,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="D.I.O Lab v1.2 Backend & Research Data Platform API",
-    version="1.2.3",
+    title="D.I.O Lab v1.3 Backend & Cognitive Game Platform API",
+    version="1.3.0",
     description=(
         "D.I.O Lab（Development, Improvement, Optimize）中文 ADHD 自我筛查、动态资源中心与专注训练平台后端接口服务。\n\n"
         "- **数据库驱动动态内容中心**：资源中心的博客文章、视频播客、社区、外部应用与书籍统一由 `catalog_items` 数据库表驱动，支持管理员在 `/collect` 新建、编辑、发布与下架并立即生效。\n"
@@ -244,6 +266,11 @@ async def _handle_dio_error(_req: Request, exc: DioApiError):
 
 @app.exception_handler(CatalogServiceError)
 async def _handle_catalog_error(_req: Request, exc: CatalogServiceError):
+    return JSONResponse(status_code=exc.status_code, content={"error": exc.message, "detail": exc.message})
+
+
+@app.exception_handler(GameRegistryError)
+async def _handle_game_registry_error(_req: Request, exc: GameRegistryError):
     return JSONResponse(status_code=exc.status_code, content={"error": exc.message, "detail": exc.message})
 
 
@@ -328,6 +355,7 @@ def health_check(session: Session = Depends(get_session)):
     feedbacks = session.exec(select(func.count()).select_from(FeedbackMessage)).one()
     events = session.exec(select(func.count()).select_from(InteractionEvent)).one()
     catalog_total = session.exec(select(func.count()).select_from(CatalogItem)).one()
+    game_def_total = session.exec(select(func.count()).select_from(GameDefinition)).one()
     audit_count = session.exec(select(func.count()).select_from(AuditLog)).one()
     catalog_counts = get_catalog_summary(session)["counts"]
     noise_dir = FRONTEND_ROOT / "workbench" / "dio-home-demo-v1.2" / "assets" / "noise"
@@ -335,14 +363,14 @@ def health_check(session: Session = Depends(get_session)):
     return {
         "ok": True,
         "service": "dio-v1.2-backend",
-        "version": "1.2.4",
+        "version": "1.3.0",
         "appVersion": "v1.2",
         "supportedAppVersions": ["v1.2", "v1.1"],
         "database": {
             "dialect": get_db_dialect_name(session.get_bind()),
             "latencyMs": latency_ms,
             "retentionDays": int(os.getenv("DIO_RETENTION_DAYS", "180")),
-            "tableCount": 9,
+            "tableCount": 10,
         },
         "counts": {
             "subjects": subjects,
@@ -351,6 +379,7 @@ def health_check(session: Session = Depends(get_session)):
             "feedbacks": feedbacks,
             "interactionEvents": events,
             "catalogItems": catalog_total,
+            "gameDefinitions": game_def_total,
             "auditLogs": audit_count,
         },
         "versionCounts": get_version_breakdown(session),
@@ -391,6 +420,14 @@ def workbench_config(session: Session = Depends(get_session)):
                 "url": "/workbench/dio-home-demo-v1.2/collect.html",
                 "appVersion": "v1.2",
                 "status": "admin",
+            },
+            {
+                "id": "dio-cog-lab",
+                "group": "D.I.O 当前版 (v1.2)",
+                "name": "Cogmed × Lumosity 认知训练实验室（动态游戏引擎）",
+                "url": "/workbench/dio-home-demo-v1.2/game/cog-lab.html",
+                "appVersion": "v1.2",
+                "status": "cognitive_lab",
             },
             {
                 "id": "dio-ui",
@@ -517,10 +554,12 @@ def submit_record(
         if existing_game:
             return {"ok": True, "id": existing_game.id}
 
+        game_code = payload.game.strip().lower()
         try:
-            difficulty, enriched_metrics = build_game_difficulty_and_metrics(
+            difficulty, enriched_metrics = compute_dynamic_game_result(
+                session=session,
                 age_group=payload.age.value,
-                game_code=payload.game.value,
+                game_code=game_code,
                 raw_metrics=payload.metrics,
             )
         except ValueError as err:
@@ -531,7 +570,7 @@ def submit_record(
             subject_hash=subject_hash,
             app_version=payload.appVersion,
             age_group=payload.age.value,
-            game_code=payload.game.value,
+            game_code=game_code,
             completed=bool(payload.completed),
             difficulty_json=json.dumps(difficulty, ensure_ascii=False),
             metrics_json=json.dumps(enriched_metrics, ensure_ascii=False),
@@ -1224,6 +1263,146 @@ def admin_catalog_unpublish(
 
 
 # =====================================================================
+# 6. 认知训练游戏库与动态导入（Cogmed × Lumosity Engine）
+# =====================================================================
+
+@app.get(
+    "/api/dio-data/games",
+    tags=["6. 认知训练游戏库与动态导入（Cogmed × Lumosity）"],
+    summary="获取所有已上线的认知训练游戏定义（支持按年龄段/认知域/来源筛选）",
+)
+def public_list_games(
+    age: Optional[str] = Query(default=None, max_length=16, description="young | youth | adult | senior"),
+    domain: Optional[str] = Query(default=None, max_length=32, description="working_memory | attention | flexibility | processing_speed | inhibition | emotion"),
+    inspiration: Optional[str] = Query(default=None, max_length=32, description="cogmed | lumosity | dio_core | custom"),
+    engineType: Optional[str] = Query(default=None, max_length=32),
+    session: Session = Depends(get_session),
+):
+    ensure_games_bootstrapped_if_empty(session)
+    return list_public_games(session, age=age, domain=domain, inspiration=inspiration, engine_type=engineType)
+
+
+@app.get(
+    "/api/dio-data/games/{code}",
+    tags=["6. 认知训练游戏库与动态导入（Cogmed × Lumosity）"],
+    summary="获取单个已上线游戏的完整配置与分年龄自适应难度参数",
+)
+def public_get_game(code: str, session: Session = Depends(get_session)):
+    ensure_games_bootstrapped_if_empty(session)
+    return get_public_game(session, code.strip().lower())
+
+
+@app.get(
+    "/api/dio-data/admin/games",
+    tags=["6. 认知训练游戏库与动态导入（Cogmed × Lumosity）"],
+    summary="【管理员】列出数据库中的全部游戏定义（含草稿、已发布、已下架与可导入扩展包清单）",
+)
+def admin_list_games(
+    status: Optional[str] = Query(default="all", max_length=24),
+    _admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    ensure_games_bootstrapped_if_empty(session)
+    return list_admin_games(session, status=status)
+
+
+@app.post(
+    "/api/dio-data/admin/games",
+    status_code=201,
+    tags=["6. 认知训练游戏库与动态导入（Cogmed × Lumosity）"],
+    summary="【管理员】手动新建一款自定义认知训练游戏",
+)
+def admin_create_game(
+    payload: AdminGameCreateRequest,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    item = create_game_definition(session, payload, admin.username, _client_ip(request))
+    return {"ok": True, "item": item}
+
+
+@app.patch(
+    "/api/dio-data/admin/games/{game_id}",
+    tags=["6. 认知训练游戏库与动态导入（Cogmed × Lumosity）"],
+    summary="【管理员】编辑指定游戏的文案、引擎类型或分年龄难度配置",
+)
+def admin_update_game(
+    game_id: int,
+    payload: AdminGameUpdateRequest,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    item = update_game_definition(session, game_id, payload, admin.username, _client_ip(request))
+    return {"ok": True, "item": item}
+
+
+@app.post(
+    "/api/dio-data/admin/games/{game_id}/publish",
+    tags=["6. 认知训练游戏库与动态导入（Cogmed × Lumosity）"],
+    summary="【管理员】发布游戏上线（立即在前台游戏实验室可见并可玩）",
+)
+def admin_publish_game(
+    game_id: int,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    item = set_game_status(session, game_id, "published", admin.username, _client_ip(request))
+    return {"ok": True, "item": item}
+
+
+@app.post(
+    "/api/dio-data/admin/games/{game_id}/unpublish",
+    tags=["6. 认知训练游戏库与动态导入（Cogmed × Lumosity）"],
+    summary="【管理员】下架游戏（归档保留历史玩家成绩）",
+)
+def admin_unpublish_game(
+    game_id: int,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    item = set_game_status(session, game_id, "archived", admin.username, _client_ip(request))
+    return {"ok": True, "item": item}
+
+
+@app.post(
+    "/api/dio-data/admin/games/import",
+    tags=["6. 认知训练游戏库与动态导入（Cogmed × Lumosity）"],
+    summary="【管理员】一键导入 Cogmed/Lumosity 进阶扩展包或自定义 JSON 游戏包",
+    description="支持传入 `presetPack`（`cogmed_advanced` / `lumosity_advanced` / `all_presets`）或自定义 `games` JSON 数组，事务级幂等入库并立即在前台可玩。",
+)
+def admin_import_games(
+    payload: AdminGameImportRequest,
+    request: Request,
+    admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    ensure_games_bootstrapped_if_empty(session)
+    return import_games_pack(session, payload, admin.username, _client_ip(request))
+
+
+@app.get(
+    "/api/dio-data/admin/games/export",
+    tags=["6. 认知训练游戏库与动态导入（Cogmed × Lumosity）"],
+    summary="【管理员】导出全部游戏定义为可移植 JSON 游戏包（dio-game-pack-v1）",
+)
+def admin_export_games(
+    _admin: AdminUser = Depends(require_admin_user),
+    session: Session = Depends(get_session),
+):
+    ensure_games_bootstrapped_if_empty(session)
+    pack = export_games_pack(session)
+    return Response(
+        content=json.dumps(pack, ensure_ascii=False, indent=2).encode("utf-8"),
+        media_type="application/json; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="dio_games_pack_v1.json"'},
+    )
+
+
+# =====================================================================
 # 6. 前端静态资源托管（/ 跳转至 v1.2 首页，/collect 跳转至管理后台，/workbench 多版本入口）
 # =====================================================================
 
@@ -1266,6 +1445,7 @@ if FRONTEND_ROOT.is_dir():
     <div class="grid">
       <a class="card" href="/workbench/dio-home-demo-v1.2/index.html"><span class="tag">当前版 · v1.2</span><h2>D.I.O 官网主页</h2><div class="desc">四年龄段科普、12 题自测、5 款专注力小游戏、9 轨本地布朗噪音与动态资源中心。</div></a>
       <a class="card" href="/workbench/dio-home-demo-v1.2/collect.html"><span class="tag">后台治理 · v1.2</span><h2>数据管理与资源 CMS</h2><div class="desc">多维科研大盘、资源文章在线编辑发布、反馈工单处理与 Excel 导出。</div></a>
+      <a class="card" href="/workbench/dio-home-demo-v1.2/game/cog-lab.html"><span class="tag">Cogmed × Lumosity</span><h2>认知训练实验室 (v1.3)</h2><div class="desc">数据库动态驱动：空间矩阵回溯、逆序数字、候鸟定向追踪、极速匹配与双轨规则切换，支持后台 JSON 动态导入新游戏。</div></a>
       <a class="card" href="/dio/ui/index.html"><span class="tag">Design System</span><h2>D.I.O 视觉规范</h2><div class="desc">全站色彩 Token、字体层级与组件规范文档（v1.1 设计系统）。</div></a>
       <a class="card" href="/workbench/dio-home-demo-v1.1/index.html"><span class="tag arch">历史归档 · v1.1</span><h2>D.I.O 网页 · v1.1</h2><div class="desc">保留 v1.1 完整页面与独立数据版本隔离（支持共用本地布朗噪音音频）。</div></a>
       <a class="card" href="/workbench/dio-home-demo-v1.1/collect.html"><span class="tag arch">历史后台 · v1.1</span><h2>D.I.O 数据管理 · v1.1</h2><div class="desc">查看归档在 v1.1 版本下的测试、游戏与反馈记录。</div></a>

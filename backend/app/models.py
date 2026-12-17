@@ -195,6 +195,34 @@ class CatalogItem(SQLModel, table=True):
     published_at: Optional[datetime] = Field(default=None, index=True)
 
 
+class GameDefinition(SQLModel, table=True):
+    """认知训练游戏定义表（支持内置 D.I.O 5 款 + Cogmed × Lumosity 5 款 + 管理员 JSON 动态导入自定义游戏）"""
+    __tablename__ = "game_definitions"
+    __table_args__ = (
+        Index("ix_game_def_status_sort", "status", "sort_order"),
+    )
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    code: str = Field(unique=True, index=True, max_length=40, description="唯一游戏编码 slug，如 grid_span / flanker")
+    name: str = Field(max_length=120, description="游戏中文标题")
+    emoji: str = Field(default="🧠", max_length=16, description="游戏图标 Emoji")
+    domain: str = Field(default="working_memory", index=True, max_length=32, description="认知域：working_memory | attention | flexibility | processing_speed | inhibition | emotion")
+    inspiration: str = Field(default="custom", index=True, max_length=32, description="参考来源：dio_core | cogmed | lumosity | custom")
+    engine_type: str = Field(default="grid_span", max_length=32, description="运行引擎模板：legacy_builtin | grid_span | digit_span | flanker | speed_match | rule_switch | custom_metrics")
+    tagline: str = Field(default="", max_length=300, description="一句话能力定位")
+    how_to_play: str = Field(default="", sa_column=Column(Text, nullable=False, server_default=""), description="玩法说明")
+    scientific_rationale: str = Field(default="", sa_column=Column(Text, nullable=False, server_default=""), description="认知训练机制与参考范式说明（非诊断声明）")
+    target_ages_json: str = Field(default='["young","youth","adult","senior"]', description="适用年龄段 JSON 数组")
+    age_config_json: str = Field(default="{}", sa_column=Column(Text, nullable=False, server_default="{}"), description="分年龄自适应难度参数 JSON")
+    scoring_schema_json: str = Field(default="{}", sa_column=Column(Text, nullable=False, server_default="{}"), description="指标定义与方向 JSON")
+    status: str = Field(default="published", index=True, max_length=24, description="draft | published | archived")
+    sort_order: int = Field(default=50, index=True)
+    is_builtin: bool = Field(default=False)
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now, index=True)
+    published_at: Optional[datetime] = Field(default=None, index=True)
+
+
 class AdminUser(SQLModel, table=True):
     """collect.html 管理员账号表"""
     __tablename__ = "admin_users"
@@ -320,8 +348,8 @@ class SubmitRecordRequest(BaseModel):
     role: Optional[str] = PydanticField(default=None, max_length=24, description="填写身份：self | parent | observer")
     answers: Optional[List[int]] = PydanticField(default=None, description="12 道题作答选项数组（每项 0~5）")
 
-    # type == "game" 专用字段
-    game: Optional[GameCode] = PydanticField(default=None, description="小游戏编码：schulte | gonogo | memory | stroop | breath")
+    # type == "game" 专用字段（兼容原有 5 款 + Cogmed/Lumosity 扩展游戏 + 任意动态导入游戏 code）
+    game: Optional[str] = PydanticField(default=None, max_length=40, pattern=r"^[a-z][a-z0-9_-]{1,39}$", description="游戏编码：schulte/gonogo/memory/stroop/breath/grid_span/digit_span/flanker/speed_match/rule_switch 或自定义导入游戏 code")
     completed: Optional[bool] = PydanticField(default=True, description="是否完整完成本轮练习")
     metricsVersion: Optional[int] = PydanticField(default=1)
     metrics: Optional[Dict[str, Any]] = PydanticField(default=None, description="游戏原始成绩指标对象")
@@ -336,6 +364,45 @@ class SubmitRecordRequest(BaseModel):
         if isinstance(v, str) and not v.strip():
             return None
         return v
+
+
+class AdminGameCreateRequest(BaseModel):
+    code: str = PydanticField(min_length=2, max_length=40, pattern=r"^[a-z][a-z0-9_-]{1,39}$", description="唯一游戏编码，如 dual_grid_span")
+    name: str = PydanticField(min_length=1, max_length=120, description="游戏名称")
+    emoji: str = PydanticField(default="🧠", max_length=16)
+    domain: str = PydanticField(default="working_memory", max_length=32, description="working_memory | attention | flexibility | processing_speed | inhibition | emotion")
+    inspiration: str = PydanticField(default="custom", max_length=32, description="cogmed | lumosity | dio_core | custom")
+    engineType: str = PydanticField(default="grid_span", max_length=32, description="grid_span | digit_span | flanker | speed_match | rule_switch | custom_metrics | legacy_builtin")
+    tagline: str = PydanticField(default="", max_length=300)
+    howToPlay: str = PydanticField(default="", max_length=2000)
+    scientificRationale: str = PydanticField(default="", max_length=2000)
+    targetAges: List[str] = PydanticField(default_factory=lambda: ["young", "youth", "adult", "senior"])
+    ageConfig: Dict[str, Any] = PydanticField(default_factory=dict)
+    scoringSchema: Dict[str, Any] = PydanticField(default_factory=dict)
+    status: CatalogItemStatus = PydanticField(default=CatalogItemStatus.published)
+    sortOrder: int = PydanticField(default=60, ge=0, le=9999)
+
+
+class AdminGameUpdateRequest(BaseModel):
+    name: Optional[str] = PydanticField(default=None, min_length=1, max_length=120)
+    emoji: Optional[str] = PydanticField(default=None, max_length=16)
+    domain: Optional[str] = PydanticField(default=None, max_length=32)
+    inspiration: Optional[str] = PydanticField(default=None, max_length=32)
+    engineType: Optional[str] = PydanticField(default=None, max_length=32)
+    tagline: Optional[str] = PydanticField(default=None, max_length=300)
+    howToPlay: Optional[str] = PydanticField(default=None, max_length=2000)
+    scientificRationale: Optional[str] = PydanticField(default=None, max_length=2000)
+    targetAges: Optional[List[str]] = PydanticField(default=None)
+    ageConfig: Optional[Dict[str, Any]] = PydanticField(default=None)
+    scoringSchema: Optional[Dict[str, Any]] = PydanticField(default=None)
+    sortOrder: Optional[int] = PydanticField(default=None, ge=0, le=9999)
+
+
+class AdminGameImportRequest(BaseModel):
+    presetPack: Optional[str] = PydanticField(default=None, max_length=40, description="可选内置扩展包：cogmed_advanced | lumosity_advanced | all_presets")
+    games: Optional[List[AdminGameCreateRequest]] = PydanticField(default=None, max_length=50, description="自定义 JSON 游戏定义数组")
+    overwrite: bool = PydanticField(default=False, description="若 code 已存在是否覆盖更新（默认跳过保持幂等）")
+    autoPublish: bool = PydanticField(default=True, description="导入后是否直接发布上线")
 
 
 class TelemetryEventItem(BaseModel):

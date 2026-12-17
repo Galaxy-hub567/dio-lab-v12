@@ -324,12 +324,15 @@ class DioSecurityMiddleware(BaseHTTPMiddleware):
 
         # 2. 请求体大小限制（公开接口严控 64KB；仅对带 Bearer 鉴权的管理员正文写入接口放宽至 256KB）
         if method in ("POST", "PUT", "PATCH", "DELETE"):
-            is_admin_catalog_write = (
+            is_admin_large_write = (
                 has_bearer
                 and method in ("POST", "PATCH")
-                and path.startswith("/api/dio-data/admin/catalog/items")
+                and (
+                    path.startswith("/api/dio-data/admin/catalog/items")
+                    or path.startswith("/api/dio-data/admin/games")
+                )
             )
-            body_limit = MAX_ADMIN_CATALOG_BODY_BYTES if is_admin_catalog_write else MAX_BODY_BYTES
+            body_limit = MAX_ADMIN_CATALOG_BODY_BYTES if is_admin_large_write else MAX_BODY_BYTES
             cl = request.headers.get("content-length")
             if cl and cl.isdigit() and int(cl) > body_limit:
                 security_tracker.stats["oversizedPayloads"] += 1
